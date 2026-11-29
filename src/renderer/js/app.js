@@ -4266,8 +4266,8 @@
     $('#btn-cleanup-run').disabled = !items.some((i) => i.checked);
   }
 
-  async function runCleanupSelection(ids) {
-    const res = await api.cleanupRun({ ids });
+  async function runCleanupSelection(ids, backupId) {
+    const res = await api.cleanupRun({ ids, backupId });
     if (res?.canceled) return res;
     $('#cleanup-progress-box').hidden = true;
     if (!res?.ok) {
@@ -4758,20 +4758,30 @@
       state.cleanup[Number(i)].checked = e.target.checked;
       renderCleanup();
     });
-    $('#btn-cleanup-run').addEventListener('click', async () => {
-      const ids = (state.cleanup || []).filter((c) => c.checked).map((c) => c.id);
-      const btn = $('#btn-cleanup-run');
-      btn.disabled = true;
-      let res;
-      try {
-        res = await runCleanupSelection(ids);
-      } finally {
-        btn.disabled = false;
-      }
-      if (res?.ok) {
-        loadCleanup();
-        loadActionLog();
-      }
+    $('#btn-cleanup-run').addEventListener('click', () => {
+      const selected = (state.cleanup || []).filter((c) => c.checked);
+      const ids = selected.map((c) => c.id);
+      if (!ids.length) return;
+      ensureVerifiedBackup({
+        scope: 'cleanup',
+        label: `Limpieza de ${ids.length} elemento(s)`,
+        detail: 'La limpieza borra archivos definitivamente. Necesitas un respaldo verificado antes de continuar.',
+        items: selected.map((c) => c.name),
+        onConfirmed: async (backupRes) => {
+          const btn = $('#btn-cleanup-run');
+          btn.disabled = true;
+          let res;
+          try {
+            res = await runCleanupSelection(ids, backupRes.id);
+          } finally {
+            btn.disabled = false;
+          }
+          if (res?.ok) {
+            loadCleanup();
+            loadActionLog();
+          }
+        },
+      });
     });
     api.onCleanupProgress((p) => {
       $('#cleanup-progress-box').hidden = p.percent >= 100;
