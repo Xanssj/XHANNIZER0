@@ -1373,6 +1373,7 @@
 
   // Plantillas: {0}, {1}… se reemplazan por cualquier texto (y ese texto se traduce si se puede)
   const PATTERNS = [
+    ['Limpieza de {#0} elemento(s)', 'Cleanup of {0} item(s)'],
     ['{#0} de {#1}', '{0} of {1}'],
     ['Cómo arreglarlo: {0}', 'How to fix it: {0}'],
     ['{#0} de {1} de {#2}', '{1} {0}, {2}'],
@@ -1487,7 +1488,6 @@
     ['{0} apps del catálogo que todavía no tienes instaladas.', "{0} catalog apps you don't have installed yet."],
     ['{0} de {1} drivers instalados.', '{0} of {1} drivers installed.'],
     ['{0} de {1} instalados.', '{0} of {1} installed.'],
-    ['Limpieza de {#0} elemento(s)', 'Cleanup of {0} item(s)'],
     ['{0} de {1} ajustes aplicados.', '{0} of {1} settings applied.'],
     ['{0} cosas para revisar: mira Chequeo de PC y el Asistente de BIOS.', '{0} things to review: see PC Check and the BIOS Assistant.'],
     ['Imagen guardada en {0}', 'Image saved to {0}'],
