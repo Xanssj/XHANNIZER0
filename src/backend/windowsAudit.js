@@ -1,7 +1,6 @@
 'use strict';
 
-const { execFile } = require('child_process');
-const { runElevated, psData } = require('./powershell');
+const { runPowerShell, runElevated, psData } = require('./powershell');
 const { detectCapabilities } = require('./hardwareCapabilities');
 
 // =========================================================================
@@ -126,23 +125,6 @@ ${script}`, 12000);
 async function restartExplorer() {
   const r = await runPowerShell('Stop-Process -Name explorer -Force; Start-Sleep -Milliseconds 1500; if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }', 15000);
   return { ok: r.ok, message: r.ok ? 'Explorador de Windows reiniciado.' : 'No se pudo reiniciar el Explorador.' };
-}
-
-function runPowerShell(script, timeout = 15000) {
-  return new Promise((resolve) => {
-    execFile(
-      'powershell.exe',
-      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script],
-      { windowsHide: true, timeout, maxBuffer: 2 * 1024 * 1024 },
-      (error, stdout, stderr) => {
-        resolve({
-          ok: !error,
-          stdout: String(stdout || '').trim(),
-          stderr: String(stderr || '').trim(),
-        });
-      }
-    );
-  });
 }
 
 function buildCoreAuditItems(data = {}, hardwareSystem = null, overrideCaps = null) {

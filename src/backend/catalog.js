@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { execFile } = require('child_process');
+const { runPowerShell } = require('./powershell');
 
 const PROGRAM_FILES = process.env.ProgramFiles || 'C:\\Program Files';
 const PROGRAM_FILES_X86 = process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)';
@@ -1744,7 +1744,7 @@ const CATALOG = [
 ];
 
 // Escaneo real de programas instalados en Windows (Registro Uninstall + AppX + PATH)
-function scanWindowsInstalledApps() {
+async function scanWindowsInstalledApps() {
   const psScript = `
 $ErrorActionPreference = 'SilentlyContinue'
 $paths = @(
@@ -1762,29 +1762,18 @@ foreach ($c in $cliNames) {
 }
 @{ reg = @($reg); appx = @($appx); cli = $cliFound } | ConvertTo-Json -Depth 3 -Compress
 `;
-  return new Promise((resolve) => {
-    execFile(
-      'powershell.exe',
-      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', psScript],
-      { windowsHide: true, timeout: 12000, maxBuffer: 6 * 1024 * 1024 },
-      (err, stdout) => {
-        if (err || !stdout) {
-          resolve({ reg: [], appx: [], cli: {} });
-          return;
-        }
-        try {
-          const parsed = JSON.parse(String(stdout).trim());
-          resolve({
-            reg: Array.isArray(parsed.reg) ? parsed.reg : [],
-            appx: Array.isArray(parsed.appx) ? parsed.appx : [],
-            cli: parsed.cli || {},
-          });
-        } catch {
-          resolve({ reg: [], appx: [], cli: {} });
-        }
-      }
-    );
-  });
+  const r = await runPowerShell(psScript, 12000, 6 * 1024 * 1024);
+  if (!r.ok || !r.stdout) return { reg: [], appx: [], cli: {} };
+  try {
+    const parsed = JSON.parse(r.stdout);
+    return {
+      reg: Array.isArray(parsed.reg) ? parsed.reg : [],
+      appx: Array.isArray(parsed.appx) ? parsed.appx : [],
+      cli: parsed.cli || {},
+    };
+  } catch {
+    return { reg: [], appx: [], cli: {} };
+  }
 }
 
 function cleanIconExePath(displayIcon) {

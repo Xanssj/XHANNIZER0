@@ -296,6 +296,16 @@ test('i18n-en: traduce textos exactos, menú contextual y plantillas con paráme
   assert.strictEqual(i18n.translate('12345'), null);
 });
 
+test('seguridad: todo PowerShell del backend pasa por el helper compartido', () => {
+  const dir = path.join(__dirname, '..', 'src', 'backend');
+  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.js'))) {
+    if (file === 'powershell.js') continue;
+    const src = fs.readFileSync(path.join(dir, file), 'utf8');
+    assert.ok(!/['"]powershell\.exe['"]/.test(src), `${file} invoca PowerShell fuera del helper`);
+    assert.ok(!/function\s+runPowerShell\s*\(/.test(src), `${file} define un wrapper propio de PowerShell`);
+  }
+});
+
 test('seguridad: postFormatTools bloquea inyección en bloatware y wingetId', async () => {
   const pft = backend('postFormatTools');
   const r1 = await pft.removeBloatware({

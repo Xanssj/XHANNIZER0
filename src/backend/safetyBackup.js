@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { execFile } = require('child_process');
+const { runPowerShell, psData } = require('./powershell');
 
 const BACKUP_ROOT = path.join(os.homedir(), 'XhanniBackups', 'XHANNIZER0');
 
@@ -66,16 +67,8 @@ async function createSafetyBackup({ scope = 'general', label = 'Operación prote
     manifest.artifacts.push('drivers-inventory.txt');
 
     onProgress({ step: 'Solicitando punto de restauración del sistema…', percent: 75 });
-    const rpRes = await runExec(
-      'powershell.exe',
-      [
-        '-NoProfile',
-        '-NonInteractive',
-        '-ExecutionPolicy',
-        'Bypass',
-        '-Command',
-        `Checkpoint-Computer -Description "XHANNIZER0 Backup ${id}" -RestorePointType "DEVICE_DRIVER_INSTALL" -ErrorAction Stop`,
-      ],
+    const rpRes = await runPowerShell(
+      `Checkpoint-Computer -Description ${psData(`XHANNIZER0 Backup ${id}`)} -RestorePointType 'DEVICE_DRIVER_INSTALL' -ErrorAction Stop`,
       20000
     );
     restorePointNote = rpRes.ok
@@ -225,7 +218,7 @@ async function scanDisksAndFolders() {
 $ErrorActionPreference = 'SilentlyContinue'
 @(Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" | Select-Object DeviceID, VolumeName, Size, FreeSpace, FileSystem) | ConvertTo-Json -Compress
 `;
-  const res = await runExec('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', psScript], 10000);
+  const res = await runPowerShell(psScript, 10000);
   let rawDisks = [];
   if (res.ok && res.stdout) {
     try {

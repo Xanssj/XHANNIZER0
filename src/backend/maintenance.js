@@ -5,7 +5,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { runPowerShell, runElevated, psData } = require('./powershell');
+const { runPowerShell, runElevated, psData, POWERSHELL_EXE } = require('./powershell');
 
 // ---------- Reparar Windows (requiere administrador)
 const REPAIRS = {
@@ -116,8 +116,10 @@ async function setScheduledUpdate({ enabled, day = 'Sunday', time = '12:00' }) {
   if (!DAYS.includes(day) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return { ok: false, error: 'Día u hora inválidos.' };
   const ps = `
 $ErrorActionPreference = 'Stop'
+$psExe = ${psData(POWERSHELL_EXE)}
 $cmd = 'winget upgrade --all --silent --accept-package-agreements --accept-source-agreements --disable-interactivity'
-$a = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -WindowStyle Hidden -Command "' + $cmd + '"')
+$arg = '-NoProfile -WindowStyle Hidden -Command "' + $cmd + '"'
+$a = New-ScheduledTaskAction -Execute $psExe -Argument $arg
 $t = New-ScheduledTaskTrigger -Weekly -DaysOfWeek ${psData(day)} -At ${psData(time)}
 $p = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\\$env:USERNAME" -LogonType Interactive -RunLevel Limited
 $s = New-ScheduledTaskSettingsSet -StartWhenAvailable -DontStopIfGoingOnBatteries -AllowStartIfOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 2)

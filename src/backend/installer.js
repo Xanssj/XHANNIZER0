@@ -26,35 +26,23 @@ function computeSha256(filePath) {
   });
 }
 
-function checkAuthenticodeSignature(filePath) {
-  return new Promise((resolve) => {
-    if (!/\.(exe|msi|dll|ps1|cab)$/i.test(filePath)) {
-      resolve({ status: 'Archivo comprimido', signer: null });
-      return;
-    }
-    const ps = `$s = Get-AuthenticodeSignature -LiteralPath ${psData(String(filePath))}; @{ status = [string]$s.Status; signer = if ($s.SignerCertificate) { [string]$s.SignerCertificate.Subject } else { '' } } | ConvertTo-Json -Compress`;
-    execFile(
-      'powershell.exe',
-      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', ps],
-      { windowsHide: true, timeout: 8000 },
-      (err, stdout) => {
-        if (err || !stdout) {
-          resolve({ status: 'No verificada', signer: null });
-          return;
-        }
-        try {
-          const parsed = JSON.parse(String(stdout).trim());
-          const cnMatch = String(parsed.signer || '').match(/CN=([^,]+)/);
-          resolve({
-            status: parsed.status === 'Valid' ? 'Firma válida' : parsed.status || 'Sin firma',
-            signer: cnMatch ? cnMatch[1].replace(/^"|"$/g, '') : null,
-          });
-        } catch {
-          resolve({ status: 'No verificada', signer: null });
-        }
-      }
-    );
-  });
+async function checkAuthenticodeSignature(filePath) {
+  if (!/\.(exe|msi|dll|ps1|cab)$/i.test(filePath)) {
+    return { status: 'Archivo comprimido', signer: null };
+  }
+  const ps = `$s = Get-AuthenticodeSignature -LiteralPath ${psData(String(filePath))}; @{ status = [string]$s.Status; signer = if ($s.SignerCertificate) { [string]$s.SignerCertificate.Subject } else { '' } } | ConvertTo-Json -Compress`;
+  const r = await runPowerShell(ps, 8000);
+  if (!r.ok || !r.stdout) return { status: 'No verificada', signer: null };
+  try {
+    const parsed = JSON.parse(r.stdout);
+    const cnMatch = String(parsed.signer || '').match(/CN=([^,]+)/);
+    return {
+      status: parsed.status === 'Valid' ? 'Firma válida' : parsed.status || 'Sin firma',
+      signer: cnMatch ? cnMatch[1].replace(/^"|"$/g, '') : null,
+    };
+  } catch {
+    return { status: 'No verificada', signer: null };
+  }
 }
 
 async function verifyDownloadedFile(filePath) {

@@ -1,24 +1,6 @@
 'use strict';
 
-const { execFile } = require('child_process');
-const { psData } = require('./powershell');
-
-function runPowerShell(script, timeout = 15000) {
-  return new Promise((resolve) => {
-    execFile(
-      'powershell.exe',
-      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script],
-      { windowsHide: true, timeout, maxBuffer: 2 * 1024 * 1024 },
-      (error, stdout, stderr) => {
-        resolve({
-          ok: !error,
-          stdout: String(stdout || '').trim(),
-          stderr: String(stderr || '').trim(),
-        });
-      }
-    );
-  });
-}
+const { runPowerShell, psData } = require('./powershell');
 
 async function listStartupApps() {
   const ps = `
