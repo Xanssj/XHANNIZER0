@@ -28,6 +28,10 @@ Al entrar en **Programas → Catálogo**, la barra superior te permite cambiar e
 4. Si un programa ya está instalado, desde su tarjeta puedes abrirlo o usar el **desinstalador integrado** (vía WinGet).
 
 {% hint style="info" %}
+Cuando XHANNIZER0 abre un instalador oficial verificado, la tarea queda en **96 % con aviso** mientras completas el asistente. Solo se marca como instalada cuando el catálogo confirma la ruta, el Registro, AppX o el PATH de Windows. Si no hay un SHA-256 publicado para esa descarga, la app no la ejecuta y te remite a la **Web oficial**.
+{% endhint %}
+
+{% hint style="info" %}
 Puedes consultar en tiempo real desde dónde se descarga cada programa y su verificación en el botón **Descargas** de la esquina superior derecha.
 {% endhint %}
 

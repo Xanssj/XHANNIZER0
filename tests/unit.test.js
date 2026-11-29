@@ -99,6 +99,7 @@ test('catálogo: toda entrada declara una estrategia de instalación', () => {
   const furmark = items.find((i) => i.id === 'furmark2');
   assert.strictEqual(furmark.installerKind, 'launcher-installer');
   assert.match(furmark.directInstallUrl, /FurMark_2\.10\.2_Win64_Setup\.exe$/);
+  assert.strictEqual(furmark.expectedSha256, '88c07e0c674676bb486d3d46d73605925983b3afa8f292a2d9707ad919a3ea9b');
   assert.ok(!items.some((i) => i.installerKind === 'launcher-installer' && !i.directInstallUrl));
 
   // Grupo que antes cerraba con done/100% sin verificar: ahora tiene estrategia declarada.
@@ -110,7 +111,9 @@ test('catálogo: toda entrada declara una estrategia de instalación', () => {
     const item = items.find((i) => i.id === id);
     assert.ok(item, `${id}: falta en el catálogo`);
     assert.ok(['silent-exe', 'msi', 'launcher-installer', 'store', 'manual-only'].includes(item.installerKind), `${id}: kind inválido`);
-    assert.ok(!item.installerKind.includes('done'), `${id}: estado de finalización falso`);
+    if (item.expectedSha256) {
+      assert.match(item.expectedSha256, /^[a-f0-9]{64}$/i, `${id}: expectedSha256 inválido`);
+    }
   }
 });
 
@@ -130,13 +133,26 @@ test('catálogo remoto: metadatos de instalación se validan', () => {
       'geek-uninstaller': { directInstallUrl: 'https://geekuninstaller.com/descargas' },
     },
   });
+  // Un override remoto no puede declarar portable-zip sin un ZIP verificable.
   assert.deepStrictEqual(clean.items[CATALOG[1].id], {
-    installerKind: 'portable-zip',
     installerScope: 'machine',
     manualOnly: true,
   });
   assert.strictEqual(clean.items[withDownload.id], undefined);
   assert.strictEqual(clean.items['geek-uninstaller'], undefined);
+});
+
+test('catálogo remoto: IDs duplicados en added se descartan', () => {
+  const { validateOverrides } = backend('catalog');
+  const item = {
+    id: 'herramienta-prueba',
+    section: 'herramientas',
+    name: 'Herramienta de prueba',
+    wingetId: 'Foo.Bar',
+    officialUrl: 'https://example.com/tool',
+  };
+  const clean = validateOverrides({ format: 1, items: {}, added: [item, { ...item }] });
+  assert.strictEqual(clean.added.length, 1);
 });
 
 test('WinGet: el ámbito del catálogo se convierte en argumento seguro', () => {

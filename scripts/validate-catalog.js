@@ -9,11 +9,16 @@ const path = require('path');
 const https = require('https');
 
 const root = path.join(__dirname, '..');
-const { CATALOG, INSTALLER_KINDS, effectiveCatalog, validateOverrides } = require(path.join(root, 'src/backend/catalog.js'));
+const { CATALOG, INSTALLER_KINDS, effectiveCatalog, setCatalogOverrides, validateOverrides } = require(path.join(root, 'src/backend/catalog.js'));
 const { getEmulatorsCatalog } = require(path.join(root, 'src/backend/emulators.js'));
 
 const limitArg = process.argv.indexOf('--limit');
-const limit = limitArg > -1 ? Number(process.argv[limitArg + 1]) : Infinity;
+const limitRaw = limitArg > -1 ? process.argv[limitArg + 1] : undefined;
+const limit = limitArg > -1 ? Number(limitRaw) : Infinity;
+if (limitArg > -1 && (!Number.isInteger(limit) || limit <= 0)) {
+  console.error('Uso: node scripts/validate-catalog.js [--limit N]  (N debe ser un entero > 0)');
+  process.exit(2);
+}
 const token = process.env.GITHUB_TOKEN || '';
 
 const ids = new Map(); // wingetId -> origen
@@ -31,6 +36,9 @@ if (fs.existsSync(overridesFile)) {
     process.exit(1);
   }
   const clean = validateOverrides(raw);
+  // effectiveCatalog() lee el estado en memoria del módulo: aplicar los mismos
+  // overrides que la app para que las comprobaciones cubran el catálogo real.
+  setCatalogOverrides(raw);
   const rawItems = raw.items && typeof raw.items === 'object' ? raw.items : {};
   for (const [itemId, rawFields] of Object.entries(rawItems)) {
     const cleanFields = clean.items[itemId];
@@ -60,6 +68,7 @@ if (fs.existsSync(overridesFile)) {
 // Integridad de la estrategia de instalación: evita volver a caer en el
 // fallback que mostraba 100% sin instalar nada.
 const isDirect = (u) => /^https:\/\//i.test(String(u || '')) && /\.(exe|msi)(?:\?|$)/i.test(String(u || ''));
+const PORTABLE_KIND_WITHOUT_SPEC = new Set(['msi-afterburner', 'occt', 'monitorian', 'itch-app']);
 for (const item of effectiveCatalog()) {
   if (!INSTALLER_KINDS.has(item.installerKind)) {
     console.error(`catálogo: ${item.id} no declara un installerKind válido.`);
@@ -71,6 +80,14 @@ for (const item of effectiveCatalog()) {
   }
   if (item.directInstallUrl && !isDirect(item.directInstallUrl) && !item.portableZip) {
     console.error(`catálogo: ${item.id} usa una página de descarga como directInstallUrl.`);
+    process.exitCode = 1;
+  }
+  if (item.expectedSha256 && !/^[a-f0-9]{64}$/i.test(String(item.expectedSha256))) {
+    console.error(`catálogo: ${item.id} declara un expectedSha256 inválido.`);
+    process.exitCode = 1;
+  }
+  if (item.installerKind === 'portable-zip' && !item.portableZip && !PORTABLE_KIND_WITHOUT_SPEC.has(item.id)) {
+    console.error(`catálogo: ${item.id} declara portable-zip sin especificación verificable.`);
     process.exitCode = 1;
   }
   if (item.installerKind === 'portable-zip' && (!item.checkPaths || !item.checkPaths.length)) {
@@ -119,7 +136,7 @@ function manifestExists(id) {
       }
     );
     req.on('error', () => resolve('error'));
-    req.on('timeout', () => req.destroy());
+    req.on('timeout', () => { req.destroy(); resolve('timeout'); });
   });
 }
 

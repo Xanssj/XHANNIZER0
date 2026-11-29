@@ -57,11 +57,13 @@ function checkAuthenticodeSignature(filePath) {
   });
 }
 
-async function verifyDownloadedFile(filePath) {
+async function verifyDownloadedFile(filePath, expectedSha256 = null) {
   const [sha256, sig] = await Promise.all([computeSha256(filePath), checkAuthenticodeSignature(filePath)]);
+  const expected = /^[a-f0-9]{64}$/i.test(String(expectedSha256 || '')) ? String(expectedSha256).toLowerCase() : null;
   return {
     sha256: sha256 ? `${sha256.slice(0, 16)}…${sha256.slice(-8)}` : null,
     sha256Full: sha256,
+    sha256Matches: expected ? Boolean(sha256 && sha256.toLowerCase() === expected) : null,
     signatureStatus: sig.status,
     signatureSigner: sig.signer,
   };
@@ -118,7 +120,7 @@ async function installPortableZip(item, emitAudit) {
   };
   try {
     emitAudit({ state: 'downloading', progress: 10, detail: 'Descargando paquete portable oficial…', sourceType, sourceOrigin });
-    await downloadFile(spec.url, zipPath, (pct) => {
+    await download(spec.url, zipPath, (pct) => {
       emitAudit({ state: 'downloading', progress: Math.min(85, pct), detail: `Descargando ${pct}%`, sourceType, sourceOrigin });
     }, { allowedHosts: [new URL(spec.url).hostname] });
 
@@ -511,7 +513,16 @@ $result | ConvertTo-Json -Compress | Set-Content -LiteralPath ${psData(resultFil
   return result;
 }
 
-async function installSingleItem(task, emit) {
+async function installSingleItem(task, emit, deps = {}) {
+  const {
+    findCatalogItem = getCatalogItem,
+    wingetAvailableCheck = hasWinget,
+    runWinget = runWingetInstall,
+    verifyCatalogItem = isCatalogItemInstalled,
+    download = downloadFile,
+    verifyFile = verifyDownloadedFile,
+    openInstaller = (filePath) => shell.openPath(filePath),
+  } = deps;
   const { id, type, driverBranch, officialUrl, name, storeId } = task;
   const emitAudit = (payload) =>
     emit({
@@ -561,7 +572,7 @@ async function installSingleItem(task, emit) {
           sourceType: 'GitHub Releases',
           sourceOrigin: release.asset.url,
         });
-        await downloadFile(release.asset.url, dest, (pct) => {
+        await download(release.asset.url, dest, (pct) => {
           emitAudit({
             state: 'downloading',
             progress: pct,
@@ -577,12 +588,12 @@ async function installSingleItem(task, emit) {
           sourceType: 'GitHub Releases',
           sourceOrigin: release.asset.url,
         });
-        const cryptoInfo = await verifyDownloadedFile(dest);
+        const cryptoInfo = await verifyFile(dest);
         // Solo se inicia automáticamente un instalador si tiene firma Authenticode válida;
         // si no está firmado (habitual en proyectos open-source), se muestra la carpeta al usuario.
         const autoLaunched = /\.(exe|msi)$/i.test(dest) && cryptoInfo.signatureStatus === 'Firma válida';
         if (autoLaunched) {
-          await shell.openPath(dest);
+          await openInstaller(dest);
         } else {
           shell.showItemInFolder(dest);
         }
@@ -603,7 +614,7 @@ async function installSingleItem(task, emit) {
       }
     }
 
-    if (emu.wingetId && (await hasWinget())) {
+    if (emu.wingetId && (await wingetAvailableCheck())) {
       emitAudit({
         state: 'downloading',
         progress: 22,
@@ -611,7 +622,7 @@ async function installSingleItem(task, emit) {
         sourceType: 'WinGet Oficial',
         sourceOrigin: `winget: ${emu.wingetId}`,
       });
-      const res = await runWingetInstall(emu.wingetId, (upd) =>
+      const res = await runWinget(emu.wingetId, (upd) =>
         emitAudit({ ...upd, sourceType: 'WinGet Oficial', sourceOrigin: `winget: ${emu.wingetId}` })
       );
       if (res.ok) {
@@ -644,7 +655,7 @@ async function installSingleItem(task, emit) {
       emitAudit({ state: 'warning', progress: 100, detail: 'ID de Microsoft Store inválido', sourceType: 'Microsoft Store', sourceOrigin: origin });
       return { id, ok: false };
     }
-    const wingetAvailable = await hasWinget();
+    const wingetAvailable = await wingetAvailableCheck();
     if (wingetAvailable) {
       emitAudit({
         state: 'downloading',
@@ -653,7 +664,7 @@ async function installSingleItem(task, emit) {
         sourceType: 'Microsoft Store',
         sourceOrigin: origin,
       });
-      const res = await runWingetInstall(
+      const res = await runWinget(
         cleanStoreId,
         (upd) => emitAudit({ ...upd, sourceType: 'Microsoft Store', sourceOrigin: origin }),
         'msstore'
@@ -684,7 +695,7 @@ async function installSingleItem(task, emit) {
     const cleanName = String(name || '').replace(/^[^:]+:\s*/, '');
 
     // 3A. Si tiene paquete oficial en WinGet (ej. NVIDIA App) y eligió última
-    if (task.wingetId && driverBranch !== 'safe' && (await hasWinget())) {
+    if (task.wingetId && driverBranch !== 'safe' && (await wingetAvailableCheck())) {
       const origin = `winget: ${task.wingetId}`;
       emitAudit({
         state: 'downloading',
@@ -693,7 +704,7 @@ async function installSingleItem(task, emit) {
         sourceType: 'WinGet Oficial (Fabricante)',
         sourceOrigin: origin,
       });
-      const res = await runWingetInstall(task.wingetId, (upd) =>
+      const res = await runWinget(task.wingetId, (upd) =>
         emitAudit({ ...upd, sourceType: 'WinGet Oficial (Fabricante)', sourceOrigin: origin })
       );
       if (res.ok) {
@@ -767,12 +778,12 @@ async function installSingleItem(task, emit) {
   if (type === 'winget') {
     const wingetId = String(task.wingetId || '');
     const origin = `winget: ${wingetId}`;
-    if (!/^[A-Za-z0-9][A-Za-z0-9.+_-]{1,120}$/.test(wingetId) || !(await hasWinget())) {
+    if (!/^[A-Za-z0-9][A-Za-z0-9.+_-]{1,120}$/.test(wingetId) || !(await wingetAvailableCheck())) {
       emitAudit({ state: 'warning', progress: 100, detail: 'Paquete WinGet inválido o WinGet no disponible', sourceType: 'WinGet Oficial', sourceOrigin: origin });
       return { id, ok: false };
     }
     emitAudit({ state: 'downloading', progress: 12, detail: `Instalando ${wingetId}…`, sourceType: 'WinGet Oficial', sourceOrigin: origin });
-    const res = await runWingetInstall(
+    const res = await runWinget(
       wingetId,
       (upd) => emitAudit({ ...upd, sourceType: 'WinGet Oficial', sourceOrigin: origin }),
       task.wingetSource === 'msstore' ? 'msstore' : null
@@ -788,7 +799,7 @@ async function installSingleItem(task, emit) {
   }
 
   // Caso 4: Software del catálogo (WinGet silencioso -> descarga HTTPS directa en app)
-  const item = getCatalogItem(id);
+  const item = findCatalogItem(id);
   if (!item) {
     emitAudit({ state: 'warning', progress: 0, detail: 'Elemento no encontrado en catálogo' });
     return { id, ok: false };
@@ -799,7 +810,7 @@ async function installSingleItem(task, emit) {
     return installPortableZip(item, emitAudit);
   }
 
-  const wingetAvailable = await hasWinget();
+  const wingetAvailable = await wingetAvailableCheck();
   if (wingetAvailable && item.wingetId) {
     const origin = `winget: ${item.wingetId}`;
     const srcLabel = item.wingetSource === 'msstore' ? 'Microsoft Store' : 'WinGet Oficial';
@@ -810,14 +821,14 @@ async function installSingleItem(task, emit) {
       sourceType: srcLabel,
       sourceOrigin: origin,
     });
-    const res = await runWingetInstall(
+    const res = await runWinget(
       item.wingetId,
       (upd) => emitAudit({ ...upd, sourceType: srcLabel, sourceOrigin: origin }),
       item.wingetSource || null,
       item.installerScope || null
     );
     if (res.ok) {
-      const verification = await isCatalogItemInstalled(item);
+      const verification = await verifyCatalogItem(item);
       if (verification.installed) {
         emitAudit({
           state: 'done',
@@ -846,8 +857,12 @@ async function installSingleItem(task, emit) {
   // Las páginas de descarga, ZIP y entradas sin URL no simulan finalización.
   const kind = item.installerKind || 'manual-only';
   const directInstallUrl = item.directInstallUrl || null;
-  const canLaunchInstaller = !item.manualOnly && ['silent-exe', 'msi', 'launcher-installer'].includes(kind) && isDirectInstallerUrl(directInstallUrl);
+  const expectedSha256 = item.expectedSha256 || null;
+  const hasExpectedSha = /^[a-f0-9]{64}$/i.test(String(expectedSha256 || ''));
+  const directKind = ['silent-exe', 'msi', 'launcher-installer'].includes(kind);
+  const canLaunchInstaller = !item.manualOnly && directKind && isDirectInstallerUrl(directInstallUrl) && hasExpectedSha;
   if (canLaunchInstaller) {
+    const allowedHosts = [new URL(directInstallUrl).hostname];
     const ext = /\.msi(?:\?|$)/i.test(directInstallUrl) ? '.msi' : '.exe';
     const dest = path.join(DOWNLOAD_DIR, `${item.id}-setup${ext}`);
     try {
@@ -858,7 +873,7 @@ async function installSingleItem(task, emit) {
         sourceType: 'CDN Oficial del Fabricante',
         sourceOrigin: directInstallUrl,
       });
-      await downloadFile(directInstallUrl, dest, (pct) => {
+      await download(directInstallUrl, dest, (pct) => {
         emitAudit({
           state: 'downloading',
           progress: Math.min(92, pct),
@@ -866,15 +881,32 @@ async function installSingleItem(task, emit) {
           sourceType: 'CDN Oficial del Fabricante',
           sourceOrigin: directInstallUrl,
         });
-      });
+      }, { allowedHosts });
       emitAudit({
         state: 'installing',
         progress: 96,
-        detail: 'Verificando SHA-256 y firma Authenticode…',
+        detail: 'Verificando SHA-256 del manifiesto y firma Authenticode…',
         sourceType: 'CDN Oficial del Fabricante',
         sourceOrigin: directInstallUrl,
       });
-      const cryptoInfo = await verifyDownloadedFile(dest);
+      const cryptoInfo = await verifyFile(dest, expectedSha256);
+      if (cryptoInfo.sha256Matches === false) {
+        // Nunca ejecutar un binario que no coincide con el SHA-256 publicado.
+        try {
+          fs.rmSync(dest, { force: true });
+        } catch {
+          // Si Windows lo bloquea, al menos no se ejecuta
+        }
+        emitAudit({
+          state: 'warning',
+          progress: 96,
+          detail: 'Instalación bloqueada: el SHA-256 del archivo no coincide con el publicado. Descárgalo manualmente desde la web oficial.',
+          sourceType: 'CDN Oficial del Fabricante',
+          sourceOrigin: directInstallUrl,
+          ...cryptoInfo,
+        });
+        return { id, ok: false };
+      }
       if (cryptoInfo.signatureStatus !== 'Firma válida') {
         // Nunca ejecutar un instalador sin firma Authenticode válida: se descarta el archivo.
         try {
@@ -892,7 +924,7 @@ async function installSingleItem(task, emit) {
         });
         return { id, ok: false };
       }
-      const openErr = await shell.openPath(dest);
+      const openErr = await openInstaller(dest);
       if (openErr) throw new Error(openErr);
       // El asistente externo aún no ha terminado: no se marca como instalado ni se lleva el progreso a 100%.
       emitAudit({
@@ -907,6 +939,15 @@ async function installSingleItem(task, emit) {
     } catch {
       // Si falla la descarga o la apertura, se informa con el estado manual de abajo.
     }
+  } else if (directKind && isDirectInstallerUrl(directInstallUrl) && !hasExpectedSha) {
+    emitAudit({
+      state: 'warning',
+      progress: 0,
+      detail: 'No hay SHA-256 publicado para este instalador; usa el botón «Web oficial» para descargarlo e instalarlo.',
+      sourceType: 'Fuente Oficial',
+      sourceOrigin: item.officialUrl,
+    });
+    return { id, ok: false };
   }
 
   const manualDetail = kind === 'portable-zip' || kind === 'manual-only'

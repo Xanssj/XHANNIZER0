@@ -1775,6 +1775,11 @@ const PORTABLE_ZIP_APPS = {
   },
 };
 
+// Intención «portable-zip» heredada de la política base, pero sin ZIP propio
+// publicado: estas entradas siguen instalándose por WinGet. El validador las
+// permite de forma explícita; un override remoto no puede declararlas portable.
+const PORTABLE_KIND_WITHOUT_SPEC = new Set(['msi-afterburner', 'occt', 'monitorian', 'itch-app']);
+
 function portableInstallDir(item) {
   return path.join(PORTABLE_APPS_DIR, String(item.id).replace(/[^a-z0-9-]/g, '_'));
 }
@@ -1789,6 +1794,7 @@ const INSTALL_POLICY = {
   furmark2: {
     installerKind: 'launcher-installer',
     directInstallUrl: 'https://geeks3d.com/downloads/2025/fm2/2_10_dbc69dd0a08da5ff09169a4fc759ddaa/FurMark_2.10.2_Win64_Setup.exe',
+    expectedSha256: '88c07e0c674676bb486d3d46d73605925983b3afa8f292a2d9707ad919a3ea9b',
     extraPaths: [path.join(WINGET_PACKAGES_DIR, 'Geeks3D.FurMark.2_Winget.Source_8wekyb3d8bbwe', 'FurMark_win64', 'FurMark_GUI.exe')],
   },
   'msi-afterburner': { installerKind: 'portable-zip', installerScope: 'machine' },
@@ -1919,6 +1925,8 @@ function applyInstallPolicy(item) {
         : 'manual-only';
   const installerKind = declaredKind || explicit.installerKind || (portable ? 'portable-zip' : fallbackKind);
   const installerScope = declaredScope || explicit.installerScope || null;
+  const shaCandidate = String(explicit.expectedSha256 || item.expectedSha256 || '');
+  const expectedSha256 = /^[a-f0-9]{64}$/i.test(shaCandidate) ? shaCandidate.toLowerCase() : null;
   const portablePath = portable ? path.join(portableInstallDir(item), portable.executable) : null;
   const checkPaths = [...new Set([
     ...(item.checkPaths || []),
@@ -1928,6 +1936,7 @@ function applyInstallPolicy(item) {
   return {
     ...item,
     ...(directInstallUrl ? { directInstallUrl } : {}),
+    ...(expectedSha256 ? { expectedSha256 } : {}),
     ...(installerScope ? { installerScope } : {}),
     installerKind,
     ...((item.silentArgs || explicit.silentArgs) ? { silentArgs: item.silentArgs || explicit.silentArgs } : {}),
@@ -2100,7 +2109,10 @@ function validateOverrides(raw) {
     if (isHttps(o.officialUrl)) patch.officialUrl = o.officialUrl;
     if (isHttps(o.downloadUrl) && base.downloadUrl && hostOf(o.downloadUrl) === hostOf(base.downloadUrl)) patch.downloadUrl = o.downloadUrl;
     if (isTrustedDirectUrl(o.directInstallUrl, base)) patch.directInstallUrl = o.directInstallUrl;
-    if (INSTALLER_KINDS.has(String(o.installerKind || ''))) patch.installerKind = o.installerKind;
+    const declaredKind = String(o.installerKind || '');
+    if (INSTALLER_KINDS.has(declaredKind) && (declaredKind !== 'portable-zip' || PORTABLE_ZIP_APPS[id])) {
+      patch.installerKind = declaredKind;
+    }
     if (INSTALLER_SCOPES.has(String(o.installerScope || ''))) patch.installerScope = o.installerScope;
     if (shortText(o.silentArgs, 120)) patch.silentArgs = o.silentArgs.trim();
     if (o.manualOnly === true) patch.manualOnly = true;
@@ -2108,11 +2120,13 @@ function validateOverrides(raw) {
     if (o.hidden === true) patch.hidden = true;
     if (Object.keys(patch).length) clean.items[id] = patch;
   }
+  const seenAddedIds = new Set(CATALOG.map((c) => c.id));
   for (const a of (Array.isArray(raw.added) ? raw.added : []).slice(0, 50)) {
-    if (!a || !/^[a-z0-9-]{2,40}$/.test(String(a.id)) || CATALOG.some((c) => c.id === a.id)) continue;
+    if (!a || !/^[a-z0-9-]{2,40}$/.test(String(a.id)) || seenAddedIds.has(a.id)) continue;
     if (!SECTIONS.includes(a.section) || !WINGET_ID_RE.test(String(a.wingetId || '')) || !isHttps(a.officialUrl)) continue;
     const name = shortText(a.name, 60);
     if (!name) continue;
+    seenAddedIds.add(a.id);
     const domain = /^[a-z0-9.-]{3,80}$/i.test(String(a.iconDomain || '')) ? a.iconDomain : hostOf(a.officialUrl);
     clean.added.push({
       id: a.id,
