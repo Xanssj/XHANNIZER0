@@ -33,7 +33,7 @@ function saveAutopilot(raw) {
     return { ok: true };
   }
   const clean = {
-    status: ['running', 'awaiting-reboot', 'done', 'stopped'].includes(raw.status) ? raw.status : 'running',
+    status: ['running', 'awaiting-reboot', 'done', 'done-with-warnings', 'stopped'].includes(raw.status) ? raw.status : 'running',
     startedAt: String(raw.startedAt || new Date().toISOString()),
     backupId: raw.backupId ? String(raw.backupId).slice(0, 80) : null,
     steps: (Array.isArray(raw.steps) ? raw.steps : [])

@@ -123,7 +123,24 @@
 
   function notifyDone(title, body) {
     if (!state.winNotify || !api.notify) return;
-    api.notify({ title, body }).catch(() => {});
+    const translate = (text) => (window.XhI18n && typeof window.XhI18n.t === 'function'
+      ? window.XhI18n.t(String(text))
+      : String(text));
+    api.notify({ title: translate(title), body: translate(body) }).catch(() => {});
+  }
+
+  async function applySettingsTracked(list, backupId) {
+    const result = { applied: 0, failed: 0, errors: [] };
+    for (const item of list) {
+      const res = await api.applyWindowsSetting({ settingId: item.id, backupId });
+      if (res?.ok === false) {
+        result.failed += 1;
+        if (res.error) result.errors.push(res.error);
+      } else {
+        result.applied += 1;
+      }
+    }
+    return result;
   }
 
   function statusLabel(st) {
@@ -1815,15 +1832,16 @@
     const stepsEl = $('#checklist-steps');
     if (!stepsEl) return;
     const hasBackup = Boolean(state.recentBackup?.id);
-    const hasHw = Boolean(state.hardware?.drivers?.length);
-    const winOptimal = Boolean(state.winAudit && state.winAudit.pendingCount <= 1);
+    const drivers = state.hardware?.drivers || [];
+    const driversOk = drivers.length > 0 && !drivers.some((d) => d.needsUpdate || Number(d.advisoriesCount || 0) > 0);
+    const winOptimal = Boolean(state.winAudit) && Number(state.winAudit.pendingCount || 0) === 0;
     const installedCount = state.catalog.filter((c) => c.installed).length;
     const hasApps = installedCount >= 5;
     const startupClean = state.startupApps.length > 0 && state.startupApps.filter((s) => s.enabled).length <= 10;
 
     const steps = [
       { label: '1. Respaldo del sistema', done: hasBackup, tab: 'discos' },
-      { label: '2. Drivers verificados', done: hasHw, tab: 'drivers' },
+      { label: '2. Drivers verificados', done: driversOk, tab: 'drivers' },
       { label: '3. Auditoría Windows', done: winOptimal, tab: 'windows-audit' },
       { label: `4. Apps esenciales (${installedCount})`, done: hasApps, tab: 'utilidades' },
       { label: '5. Inicio optimizado', done: startupClean, tab: 'startup' },
@@ -2537,16 +2555,26 @@
     let res = null;
     try {
       res = await api.installBatch({ tasks, backupId });
-      if (!res?.ok) {
+      const results = Array.isArray(res?.results) ? res.results : [];
+      const failedIds = new Set(results.filter((r) => r.ok === false).map((r) => r.id));
+      const okCount = results.filter((r) => r.ok).length;
+      if (!res?.ok && !results.length) {
         showToast(res?.error || 'No se pudo iniciar la instalación.');
       } else {
-        for (const t of tasks) state.selected.delete(t.id);
+        for (const t of tasks) {
+          if (!failedIds.has(t.id)) state.selected.delete(t.id);
+        }
         updateBatchDock();
         await loadCatalog();
-        showToast('Cola de instalación completada.');
-        notifyDone('Instalación completada — XHANNIZER0', `Finalizó la cola de ${tasks.length} elemento(s).`);
+        if (failedIds.size) {
+          showToast(`${okCount}/${results.length} instalados, ${failedIds.size} con avisos.`);
+          notifyDone('Instalación con avisos — XHANNIZER0', `${okCount} de ${results.length} elemento(s) terminaron correctamente; ${failedIds.size} requieren revisión.`);
+        } else {
+          showToast('Cola de instalación completada.');
+          notifyDone('Instalación completada — XHANNIZER0', `Finalizó la cola de ${tasks.length} elemento(s).`);
+        }
         // Para drivers NVIDIA o AMD (GPU / CPU), volver a confirmar post-instalación con opción de app oficial
-        const postDrv = tasks.find((t) => t.askPostConfirm && t.drvRef);
+        const postDrv = tasks.find((t) => t.askPostConfirm && t.drvRef && !failedIds.has(t.id));
         if (postDrv) {
           setTimeout(() => openDriverConfirmModal(postDrv.drvRef, postDrv.driverBranch || 'latest', true), 450);
         }
@@ -2879,11 +2907,11 @@
         detail: pending.map((p) => p.name).join(' · '),
         items: pending.map((p) => p.name),
         onConfirmed: async (backupRes) => {
-          for (const item of pending) {
-            await api.applyWindowsSetting({ settingId: item.id, backupId: backupRes.id });
-          }
+          const applied = await applySettingsTracked(pending, backupRes.id);
           await loadWindowsAudit(false);
-          showToast(`${pending.length} configuraciones de Windows aplicadas correctamente.`);
+          showToast(applied.failed
+            ? `${applied.applied}/${pending.length} ajustes aplicados, ${applied.failed} con errores.${applied.errors[0] ? ` ${applied.errors[0]}` : ''}`
+            : `${pending.length} configuraciones de Windows aplicadas correctamente.`);
         },
       });
     });
@@ -3979,8 +4007,11 @@
           detail: settings.map((s) => s.name).join(' · '),
           items: settings.map((s) => s.name),
           onConfirmed: async (backupRes) => {
-            for (const s of settings) await api.applyWindowsSetting({ settingId: s.id, backupId: backupRes.id });
+            const applied = await applySettingsTracked(settings, backupRes.id);
             state.winAudit = null;
+            if (applied.failed) {
+              showToast(`${applied.applied}/${settings.length} ajustes aplicados, ${applied.failed} con errores.${applied.errors[0] ? ` ${applied.errors[0]}` : ''}`);
+            }
             await installAll(backupRes.id);
           },
         });
@@ -4026,7 +4057,11 @@
     try {
       const res = await api.runRepair(kind);
       if (res?.canceled) return;
-      showToast(res?.message || res?.error || 'Reparación terminada.');
+      if (res?.ok === false) {
+        showToast(res?.error || 'No se pudo completar la reparación.');
+        return;
+      }
+      showToast(res?.message || 'Reparación terminada.');
       notifyDone('Mantenimiento terminado — XHANNIZER0', res?.message || 'Reparación finalizada.');
       const out = $(`#repair-out-${kind}`);
       if (out) out.textContent = res?.output || res?.error || '';
@@ -4464,9 +4499,11 @@
         detail: pending.map((p) => p.name).join(' · '),
         items: pending.map((p) => p.name),
         onConfirmed: async (backupRes) => {
-          for (const p of pending) await api.applyWindowsSetting({ settingId: p.id, backupId: backupRes.id });
+          const applied = await applySettingsTracked(pending, backupRes.id);
           await loadWindowsAudit(false);
-          showToast(`${pending.length} ajustes del perfil aplicados.`);
+          showToast(applied.failed
+            ? `${applied.applied}/${pending.length} ajustes aplicados, ${applied.failed} con errores.${applied.errors[0] ? ` ${applied.errors[0]}` : ''}`
+            : `${pending.length} ajustes del perfil aplicados.`);
         },
       });
     }
@@ -4493,6 +4530,7 @@
     pending: ['is-neutral', 'Pendiente'],
     running: ['is-warn', 'En curso…'],
     done: ['is-ok', 'Listo'],
+    'done-with-warnings': ['is-warn', 'Con problemas'],
     skipped: ['is-neutral', 'Omitido'],
     failed: ['is-warn', 'Con problemas'],
   };
@@ -4536,7 +4574,7 @@
     $('#btn-pilot-start').disabled = pilotBusy;
     $('#btn-pilot-stop').hidden = !pilotBusy;
     $('#pilot-reboot-box').hidden = !(run?.status === 'awaiting-reboot' && !pilotBusy);
-    const doneSteps = run ? run.steps.filter((x) => x.enabled && ['done', 'skipped', 'failed'].includes(x.status)).length : 0;
+    const doneSteps = run ? run.steps.filter((x) => x.enabled && ['done', 'skipped'].includes(x.status)).length : 0;
     const total = run ? run.steps.filter((x) => x.enabled).length : 0;
     if (run) {
       $('#pilot-progress-box').hidden = false;
@@ -4546,7 +4584,9 @@
       if (!pilotBusy) {
         $('#pilot-progress-step').textContent = run.status === 'done'
           ? '¡Listo! Mira el resultado en «Rendimiento e informe».'
-          : run.status === 'awaiting-reboot' ? 'Esperando reinicio.' : run.status === 'stopped' ? 'Detenido.' : 'Quedó a medias: toca «Continuar».';
+          : run.status === 'done-with-warnings'
+            ? 'Terminó con problemas: revisa los pasos marcados.'
+            : run.status === 'awaiting-reboot' ? 'Esperando reinicio.' : run.status === 'stopped' ? 'Detenido.' : 'Quedó a medias: toca «Continuar».';
       }
     }
   }
@@ -4714,9 +4754,15 @@
         }
       }
       if (state.pilot.status === 'running') {
-        state.pilot.status = 'done';
-        showToast('Piloto automático terminado.');
-        notifyDone('Piloto automático terminado — XHANNIZER0', 'Todos los pasos seleccionados han finalizado.');
+        const failedSteps = state.pilot.steps.filter((s) => s.enabled && s.status === 'failed').length;
+        state.pilot.status = failedSteps ? 'done-with-warnings' : 'done';
+        if (failedSteps) {
+          showToast('Piloto automático terminado con problemas.');
+          notifyDone('Piloto automático con problemas — XHANNIZER0', `${failedSteps} paso(s) terminaron con problemas.`);
+        } else {
+          showToast('Piloto automático terminado.');
+          notifyDone('Piloto automático terminado — XHANNIZER0', 'Todos los pasos seleccionados han finalizado.');
+        }
         if (state.pilot.steps.find((s) => s.id === 'after')?.status === 'done') loadBenchmark();
       }
     } finally {
