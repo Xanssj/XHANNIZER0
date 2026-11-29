@@ -363,6 +363,7 @@
     'Instalación por lote': 'Batch install',
     'Búsqueda global Spotlight': 'Spotlight global search',
     'Buscar apps, emuladores, drivers o ajustes de Windows…': 'Search apps, emulators, drivers or Windows settings…',
+    'La limpieza borra archivos definitivamente. Necesitas un respaldo verificado antes de continuar.': 'Cleanup permanently deletes files. You need a verified backup before continuing.',
   };
 
 

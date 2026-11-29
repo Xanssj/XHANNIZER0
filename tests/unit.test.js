@@ -293,6 +293,11 @@ test('i18n-en: traduce textos exactos, menú contextual y plantillas con paráme
     i18n.translate('Probando 8 GB de RAM en 16 hilos…'),
     'Testing 8 GB of RAM on 16 threads…'
   );
+  assert.strictEqual(i18n.translate('Limpieza de 3 elemento(s)'), 'Cleanup of 3 item(s)');
+  assert.strictEqual(
+    i18n.translate('La limpieza borra archivos definitivamente. Necesitas un respaldo verificado antes de continuar.'),
+    'Cleanup permanently deletes files. You need a verified backup before continuing.'
+  );
   assert.strictEqual(i18n.translate('12345'), null);
 });
 
