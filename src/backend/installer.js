@@ -120,7 +120,7 @@ async function installPortableZip(item, emitAudit) {
   };
   try {
     emitAudit({ state: 'downloading', progress: 10, detail: 'Descargando paquete portable oficial…', sourceType, sourceOrigin });
-    await download(spec.url, zipPath, (pct) => {
+    await downloadFile(spec.url, zipPath, (pct) => {
       emitAudit({ state: 'downloading', progress: Math.min(85, pct), detail: `Descargando ${pct}%`, sourceType, sourceOrigin });
     }, { allowedHosts: [new URL(spec.url).hostname] });
 
