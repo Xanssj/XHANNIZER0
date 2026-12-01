@@ -4675,7 +4675,7 @@
       return { status: ok === pending.length ? 'done' : 'failed', note: `${ok} de ${pending.length} ajustes aplicados.` };
     }
     if (id === 'cleanup') {
-      const res = await runCleanupSelection(state.pilot.cleanupIds);
+      const res = await runCleanupSelection(state.pilot.cleanupIds, bid);
       if (res?.canceled) return { status: 'skipped', note: 'Cancelaste la limpieza.' };
       return res?.ok ? { status: 'done', note: `${formatBytes(res.freedBytes)} liberados.` } : { status: 'failed', note: res?.error };
     }
