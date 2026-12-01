@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const { execFile } = require('child_process');
+const { runPowerShell } = require('./powershell');
 
 const PROGRAM_FILES = process.env.ProgramFiles || 'C:\\Program Files';
 const PROGRAM_FILES_X86 = process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)';
@@ -133,23 +134,6 @@ function detectCompanionApp(combinedText, category) {
     };
   }
   return null;
-}
-
-function runPowerShell(script, timeout = 20000) {
-  return new Promise((resolve) => {
-    execFile(
-      'powershell.exe',
-      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script],
-      { windowsHide: true, timeout, maxBuffer: 4 * 1024 * 1024 },
-      (error, stdout, stderr) => {
-        resolve({
-          ok: !error,
-          stdout: String(stdout || '').trim(),
-          stderr: String(stderr || '').trim(),
-        });
-      }
-    );
-  });
 }
 
 function fetchJson(url, timeoutMs = 4500) {

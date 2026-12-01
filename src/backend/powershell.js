@@ -10,12 +10,12 @@ const POWERSHELL_EXE = process.platform === 'win32'
 
 let cachedAdminState = null;
 
-function runPowerShell(script, timeout = 25000) {
+function runPowerShell(script, timeout = 25000, maxBuffer = 4 * 1024 * 1024) {
   return new Promise((resolve) => {
     execFile(
       POWERSHELL_EXE,
       ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script],
-      { windowsHide: true, timeout, maxBuffer: 4 * 1024 * 1024 },
+      { windowsHide: true, timeout, maxBuffer },
       (error, stdout, stderr) => {
         resolve({
           ok: !error,

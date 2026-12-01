@@ -143,7 +143,7 @@ async function exportMigration({ destDir, folders = [], settingIds = [], catalog
   fs.writeFileSync(path.join(dir, 'reinstalar-programas.ps1'), ps1, 'utf8');
   fs.writeFileSync(
     path.join(dir, 'reinstalar-programas.bat'),
-    '@echo off\r\npowershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0reinstalar-programas.ps1"\r\n',
+    '@echo off\r\n"%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%~dp0reinstalar-programas.ps1"\r\n',
     'utf8'
   );
 

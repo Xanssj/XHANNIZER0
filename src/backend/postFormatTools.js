@@ -1,7 +1,7 @@
 'use strict';
 
 const { execFile } = require('child_process');
-const { runElevated, psData } = require('./powershell');
+const { runPowerShell, runElevated, psData } = require('./powershell');
 const WINGET_ID_RE = /^[A-Za-z0-9][A-Za-z0-9.+_-]{1,120}$/;
 const APPX_FULLNAME_RE = /^[A-Za-z0-9._-]+$/;
 
@@ -15,10 +15,6 @@ function runExec(file, args, timeout = 25000) {
       });
     });
   });
-}
-
-function runPowerShell(script, timeout = 25000) {
-  return runExec('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script], timeout);
 }
 
 // =========================================================================
