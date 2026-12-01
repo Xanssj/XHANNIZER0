@@ -1082,3 +1082,12 @@ test('powershell: runElevated omite Start-Process -Verb RunAs si ya es Admin y l
   assert.match(capturedRelaunch, /Verb\s*=\s*'RunAs'/);
   assert.strictEqual(capturedRelaunch.includes("path with 'quote'"), false);
 });
+
+test('i18n-en: traduce la puerta de respaldo de la limpieza', () => {
+  const i18n = require(path.join(__dirname, '..', 'src', 'renderer', 'js', 'i18n-en.js'));
+  assert.strictEqual(i18n.translate('Limpieza de 3 elemento(s)'), 'Cleanup of 3 item(s)');
+  assert.strictEqual(
+    i18n.translate('La limpieza borra archivos definitivamente. Necesitas un respaldo verificado antes de continuar.'),
+    'Cleanup permanently deletes files. You need a verified backup before continuing.'
+  );
+});

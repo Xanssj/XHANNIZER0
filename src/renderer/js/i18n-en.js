@@ -304,6 +304,7 @@
     'Hacer copia de seguridad y continuar': 'Back up and continue',
     'Creando copia de seguridad…': 'Creating backup…',
     'No se pudo completar la copia de seguridad.': "Couldn't finish the backup.",
+    'La limpieza borra archivos definitivamente. Necesitas un respaldo verificado antes de continuar.': 'Cleanup permanently deletes files. You need a verified backup before continuing.',
     'Creando punto de restauración…': 'Creating restore point…',
     'No se pudo crear el punto de restauración.': "Couldn't create the restore point.",
     'Reintentar copia de seguridad': 'Retry backup',
@@ -1385,6 +1386,7 @@
 
   // Plantillas: {0}, {1}… se reemplazan por cualquier texto (y ese texto se traduce si se puede)
   const PATTERNS = [
+    ['Limpieza de {#0} elemento(s)', 'Cleanup of {0} item(s)'],
     ['{#0} de {#1}', '{0} of {1}'],
     ['Cómo arreglarlo: {0}', 'How to fix it: {0}'],
     ['{#0} de {1} de {#2}', '{1} {0}, {2}'],

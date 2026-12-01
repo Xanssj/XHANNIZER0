@@ -304,6 +304,7 @@
     '0 elementos': '0 items',
     'Limpiar': 'Clear',
     'Instalar selección': 'Install selection',
+    'La limpieza borra archivos definitivamente. Necesitas un respaldo verificado antes de continuar.': 'Cleanup permanently deletes files. You need a verified backup before continuing.',
     'Copia de seguridad requerida': 'Backup required',
     'Antes de instalar drivers o modificar/reordenar carpetas y discos, XHANNIZER0 exige generar una copia de seguridad por seguridad.': 'Before installing drivers or changing folders and disks, XHANNIZER0 requires a backup for safety.',
     'Acción solicitada': 'Requested action',

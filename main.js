@@ -1516,7 +1516,7 @@ ipcMain.handle('xh:reboot-to-bios', async () => {
 // ---------- Limpieza post-formateo
 let cleanupBusy = false;
 ipcMain.handle('xh:cleanup-scan', async () => cleanup.scanCleanup());
-ipcMain.handle('xh:cleanup-run', async (_event, payload) => {
+ipcMain.handle('xh:cleanup-run', withVerifiedBackup(async (payload) => {
   if (cleanupBusy) return { ok: false, error: 'Ya hay una limpieza en curso.' };
   const ids = (Array.isArray(payload?.ids) ? payload.ids : []).filter((id) => cleanup.ITEMS[id]);
   if (!ids.length) return { ok: false, error: 'No elegiste nada para limpiar.' };
@@ -1533,15 +1533,15 @@ ipcMain.handle('xh:cleanup-run', async (_event, payload) => {
   if (!ask.confirmed) return { ok: false, canceled: true };
   cleanupBusy = true;
   try {
-    const res = await cleanup.runCleanup(ids, (p) => {
+    // La limpieza no se puede revertir archivo por archivo, pero exige un
+    // respaldo verificado y queda registrada como irreversible en el diario.
+    return await withUndo(payload.backupId, 'disk', { actionId: 'clean-temp-cache' }, () => cleanup.runCleanup(ids, (p) => {
       if (win && !win.isDestroyed()) win.webContents.send('xh:cleanup-progress', p);
-    });
-    logAction('cleanup', { ids, freedBytes: res.freedBytes || 0, ok: res.ok });
-    return res;
+    }));
   } finally {
     cleanupBusy = false;
   }
-});
+}));
 
 // ---------- Antes y después
 ipcMain.handle('xh:benchmark-get', async () => benchmark.getBenchmark());
