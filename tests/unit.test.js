@@ -142,6 +142,7 @@ test('piloto automático: guarda solo campos válidos y arma el comando de reini
     assert.deepStrictEqual(res.state.steps, [{ id: 'drivers', enabled: true, status: 'done', note: '' }]);
     assert.deepStrictEqual(res.state.appIds, ['brave']);
     assert.strictEqual(ap.readAutopilot().extra, undefined);
+    assert.strictEqual(ap.saveAutopilot({ status: 'done-with-warnings' }).state.status, 'done-with-warnings');
     ap.saveAutopilot(null);
     assert.strictEqual(ap.readAutopilot(), null);
   } finally {
@@ -293,6 +294,10 @@ test('i18n-en: traduce textos exactos, menú contextual y plantillas con paráme
     i18n.translate('Probando 8 GB de RAM en 16 hilos…'),
     'Testing 8 GB of RAM on 16 threads…'
   );
+  assert.strictEqual(i18n.translate('Instalación con avisos — XHANNIZER0'), 'Installation with warnings — XHANNIZER0');
+  assert.strictEqual(i18n.translate('2/4 instalados, 2 con avisos.'), '2/4 installed, 2 with warnings.');
+  assert.strictEqual(i18n.translate('1 paso(s) terminaron con problemas.'), '1 step(s) finished with problems.');
+  assert.strictEqual(i18n.translate('3/5 ajustes aplicados, 2 con errores.'), '3/5 settings applied, 2 with errors.');
   assert.strictEqual(i18n.translate('12345'), null);
 });
 

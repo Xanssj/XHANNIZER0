@@ -613,7 +613,7 @@ ipcMain.handle('xh:install-batch', async (_event, payload) => {
   try {
     const results = await runBatchInstall(tasks, emit);
     logAction('install', { items: tasks.map((t, i) => ({ id: t.id, name: t.name, type: t.type, ok: Boolean(results[i]?.ok) })) });
-    return { ok: true, results };
+    return { ok: results.every((r) => r?.ok !== false), results };
   } finally {
     installBusy = false;
   }

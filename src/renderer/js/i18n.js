@@ -363,6 +363,20 @@
     'Instalación por lote': 'Batch install',
     'Búsqueda global Spotlight': 'Spotlight global search',
     'Buscar apps, emuladores, drivers o ajustes de Windows…': 'Search apps, emulators, drivers or Windows settings…',
+    // Notificaciones nativas (también en i18n-en.js)
+    'Instalación completada — XHANNIZER0': 'Installation completed — XHANNIZER0',
+    'Instalación con avisos — XHANNIZER0': 'Installation with warnings — XHANNIZER0',
+    'Mantenimiento terminado — XHANNIZER0': 'Maintenance finished — XHANNIZER0',
+    'Limpieza terminada — XHANNIZER0': 'Cleanup finished — XHANNIZER0',
+    'Prueba de estabilidad terminada — XHANNIZER0': 'Stability test finished — XHANNIZER0',
+    'Piloto automático terminado — XHANNIZER0': 'Autopilot finished — XHANNIZER0',
+    'Piloto automático con problemas — XHANNIZER0': 'Autopilot with problems — XHANNIZER0',
+    'Reparación finalizada.': 'Repair finished.',
+    'Análisis completado.': 'Analysis completed.',
+    'Todos los pasos seleccionados han finalizado.': 'All selected steps have finished.',
+    'No se pudo completar la reparación.': "Couldn't complete the repair.",
+    'Terminó con problemas: revisa los pasos marcados.': 'Finished with problems: review the flagged steps.',
+    'Piloto automático terminado con problemas.': 'Autopilot finished with problems.',
   };
 
 
