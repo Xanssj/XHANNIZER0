@@ -744,15 +744,17 @@ ipcMain.handle('xh:apply-preset-opt', withVerifiedBackup(async (payload) => {
     },
   };
   if (enriched.disableVbs && enriched.tierId === 'gaming-competitive') {
-    const ok = await confirmOrFailClosed({
+    const ask = await confirmDialog({
       type: 'warning',
+      buttons: ['Sí, entiendo el riesgo y continuar', 'Cancelar'],
+      defaultId: 1,
+      cancelId: 1,
       title: 'Confirmar desactivación de VBS / Integridad de memoria — XHANNIZER0',
       message: '¿Seguro que deseas desactivar Integridad de memoria (VBS / HVCI)?',
       detail:
         'Trade-off de seguridad: desactivar VBS puede dar entre 3 % y 8 % extra de FPS en algunos juegos, pero reduce el aislamiento de seguridad del núcleo de Windows frente a controladores o malware avanzados.\n\nSolo recomendado en un PC dedicado exclusivamente a jugar. Se creará primero un Punto de Restauración real de Windows y podrás revertirlo con «Deshacer».',
-      confirmLabel: 'Sí, entiendo el riesgo y continuar',
     });
-    if (!ok) {
+    if (!ask.confirmed) {
       return { ok: false, cancelled: true, error: 'Operación cancelada por el usuario.' };
     }
   }
