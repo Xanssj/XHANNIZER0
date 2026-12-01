@@ -1,5 +1,14 @@
 # Cambios
 
+## 2.4.1 — 2026-11-30
+
+### Seguridad y avisos honestos
+- **Confirmación antes de desactivar VBS**: el nivel *Full Competitivo (Experimental)* vuelve a pedir confirmación antes de desactivar Integridad de memoria (VBS / HVCI).
+- **Instalaciones verificadas**: el catálogo declara cómo se instala cada programa; los instaladores directos solo se ejecutan si su SHA-256 coincide con el publicado y tienen firma válida, y un programa solo se marca como instalado si se comprueba que quedó instalado. Los portables (por ejemplo, Geek Uninstaller) se instalan verificados en `%LOCALAPPDATA%\XHANNIZER0\apps`.
+- **Respaldo obligatorio antes de limpiar**: la limpieza post-formateo exige un respaldo verificado y queda registrada en el diario de acciones (también en el Piloto automático).
+- **Resultados reales**: instalaciones, ajustes de Windows, reparaciones y el Piloto automático muestran cuántos elementos terminaron bien y cuántos tuvieron problemas, en lugar de marcar todo como completado.
+- **PowerShell centralizado**: todo PowerShell se ejecuta desde la ruta absoluta de Windows (`%SystemRoot%`), también en la tarea programada de actualizaciones y en el script de migración.
+
 ## 2.4.0 — 2026-11-27
 
 ### Compatibilidad real de hardware (sin falsos avisos)
