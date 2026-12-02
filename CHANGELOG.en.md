@@ -2,6 +2,20 @@
 
 English notes for the "What's new" window. The full history is in CHANGELOG.md (Spanish).
 
+## 2.4.2 — 2026-12-02
+
+### What's new
+- **Notices**: a bell next to the status keeps the last 30 notices of the session, with errors in red and an unread count.
+- **Review received profiles**: opening a shared profile (link or code) shows which apps and settings it brings before adding it, and which ones you already have or don't apply to your PC.
+- **Your profile in Presets**: save, share and import profiles in one section; import accepts full links.
+- **Resizable BAR in the PC check**: requirements and real state for NVIDIA, AMD and Intel, with the next step. On ASUS RTX 30 cards it downloads ASUS's official VBIOS updater and verifies its SHA-256 before opening it.
+
+### Improvements
+- **Simpler maintenance**: a single DISM + SFC repair, a weekly updates toggle and no repeated diagnostics.
+- **Migration**: checks free space before copying.
+- **Emulators**: they only open on their own when signed by the expected publisher; otherwise the folder and signer are shown.
+- **Security**: Electron 45.6.0 with Chromium security fixes.
+
 ## 2.4.0 — 2026-11-27
 
 ### Real hardware compatibility (no false warnings)

@@ -1,5 +1,19 @@
 # Cambios
 
+## 2.4.2 — 2026-12-02
+
+### Novedades
+- **Avisos**: una campanita junto al estado guarda los últimos 30 avisos de la sesión, con los errores en rojo y un contador de no leídos.
+- **Revisar perfiles recibidos**: al abrir un perfil compartido (enlace o código) se muestra qué apps y ajustes trae antes de agregarlo, y cuáles ya tienes o no aplican en tu PC.
+- **Tu perfil en Presets**: guardar, compartir e importar perfiles en una sola sección; la importación acepta enlaces completos.
+- **Resizable BAR en el Chequeo de PC**: requisitos y estado real para NVIDIA, AMD e Intel, con el paso siguiente. En tarjetas ASUS RTX 30 descarga el actualizador oficial de VBIOS de ASUS y verifica su SHA-256 antes de abrirlo.
+
+### Mejoras
+- **Mantenimiento más simple**: una sola reparación DISM + SFC, interruptor de actualizaciones semanales y sin diagnósticos repetidos.
+- **Migración**: revisa el espacio libre antes de copiar.
+- **Emuladores**: solo se abren solos si están firmados por quien corresponde; si no, se muestra la carpeta y quién los firmó.
+- **Seguridad**: Electron 45.6.0 con los arreglos de seguridad de Chromium.
+
 ## 2.4.1 — 2026-11-30
 
 ### Seguridad y avisos honestos
