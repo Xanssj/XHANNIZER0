@@ -2957,6 +2957,31 @@
         return;
       }
 
+      // Tarjeta Resizable BAR: web oficial del fabricante (VBIOS) o guía de la BIOS
+      if (btn.dataset.rebarOpen) {
+        api.openExternal(btn.dataset.rebarOpen);
+        return;
+      }
+      if (btn.hasAttribute('data-vbios-update')) {
+        const label = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Descargando y verificando…';
+        try {
+          const res = await api.updateVbios();
+          if (!res?.canceled) {
+            showToast(res?.ok ? `Se abrió el actualizador oficial de ${res.maker}. Sigue sus pasos y después activa Resizable BAR en la BIOS.` : res?.error || 'No se pudo actualizar el VBIOS.');
+          }
+        } finally {
+          btn.disabled = false;
+          btn.textContent = label;
+        }
+        return;
+      }
+      if (btn.hasAttribute('data-rebar-bios')) {
+        $('#bios-guide').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+
       // Saltar a sección desde el Checklist Post-Formateo
       if (btn.dataset.jumpTab) {
         activateTab(btn.dataset.jumpTab);
@@ -3773,7 +3798,10 @@
     badge.textContent = String(data.warnCount || 0);
     renderDashboard();
 
+    renderRebarCard(data.rebar);
     $('#pccheck-list').innerHTML = checks
+      // Resizable BAR se muestra completo en su tarjeta
+      .filter((c) => !(data.rebar && c.id === 'rebar'))
       .map((c) => {
         const [cls, label] = STATUS_PILL[c.status] || STATUS_PILL.info;
         return `
@@ -3821,6 +3849,62 @@
           )
           .join('')
       : `<article class="driver-card"><p class="section-subtitle">Todos tus dispositivos tienen su driver funcionando.</p></article>`;
+  }
+
+  const REBAR_STATUS = {
+    on: ['is-ok', 'Activado'],
+    off: ['is-warn', 'Desactivado'],
+    unsupported: ['is-neutral', 'No compatible'],
+    unknown: ['is-neutral', 'No se pudo medir'],
+  };
+  const REBAR_ROW = { ok: ['is-ok', 'Correcto'], warn: ['is-warn', 'Revisar'], unknown: ['is-neutral', 'Sin dato'] };
+
+  function renderRebarCard(rb) {
+    const box = $('#pccheck-rebar');
+    if (!rb) {
+      box.innerHTML = '';
+      return;
+    }
+    const [cls, label] = REBAR_STATUS[rb.status] || REBAR_STATUS.unknown;
+    const next = rb.next;
+    let actions = '';
+    if (next?.kind === 'vbios' && next.tool) {
+      actions = `<button type="button" class="btn-action-small is-primary" data-vbios-update>Actualizar VBIOS con ${esc(next.tool.maker)} (${esc(next.tool.version)})</button>
+        <button type="button" class="btn-action-small is-ghost" data-rebar-bios>Ver guía de la BIOS</button>`;
+    } else if (next?.kind === 'vbios' && next.url) {
+      actions = `<button type="button" class="btn-action-small is-primary" data-rebar-open="${esc(next.url)}">Actualizar VBIOS en la web de ${esc(next.maker || 'su fabricante')}</button>
+        <button type="button" class="btn-action-small is-ghost" data-rebar-bios>Ver guía de la BIOS</button>`;
+    } else if (next?.kind === 'driver') {
+      actions = '<button type="button" class="btn-action-small is-primary" data-jump-tab="drivers">Ir a Drivers</button>';
+    } else if (next && next.kind !== 'vbios') {
+      actions = '<button type="button" class="btn-action-small is-primary" data-rebar-bios>Ver guía de la BIOS</button>';
+    }
+    box.innerHTML = `
+      <article class="driver-card rebar-card">
+        <div class="driver-top">
+          <div class="driver-icon ${rb.status === 'off' ? 'is-warn' : ''}">${rb.status === 'off' ? ICON_WARN : ICON_OK}</div>
+          <div class="driver-main" style="grid-column: span 2;">
+            <div class="driver-title-row">
+              <span class="driver-category">Gráficos</span>
+              <span class="pill-badge ${cls}">${label}</span>
+            </div>
+            <div class="driver-name">Resizable BAR</div>
+            <div class="rebar-rows">
+              ${rb.items.map((i) => {
+                const [rc, rl] = REBAR_ROW[i.status] || REBAR_ROW.unknown;
+                return `<div class="rebar-row"><span>${esc(i.label)}</span><span class="rebar-value">${esc(i.value)}</span><span class="pill-badge ${rc}">${rl}</span></div>`;
+              }).join('')}
+            </div>
+            <div class="driver-meta">
+              ${rb.critical ? '<span class="pc-fix">Las tarjetas Intel Arc rinden mucho menos sin Resizable BAR.</span>' : ''}
+              ${next ? `<span class="pc-fix">Cómo arreglarlo: ${esc(next.text)}</span>` : ''}
+              ${rb.reason ? `<span>${esc(rb.reason)}</span>` : ''}
+              ${next?.kind === 'vbios' && next.url ? `<span>${next.tool ? 'XHANNIZER0 descarga la herramienta oficial, verifica su huella SHA-256 y la abre. La herramienta revisa tu tarjeta antes de grabar.' : 'XHANNIZER0 no actualiza el VBIOS: hazlo solo con la herramienta oficial del fabricante de tu tarjeta.'}</span>` : ''}
+            </div>
+          </div>
+          ${actions ? `<div class="driver-actions">${actions}</div>` : ''}
+        </div>
+      </article>`;
   }
 
   function requestDeviceDriver(btn) {

@@ -1091,3 +1091,89 @@ test('i18n-en: traduce la puerta de respaldo de la limpieza', () => {
     'Cleanup permanently deletes files. You need a verified backup before continuing.'
   );
 });
+
+test('Resizable BAR: requisitos y siguiente paso según el hardware', () => {
+  const { detectCapabilities } = backend('hardwareCapabilities');
+  const { buildRebarReport } = backend('rebar');
+  const nvBar = (bar, fb) => `FB Memory Usage\n    Total : ${fb} MiB\nBAR1 Memory Usage\n    Total : ${bar} MiB\n`;
+  const report = (gpuName, gpu, extra = {}) => buildRebarReport({
+    firmware: 'UEFI',
+    gpu: { name: gpuName, ...gpu },
+    caps: detectCapabilities({ gpuNames: [gpuName], cpuName: extra.cpu || 'AMD Ryzen 5 7600 6-Core Processor', motherboardVendor: 'Micro-Star International Co., Ltd.', motherboardModel: 'PRO B650M-P (MS-7E27)' }),
+    bar: extra.bar,
+    board: { model: 'PRO B650M-P', biosVersion: '1.J3' },
+  });
+  const row = (r, id) => r.items.find((i) => i.id === id);
+
+  // RTX 3070 EVGA de las primeras tandas, apagado y driver nuevo: falta el VBIOS
+  const r3070 = report('NVIDIA GeForce RTX 3070', { pnp: 'PCI\VEN_10DE&DEV_2484&SUBSYS_37553842&REV_A1', vbios: '94.04.25.80.6a', driver: '621.47' }, { bar: nvBar(256, 8192) });
+  assert.strictEqual(r3070.status, 'off');
+  assert.strictEqual(r3070.maker, 'EVGA');
+  assert.strictEqual(row(r3070, 'vbios').status, 'warn');
+  assert.strictEqual(r3070.next.kind, 'vbios');
+  // EVGA ya no publica el VBIOS: sin enlace ni actualizador
+  assert.strictEqual(r3070.next.url, undefined);
+  assert.strictEqual(r3070.next.tool, undefined);
+
+  // RTX 3070 ASUS: actualizador oficial verificado; MSI: solo la web oficial
+  const rAsus = report('NVIDIA GeForce RTX 3070', { pnp: 'PCI\VEN_10DE&DEV_2484&SUBSYS_87BB1043&REV_A1', driver: '621.47' }, { bar: nvBar(256, 8192) });
+  assert.strictEqual(rAsus.next.tool.file, 'RTX3070_V4.exe');
+  assert.match(rAsus.next.tool.url, /^https:\/\/dlcdnets\.asus\.com\//);
+  const rMsi = report('NVIDIA GeForce RTX 3060 Ti', { pnp: 'PCI\VEN_10DE&DEV_2489&SUBSYS_39731462&REV_A1', driver: '621.47' }, { bar: nvBar(256, 8192) });
+  assert.strictEqual(rMsi.next.tool, null);
+  assert.match(rMsi.next.url, /msi\.com/);
+
+  // RTX 4070 apagado: guía de BIOS
+  const r4070off = report('NVIDIA GeForce RTX 4070', { vbios: '95.04.31.00.4A', driver: '621.47' }, { bar: nvBar(256, 12282) });
+  assert.strictEqual(r4070off.status, 'off');
+  assert.strictEqual(r4070off.next.kind, 'bios');
+
+  // RTX 4070 encendido: todo ok
+  const r4070on = report('NVIDIA GeForce RTX 4070', { vbios: '95.04.31.00.4A', driver: '621.47' }, { bar: nvBar(16384, 12282) });
+  assert.strictEqual(r4070on.status, 'on');
+  assert.strictEqual(r4070on.next, null);
+  assert.ok(r4070on.items.every((i) => i.status === 'ok'));
+
+  // GTX 1660: no compatible, sin siguiente paso
+  const r1660 = report('NVIDIA GeForce GTX 1660 SUPER', { driver: '621.47' }, { bar: nvBar(256, 6144) });
+  assert.strictEqual(r1660.status, 'unsupported');
+  assert.strictEqual(r1660.next, null);
+  assert.ok(r1660.reason);
+
+  // RX 6700 XT sin dato de VBIOS ni de memoria: nada de avisos falsos
+  const r6700 = report('AMD Radeon RX 6700 XT', { pnp: 'PCI\VEN_1002&DEV_73DF&SUBSYS_E4451DA2&REV_C1' });
+  assert.strictEqual(r6700.status, 'unknown');
+  assert.strictEqual(r6700.maker, 'Sapphire');
+  assert.ok(r6700.items.every((i) => i.status !== 'warn'));
+  // …y con la ventana de memoria grande se ve activado
+  assert.strictEqual(report('AMD Radeon RX 6700 XT', { maxRangeMb: 16384 }).status, 'on');
+
+  // Intel Arc A750 apagado: aviso crítico
+  const rArc = report('Intel(R) Arc(TM) A750 Graphics', { maxRangeMb: 256 }, { cpu: '12th Gen Intel(R) Core(TM) i5-12400F' });
+  assert.strictEqual(rArc.status, 'off');
+  assert.strictEqual(rArc.critical, true);
+  assert.strictEqual(rArc.next.kind, 'bios');
+});
+
+test('Resizable BAR: el actualizador de VBIOS solo acepta archivos oficiales verificados', async () => {
+  const { downloadVbiosTool, _internals } = backend('rebar');
+  const tool = _internals.vbiosToolFor('ASUS', 'NVIDIA GeForce RTX 3070');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xh-vbios-'));
+  const fakeFetch = (body, url) => async () => ({ ok: true, url, arrayBuffer: async () => Buffer.from(body) });
+  let called = false;
+  const spy = async () => { called = true; return { ok: true }; };
+
+  // Datos alterados (URL o huella que no están en la lista): ni siquiera descarga
+  const tampered = await downloadVbiosTool({ ...tool, url: 'https://evil.example/RTX3070_V4.exe' }, { fetch: spy, dir });
+  assert.strictEqual(tampered.ok, false);
+  assert.strictEqual(called, false);
+  assert.strictEqual((await downloadVbiosTool({ ...tool, chip: '4090' }, { fetch: spy, dir })).ok, false);
+
+  // Redirección fuera de ASUS o huella distinta: se descarta y no se guarda nada
+  const redirected = await downloadVbiosTool(tool, { fetch: fakeFetch('x', 'https://evil.example/x.exe'), dir });
+  assert.match(redirected.error, /redirección/);
+  const badHash = await downloadVbiosTool(tool, { fetch: fakeFetch('no es el archivo', tool.url), dir });
+  assert.match(badHash.error, /SHA-256/);
+  assert.deepStrictEqual(fs.readdirSync(dir), []);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

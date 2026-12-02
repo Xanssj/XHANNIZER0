@@ -326,6 +326,7 @@ async function prepareBiosUsb({ latest, boardCode, drive, onProgress = () => {} 
 }
 
 module.exports = {
+  fetchWithTimeout,
   lookupLatestBios,
   listUsbDrives,
   formatUsbFat32,

@@ -49,6 +49,7 @@ const {
 const { withUndo, restoreBackup, pendingEntries } = require('./src/backend/restore');
 const { isRunningAsAdmin, relaunchAsAdmin } = require('./src/backend/powershell');
 const { runPcCheck, getLastPcCheck } = require('./src/backend/pcCheck');
+const { downloadVbiosTool } = require('./src/backend/rebar');
 const migration = require('./src/backend/migration');
 const maintenance = require('./src/backend/maintenance');
 const { initActionLog, logAction, readActionLog } = require('./src/backend/actionLog');
@@ -1394,6 +1395,42 @@ ipcMain.handle('xh:bios-guide', async (_event, payload) => {
   const checks = showAll ? undefined : lastCheck?.checks || [];
   const capabilities = lastCheck?.capabilities || null;
   return { ok: true, ...bios.getBiosGuide({ ...motherboardInfo(), checks, capabilities, showAll }) };
+});
+
+// VBIOS con Resizable BAR: descarga el actualizador oficial del fabricante, verifica su SHA-256 y lo abre.
+// El flasheo lo hace la herramienta oficial (que revisa la tarjeta); XHANNIZER0 nunca graba un VBIOS.
+let vbiosBusy = false;
+ipcMain.handle('xh:vbios-update', async () => {
+  if (vbiosBusy) return { ok: false, error: 'Ya se está descargando el actualizador.' };
+  const tool = getLastPcCheck()?.rebar?.next?.tool;
+  if (!tool) return { ok: false, error: 'No hay un actualizador oficial verificado para tu tarjeta. Vuelve a ejecutar el Chequeo de PC.' };
+  const ok = await confirmDialog({
+    type: 'warning',
+    buttons: ['Descargar y abrir', 'Cancelar'],
+    defaultId: 1,
+    cancelId: 1,
+    title: 'Actualizar VBIOS — XHANNIZER0',
+    message: `¿Actualizo el VBIOS de tu RTX ${tool.chip} con la herramienta oficial de ${tool.maker} (${tool.version})?`,
+    detail: [
+      `Se descarga desde el servidor oficial de ${tool.maker}, se verifica su huella SHA-256 y se abre. La herramienta revisa tu tarjeta antes de grabar.`,
+      'Mientras actualiza:',
+      '• Cierra juegos y programas que usen la tarjeta.',
+      '• No apagues ni reinicies el PC hasta que la herramienta termine (puede quedar la pantalla negra unos segundos).',
+      'Después reinicia y activa Resizable BAR en la BIOS.',
+    ].join('\n'),
+  });
+  if (!ok.confirmed) return { ok: false, canceled: true };
+  vbiosBusy = true;
+  try {
+    const res = await downloadVbiosTool(tool, { fetch: (url) => biosUpdate.fetchWithTimeout(url, 300000) });
+    logAction('vbios', { label: `Actualizador de VBIOS ${tool.maker} ${tool.version}`, ok: res.ok, detail: res.error || res.file });
+    if (!res.ok) return res;
+    const err = await shell.openPath(res.file);
+    if (err) return { ok: false, error: `No se pudo abrir el actualizador (${err}).` };
+    return { ok: true, version: res.version, maker: tool.maker };
+  } finally {
+    vbiosBusy = false;
+  }
 });
 
 // Prepara una USB con la última BIOS oficial (descarga + SHA-256 + copia). Nunca flashea desde Windows.

@@ -143,6 +143,7 @@ contextBridge.exposeInMainWorld('xhApi', {
   biosGuide: (payload) => ipcRenderer.invoke('xh:bios-guide', payload),
   rebootToBios: () => ipcRenderer.invoke('xh:reboot-to-bios'),
   prepareBiosUsb: () => ipcRenderer.invoke('xh:bios-usb'),
+  updateVbios: () => ipcRenderer.invoke('xh:vbios-update'),
   windowsUsb: () => ipcRenderer.invoke('xh:windows-usb'),
   onWindowsUsbProgress: (cb) => {
     const handler = (_e, data) => cb(data);

@@ -1542,6 +1542,26 @@
 .pc-fix {
   color: var(--link);
 }
+.rebar-rows {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 6px;
+}
+.rebar-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 220px) 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.rebar-value {
+  color: var(--label-2, var(--label));
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .rebar-row { grid-template-columns: 1fr auto; }
+  .rebar-row > span:first-child { grid-column: 1 / -1; font-weight: 600; }
+}
 .repair-output {
   white-space: pre-wrap;
   font-size: 12px;

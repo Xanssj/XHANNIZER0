@@ -5,6 +5,7 @@
 const { runPowerShell } = require('./powershell');
 const { getLastHardwareScan, isIntegratedGpuName } = require('./hardware');
 const { detectCapabilities } = require('./hardwareCapabilities');
+const { buildRebarReport } = require('./rebar');
 
 const PROBLEM_CODES = {
   1: 'Dispositivo no configurado correctamente',
@@ -51,8 +52,14 @@ $ErrorActionPreference = 'SilentlyContinue'
 $ram = @(Get-CimInstance Win32_PhysicalMemory | ForEach-Object {
   [pscustomobject]@{ capacity = [int64]$_.Capacity; speed = $_.Speed; configured = $_.ConfiguredClockSpeed; type = $_.SMBIOSMemoryType; part = ([string]$_.PartNumber).Trim(); slot = [string]$_.DeviceLocator; bank = [string]$_.BankLabel }
 })
+$displayEnts = @(Get-CimInstance Win32_PnPEntity -Filter "PNPClass='Display'")
 $gpus = @(Get-CimInstance Win32_VideoController | ForEach-Object {
-  [pscustomobject]@{ name = $_.Name; res = $_.CurrentHorizontalResolution; curHz = $_.CurrentRefreshRate; maxHz = $_.MaxRefreshRate; pnp = $_.PNPDeviceID }
+  $id = $_.PNPDeviceID
+  $ent = $displayEnts | Where-Object { $_.PNPDeviceID -eq $id } | Select-Object -First 1
+  # Rango de memoria más grande del dispositivo: 256 MB = sin Resizable BAR
+  $maxMb = 0
+  if ($ent) { foreach ($r in @(Get-CimAssociatedInstance -InputObject $ent -ResultClassName Win32_DeviceMemoryAddress)) { $mb = [math]::Round(([uint64]$r.EndingAddress - [uint64]$r.StartingAddress + 1) / 1MB); if ($mb -gt $maxMb) { $maxMb = $mb } } }
+  [pscustomobject]@{ name = $_.Name; res = $_.CurrentHorizontalResolution; curHz = $_.CurrentRefreshRate; maxHz = $_.MaxRefreshRate; pnp = $id; maxMb = $maxMb }
 })
 $pci = @(Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -like 'PCI\\*' -and $_.Class -in @('Display','SCSIAdapter') } | ForEach-Object {
   $props = @{}
@@ -70,7 +77,11 @@ $pci = @(Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -like 'PCI\\*
 $sb = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecureBoot\\State').UEFISecureBootEnabled
 $tpm = (tpmtool getdeviceinformation 2>&1 | Out-String)
 $bar = $null
-if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) { $bar = (nvidia-smi -q -d MEMORY 2>$null | Out-String) }
+$nv = $null
+if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
+  $bar = (nvidia-smi -q -d MEMORY 2>$null | Out-String)
+  $nv = ((nvidia-smi --query-gpu=vbios_version,driver_version --format=csv,noheader 2>$null) | Select-Object -First 1)
+}
 $disks = @(Get-PhysicalDisk | Where-Object { $_.BusType -ne 'USB' } | ForEach-Object {
   $rc = $_ | Get-StorageReliabilityCounter -ErrorAction SilentlyContinue
   [pscustomobject]@{ name = $_.FriendlyName; health = [string]$_.HealthStatus; bus = [string]$_.BusType; media = [string]$_.MediaType
@@ -109,6 +120,7 @@ $crashes = @{
   ram = $ram; gpus = $gpus; pci = $pci; secureBoot = $sb; firmware = $env:firmware_type; tpm = $tpm; bar = $bar
   disks = $disks; battery = $bat; crashes = $crashes; problems = $problems; virt = $cpu.VirtualizationFirmwareEnabled; hyperv = [bool](Get-CimInstance Win32_ComputerSystem).HypervisorPresent
   cpuName = [string]$cpu.Name; boardVendor = [string]$board.Manufacturer; boardModel = [string]$board.Product
+  biosVersion = [string](Get-CimInstance Win32_BIOS).SMBIOSBIOSVersion; nv = [string]$nv
 } | ConvertTo-Json -Depth 4 -Compress
 `;
 
@@ -258,26 +270,33 @@ function analyze(d, ctx = {}) {
   }
 
   // ---------- Resizable BAR (solo avisar si la GPU y plataforma realmente lo soportan)
-  if (d.bar) {
-    const fb = d.bar.match(/FB Memory Usage[\s\S]*?Total\s*:\s*(\d+)\s*MiB/i);
-    const b1 = d.bar.match(/BAR1 Memory Usage[\s\S]*?Total\s*:\s*(\d+)\s*MiB/i);
-    if (fb && b1) {
-      const on = Number(b1[1]) >= Number(fb[1]) * 0.9;
-      if (on) {
-        push({
-          id: 'rebar', category: 'Gráficos', status: 'ok',
-          title: 'Resizable BAR activado',
-          detail: `BAR1 de ${b1[1]} MiB (VRAM completa accesible).`,
-        });
-      } else if (caps.supportsRebar === true) {
-        push({
-          id: 'rebar', category: 'Gráficos', status: 'warn',
-          title: 'Resizable BAR desactivado',
-          detail: `BAR1 de solo ${b1[1]} MiB de ${fb[1]} MiB de VRAM. Algunos juegos rinden hasta un 10 % menos.`,
-          fix: 'En la BIOS activa «Above 4G Decoding» y «Re-Size BAR Support» (requiere arranque UEFI y CSM desactivado).',
-        });
-      }
-    }
+  const mainGpu = gpusAll.find((g) => g.name === caps.gpu?.name) || gpusAll.find((g) => !isIntegratedGpuName(g.name)) || gpusAll[0] || {};
+  const [vbios, driver] = String(d.nv || '').split(',').map((s) => s.trim());
+  const rebar = mainGpu.name
+    ? buildRebarReport({
+        firmware: d.firmware,
+        gpu: { name: mainGpu.name, pnp: mainGpu.pnp, maxRangeMb: mainGpu.maxMb, vbios: vbios || null, driver: driver || null },
+        bar: caps.gpu?.vendor === 'nvidia' ? d.bar : null,
+        caps,
+        board: { model: d.boardModel || ctx.motherboardModel, biosVersion: d.biosVersion },
+      })
+    : null;
+  // Un solo item en la lista (para el contador y el Asistente de BIOS); el detalle va en la tarjeta
+  if (rebar?.status === 'on') {
+    push({
+      id: 'rebar', category: 'Gráficos', status: 'ok',
+      title: 'Resizable BAR activado',
+      detail: rebar.vramMb ? `BAR1 de ${rebar.barMb} MiB (VRAM completa accesible).` : 'La tarjeta de video accede a toda su memoria.',
+    });
+  } else if (rebar?.status === 'off' && caps.supportsRebar === true) {
+    push({
+      id: 'rebar', category: 'Gráficos', status: 'warn',
+      title: 'Resizable BAR desactivado',
+      detail: rebar.critical
+        ? 'Las tarjetas Intel Arc rinden mucho menos sin Resizable BAR.'
+        : 'Algunos juegos rinden hasta un 10 % menos.',
+      fix: rebar.next?.text,
+    });
   }
 
   // ---------- Enlaces PCIe
@@ -457,7 +476,7 @@ function analyze(d, ctx = {}) {
       canSearchDriver: [1, 10, 18, 28, 31, 37, 39, 43].includes(Number(p.code)),
     }));
 
-  return { checks, devices, capabilities: caps };
+  return { checks, devices, capabilities: caps, rebar };
 }
 
 let lastPcCheck = null;
