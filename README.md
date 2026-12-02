@@ -11,7 +11,7 @@ Sin anuncios, sin telemetría, sin instaladores ocultos — 100 % reversible.
 
 <p>
   <a href="https://github.com/Xanssj/XHANNIZER0/releases/latest">
-    <img src="https://img.shields.io/badge/Descargar-v2.4.0-0071E3?style=for-the-badge&logo=windows11&logoColor=white" alt="Descargar v2.4.0">
+    <img src="https://img.shields.io/github/v/release/Xanssj/XHANNIZER0?label=Descargar&color=0071E3&style=for-the-badge&logo=windows11&logoColor=white" alt="Descargar la última versión">
   </a>
   <img src="https://img.shields.io/badge/Windows-11%20%2F%2010%20x64-1C1C1E?style=for-the-badge" alt="Windows 11 / 10 x64">
   <a href="LICENSE">
@@ -40,7 +40,11 @@ Sin anuncios, sin telemetría, sin instaladores ocultos — 100 % reversible.
   <a href="https://discord.gg/QKmUekvX2X">Discord</a>
 </p>
 
-<sub>Una app gratuita y de código abierto de <a href="https://xhannistudios.org"><strong>xhanni (Xhanni Studios)</strong></a>.</sub>
+<sub>Una app gratuita y de código abierto de <a href="https://xhannistudios.org"><strong>xhanni (Xhanni Studios)</strong></a> · <a href="README.en.md">English</a></sub>
+
+<br><br>
+
+<img src="docs/web/xhannizer0/assets/images/xhannizer0/piloto-automatico.png" width="860" alt="Piloto automático de XHANNIZER0">
 
 </div>
 
@@ -77,8 +81,8 @@ Sin anuncios, sin telemetría, sin instaladores ocultos — 100 % reversible.
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>Catálogo oficial y Mis perfiles</h3>
-      Más de <strong>100 programas</strong> por WinGet o sitios oficiales (con <strong>desinstalador integrado</strong>), emuladores open-source desde GitHub y búsqueda en Microsoft Store. Guarda tus selecciones en <strong>Mis perfiles</strong> o compártelas mediante código <code>XHZ1-…</code>, enlace, QR o JSON.
+      <h3>Catálogo oficial y Tu perfil</h3>
+      Más de <strong>100 programas</strong> por WinGet o sitios oficiales (con <strong>desinstalador integrado</strong>), emuladores open-source desde GitHub y búsqueda en Microsoft Store. Guarda tus selecciones en <strong>Tu perfil</strong> y compártelas con un código <code>XHZ1-…</code>, un enlace, un QR o un archivo.
     </td>
     <td width="50%" valign="top">
       <h3>Windows y Red (Comparador DNS)</h3>
@@ -88,7 +92,7 @@ Sin anuncios, sin telemetría, sin instaladores ocultos — 100 % reversible.
   <tr>
     <td width="50%" valign="top">
       <h3>Migrar mi PC y Mantenimiento</h3>
-      Antes de formatear, respalda tus programas, ajustes y carpetas a un USB y restáuralos en el equipo nuevo sin sobrescribir archivos. Incluye reparación de Windows (<code>SFC</code>, <code>DISM</code>, Windows Update), limpieza de <code>Windows.old</code> y cachés de sombreadores, y actualizaciones semanales automáticas.
+      Antes de formatear, respalda tus programas, ajustes y carpetas a un USB y restáuralos en el equipo nuevo sin sobrescribir archivos. Incluye reparación de Windows (<code>DISM</code> + <code>SFC</code> en un paso, y Windows Update), limpieza de <code>Windows.old</code> y cachés de sombreadores, y actualizaciones semanales automáticas.
     </td>
     <td width="50%" valign="top">
       <h3>Rendimiento e Informe PDF</h3>
@@ -121,7 +125,7 @@ XHANNIZER0 modifica configuraciones del sistema, por eso cada acción crítica p
 **Requisitos:** Windows 10 u 11 de 64 bits. Algunas acciones solicitan elevación de administrador (UAC) solo cuando es necesario.
 
 1. Descarga el instalador oficial desde **[GitHub Releases](https://github.com/Xanssj/XHANNIZER0/releases/latest)**:
-   `XHANNIZER0-2.4.0-x64-nsis.exe` *(incluye actualizaciones automáticas)*.
+   `XHANNIZER0-<versión>-x64-nsis.exe` *(incluye actualizaciones automáticas)*.
 2. Ejecuta el instalador y sigue el asistente de bienvenida inicial.
 
 > [!TIP]
@@ -161,7 +165,7 @@ npm start
 | Comando | Descripción |
 | --- | --- |
 | `npm start` | Inicia la aplicación en modo desarrollo con Electron |
-| `npm test` | Ejecuta la suite completa de pruebas unitarias y de seguridad (29 tests) |
+| `npm test` | Ejecuta la suite completa de pruebas unitarias y de seguridad |
 | `npm run dist:nsis` | Compila el instalador oficial de Windows (`x64`) en `dist/` |
 | `npm run validate:catalog` | Verifica la disponibilidad de los IDs de WinGet del catálogo |
 | `npx electron scripts/build-icon.js` | Regenera `build/icon.ico` y `build/icon.png` desde `assets/icon.svg` |
