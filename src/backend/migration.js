@@ -78,8 +78,26 @@ function safeName(name) {
 }
 
 // ---------- Exportar (PC viejo)
-async function exportMigration({ destDir, folders = [], settingIds = [], catalog = [], profile = null, before = null, onProgress = () => {} }) {
+function freeBytes(dir) {
+  try {
+    const st = fs.statfsSync(dir);
+    return st.bavail * st.bsize;
+  } catch {
+    return null; // sin dato: se intenta igual, como antes
+  }
+}
+
+async function exportMigration({ destDir, folders = [], settingIds = [], catalog = [], profile = null, before = null, onProgress = () => {}, getFreeBytes = freeBytes }) {
   if (!destDir || !fs.existsSync(destDir)) return { ok: false, error: 'Elige una carpeta o unidad USB de destino.' };
+  // Antes de copiar nada: ¿entran las carpetas en el destino? (32 MB de margen para la lista de programas)
+  onProgress({ step: 'Midiendo las carpetas…', percent: 3 });
+  const totals = await Promise.all(folders.map((f) => measureFolder(f.path)));
+  const needed = totals.reduce((s, t) => s + t.bytes, 0);
+  const free = getFreeBytes(destDir);
+  if (free !== null && needed + 32 * 1024 * 1024 > free) {
+    const gb = (n) => `${(n / 1024 ** 3).toFixed(1)} GB`;
+    return { ok: false, error: `No hay espacio: las carpetas ocupan ${gb(needed)} y el destino tiene ${gb(free)} libres. Elige otra unidad o desmarca carpetas.` };
+  }
   const stamp = new Date().toISOString().slice(0, 10);
   const dir = path.join(destDir, `XHANNIZER0_Migracion_${safeName(os.hostname())}_${stamp}`);
   fs.mkdirSync(dir, { recursive: true });
@@ -106,8 +124,7 @@ async function exportMigration({ destDir, folders = [], settingIds = [], catalog
 
   // 2. Carpetas personales
   const folderEntries = [];
-  const totals = await Promise.all(folders.map((f) => measureFolder(f.path)));
-  const totalBytes = totals.reduce((s, t) => s + t.bytes, 0) || 1;
+  const totalBytes = needed || 1;
   let doneBytes = 0;
   for (let i = 0; i < folders.length; i += 1) {
     const f = folders[i];

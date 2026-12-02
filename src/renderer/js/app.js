@@ -252,12 +252,14 @@
       countBadge.hidden = entries.length === 0;
     }
 
+    const clearBtn = $('#btn-audit-clear');
+    if (clearBtn) clearBtn.disabled = entries.length === 0;
     if (!listEl) return;
     if (!entries.length) {
       listEl.innerHTML = `
         <div class="audit-entry">
           <strong>Sin descargas recientes</strong>
-          <span class="audit-origin-url">Cuando instales apps, drivers o emuladores verás aquí su canal oficial, URL/ID exacto y progreso en tiempo real.</span>
+          <span class="section-subtitle">Cuando instales apps, drivers o emuladores verás aquí su canal oficial, URL/ID exacto y progreso en tiempo real.</span>
         </div>`;
       return;
     }
@@ -348,8 +350,6 @@
     const I18N = {
       es: {
         downloads: 'Descargas',
-        export_profile: 'Exportar',
-        import_profile: 'Importar',
         nav_startup: 'Inicio Windows',
         startup_title: 'Gestor de Inicio de Windows',
         startup_sub: 'Controla qué programas arrancan con tu PC. Desactivar apps innecesarias acelera el inicio tras formatear (100% reversible).',
@@ -373,8 +373,6 @@
       },
       en: {
         downloads: 'Downloads',
-        export_profile: 'Export',
-        import_profile: 'Import',
         nav_startup: 'Windows Startup',
         startup_title: 'Windows Startup Manager',
         startup_sub: 'Control which programs start with Windows. Disabling unnecessary apps speeds up boot time (100% reversible).',
@@ -478,7 +476,6 @@
       state.auditLog.clear();
       renderAuditDrawer();
     });
-    $('#btn-audit-open-backups').addEventListener('click', () => api.openPath());
   }
 
   function updateStatusPill() {
@@ -3973,8 +3970,11 @@
       </article>`
       )
       .join('');
-    const total = (state.migFolders || []).filter((f) => f.checked && f.size).reduce((s, f) => s + f.size.bytes, 0);
-    $('#btn-mig-export').textContent = total ? `Exportar a USB o carpeta (${formatBytes(total)})` : 'Exportar a USB o carpeta';
+    const checked = (state.migFolders || []).filter((f) => f.checked);
+    const total = checked.reduce((s, f) => s + (f.size?.bytes || 0), 0);
+    // Mientras falte medir una carpeta marcada, el total no es real: no se muestra un número a medias
+    const label = checked.some((f) => !f.size) ? ' (calculando…)' : total ? ` (${formatBytes(total)})` : '';
+    $('#btn-mig-export').textContent = `Exportar a USB o carpeta${label}`;
   }
 
   function setMigrationProgress(p) {
@@ -4111,8 +4111,7 @@
   // Mantenimiento
   // =========================================================================
   const REPAIR_CARDS = [
-    { id: 'sfc', title: 'Reparar archivos de Windows (SFC)', desc: 'Busca y reemplaza archivos del sistema dañados o modificados. Tarda unos 10–20 minutos.' },
-    { id: 'dism', title: 'Reparar la imagen de Windows (DISM)', desc: 'Descarga de Windows Update los componentes dañados que SFC no puede arreglar. Ejecútalo antes de SFC si SFC falla.' },
+    { id: 'system', title: 'Reparar Windows', desc: 'Primero repara la imagen de Windows (DISM) y después los archivos del sistema (SFC), en el orden correcto. Tarda entre 20 y 60 minutos.' },
     { id: 'wu-reset', title: 'Restablecer Windows Update', desc: 'Para cuando Windows Update se queda trabado o da errores. Conserva una copia de la caché anterior.' },
   ];
   const DAY_NAMES = { Sunday: 'domingo', Monday: 'lunes', Tuesday: 'martes', Wednesday: 'miércoles', Thursday: 'jueves', Friday: 'viernes', Saturday: 'sábado' };
@@ -4159,6 +4158,7 @@
   async function loadScheduledUpdate() {
     const s = await api.getScheduledUpdate();
     const status = $('#sched-status');
+    $('#sched-toggle').checked = Boolean(s?.enabled);
     if (s?.enabled) {
       const next = s.nextRun ? new Date(s.nextRun).toLocaleString() : '—';
       status.textContent = `Activada: cada ${DAY_NAMES[s.day] || s.day} a las ${s.time || '--:--'} · próxima: ${next}`;
@@ -4237,16 +4237,21 @@
       state.migration[key][Number(e.target.dataset.index)].checked = e.target.checked;
     });
 
-    $('#btn-sched-enable').addEventListener('click', async () => {
-      const res = await api.setScheduledUpdate({ enabled: true, day: $('#sched-day').value, time: $('#sched-time').value });
-      showToast(res?.ok ? res.message : res?.error || 'No se pudo programar.');
+    // Un interruptor: encendido programa la tarea con el día y la hora elegidos; apagado la quita.
+    // Si está encendida y cambias el día o la hora, se reprograma.
+    const applySchedule = async (enabled) => {
+      const res = enabled
+        ? await api.setScheduledUpdate({ enabled: true, day: $('#sched-day').value, time: $('#sched-time').value })
+        : await api.setScheduledUpdate({ enabled: false });
+      showToast(res?.ok ? res.message : res?.error || (enabled ? 'No se pudo programar.' : 'Actualización automática desactivada.'));
       loadScheduledUpdate();
-    });
-    $('#btn-sched-disable').addEventListener('click', async () => {
-      const res = await api.setScheduledUpdate({ enabled: false });
-      showToast(res?.message || 'Actualización automática desactivada.');
-      loadScheduledUpdate();
-    });
+    };
+    $('#sched-toggle').addEventListener('change', (e) => applySchedule(e.currentTarget.checked));
+    for (const id of ['#sched-day', '#sched-time']) {
+      $(id).addEventListener('change', () => {
+        if ($('#sched-toggle').checked) applySchedule(true);
+      });
+    }
     $('#btn-actionlog-refresh').addEventListener('click', loadActionLog);
     $('#btn-windows-usb')?.addEventListener('click', async (e) => {
       const btn = e.currentTarget;
@@ -4262,12 +4267,6 @@
         btn.disabled = false;
         btn.textContent = 'Crear USB de Windows';
       }
-    });
-
-    $('#btn-export-diagnostics').addEventListener('click', async () => {
-      const res = await api.exportDiagnostics();
-      if (res?.canceled) return;
-      showToast(res?.ok ? `Diagnóstico guardado en ${res.path}` : res?.error || 'No se pudo exportar el diagnóstico.');
     });
 
     // Botones creados dinámicamente
@@ -4440,8 +4439,9 @@
           <div class="bench-metric"><span>RAM usada en reposo</span><strong>${(s.ramUsedMb / 1024).toFixed(1)} GB</strong></div>
           <div class="bench-metric"><span>Procesos</span><strong>${esc(s.processes)}</strong></div>
           <div class="bench-metric"><span>Programas al inicio</span><strong>${esc(s.startupEnabled ?? '—')}</strong></div>
-          <div class="bench-metric"><span>Arranque</span><strong>${s.bootMs ? `${(s.bootMs / 1000).toFixed(1)} s` : 'No disponible'}</strong></div>
-        </div>`;
+          ${s.bootMs ? `<div class="bench-metric"><span>Arranque</span><strong>${(s.bootMs / 1000).toFixed(1)} s</strong></div>` : ''}
+        </div>
+        ${s.bootMs ? '' : '<p class="section-subtitle" style="margin-top:8px;">Windows no informó el tiempo de arranque: suele necesitar abrir XHANNIZER0 como administrador.</p>'}`;
       $('#btn-bench-share').disabled = true;
       return;
     }
@@ -4950,7 +4950,12 @@
       $('#stab-progress-bar').style.width = `${Math.round(p.percent || 0)}%`;
     });
 
+    // El técnico y el negocio casi nunca cambian: se recuerdan para el próximo informe
+    $('#rep-tech').value = localStorage.getItem('xh_rep_tech') || '';
+    $('#rep-business').value = localStorage.getItem('xh_rep_business') || '';
     $('#btn-report-pdf').addEventListener('click', async () => {
+      localStorage.setItem('xh_rep_tech', $('#rep-tech').value.trim());
+      localStorage.setItem('xh_rep_business', $('#rep-business').value.trim());
       const sinceSel = $('#rep-since').value;
       const since = sinceSel === 'all' ? null : new Date(Date.now() - (sinceSel === 'week' ? 7 : 1) * 86400000).toISOString();
       if (!state.pcCheck) {
@@ -4981,9 +4986,9 @@
     // Perfil recibido por enlace o QR: se deja listo para revisar, nunca se aplica solo
     const receiveProfile = (data) => {
       if (!data?.code) return;
-      activateTab('migracion');
+      activateTab('presets');
       $('#code-input').value = data.code;
-      showToast('Recibiste un perfil por enlace. Revísalo y toca «Importar código» para agregarlo.');
+      showToast('Recibiste un perfil por enlace. Revísalo y toca «Importar» para agregarlo.');
     };
     api.onProfileLink(receiveProfile);
     api.profileLinkPending().then(receiveProfile).catch(() => {});

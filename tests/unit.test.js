@@ -25,10 +25,26 @@ test('código de perfil: ida y vuelta, y rechaza basura', () => {
   assert.match(enc.code, /^XHZ1-[A-Za-z0-9_-]+$/);
   const dec = decodeProfileCode(`  ${enc.code}\n`);
   assert.deepStrictEqual(dec, { ok: true, name: 'PC Gamer', appIds: ['brave', 'steam'], settingIds: ['win-game-mode'] });
+  // Pegar el enlace completo también sirve
+  assert.deepStrictEqual(decodeProfileCode(`https://xhannistudios.org/xhannizer0/perfil#${enc.code}`), dec);
+  assert.deepStrictEqual(decodeProfileCode(`xhannizer0://perfil/${enc.code}`), dec);
   assert.strictEqual(decodeProfileCode('hola').ok, false);
   assert.strictEqual(decodeProfileCode('XHZ1-!!!').ok, false);
   assert.strictEqual(decodeProfileCode(`XHZ1-${Buffer.from('no comprimido').toString('base64url')}`).ok, false);
   assert.strictEqual(encodeProfileCode({}).ok, false);
+});
+
+test('migración: no empieza a copiar si las carpetas no entran en el destino', async () => {
+  const { exportMigration } = backend('migration');
+  const src = fs.mkdtempSync(path.join(os.tmpdir(), 'xh-mig-src-'));
+  const dest = fs.mkdtempSync(path.join(os.tmpdir(), 'xh-mig-dest-'));
+  fs.writeFileSync(path.join(src, 'a.bin'), Buffer.alloc(1024));
+  const res = await exportMigration({ destDir: dest, folders: [{ name: 'Docs', path: src }], getFreeBytes: () => 1024 });
+  assert.strictEqual(res.ok, false);
+  assert.match(res.error, /No hay espacio/);
+  assert.deepStrictEqual(fs.readdirSync(dest), []);
+  fs.rmSync(src, { recursive: true, force: true });
+  fs.rmSync(dest, { recursive: true, force: true });
 });
 
 test('código de perfil: no infla bombas de compresión', () => {

@@ -417,7 +417,8 @@
   cursor: default;
 }
 
-.xh-svc-btn:hover { background: var(--fill-hover); }
+.xh-svc-btn:hover:not(:disabled) { background: var(--fill-hover); }
+.xh-svc-btn:disabled { opacity: 0.45; }
 .xh-svc-btn.is-primary { color: #fff; background: var(--accent); }
 .xh-svc-btn.is-primary:hover { background: var(--accent-hover); }
 

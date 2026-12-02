@@ -9,18 +9,19 @@ const { runPowerShell, runElevated, psData, POWERSHELL_EXE } = require('./powers
 
 // ---------- Reparar Windows (requiere administrador)
 const REPAIRS = {
-  sfc: {
-    label: 'Comprobador de archivos de sistema (SFC)',
-    script: `[Console]::OutputEncoding = [System.Text.Encoding]::Unicode
-$out = (sfc /scannow 2>&1 | Out-String)
-$code = $LASTEXITCODE`,
-    timeoutMin: 45,
-  },
-  dism: {
-    label: 'Reparación de la imagen de Windows (DISM)',
-    script: `$out = (DISM /Online /Cleanup-Image /RestoreHealth 2>&1 | Out-String)
-$code = $LASTEXITCODE`,
-    timeoutMin: 60,
+  // Orden recomendado por Microsoft: DISM repara la imagen y después SFC repara los archivos con esa imagen.
+  // Un solo permiso de administrador para los dos.
+  system: {
+    label: 'Reparar Windows (DISM + SFC)',
+    script: `$dism = (DISM /Online /Cleanup-Image /RestoreHealth 2>&1 | Out-String)
+$dismCode = $LASTEXITCODE
+[Console]::OutputEncoding = [System.Text.Encoding]::Unicode
+$sfc = (sfc /scannow 2>&1 | Out-String)
+$sfcCode = $LASTEXITCODE
+$out = "$dism
+$sfc"
+$code = if ($dismCode -ne 0) { $dismCode } else { $sfcCode }`,
+    timeoutMin: 105,
   },
   'wu-reset': {
     label: 'Restablecer Windows Update',

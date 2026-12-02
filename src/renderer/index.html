@@ -638,8 +638,8 @@
 
         <div class="section-header" style="margin-top:12px;">
           <div class="section-header-copy">
-            <h2 class="xh-h2">Mis perfiles guardados</h2>
-            <p class="section-subtitle">Guarda tu selección actual del catálogo y tus ajustes en la app para aplicarlos con un clic en futuros equipos.</p>
+            <h2 class="xh-h2">Tu perfil</h2>
+            <p class="section-subtitle">Tus programas elegidos y los ajustes de Windows que ya aplicaste. Guárdalo aquí para usarlo con un clic, o compártelo con otro PC.</p>
           </div>
           <div class="section-actions">
             <input type="text" class="xh-input" id="saved-profile-name" placeholder="Nombre del perfil (ej. PC Gamer)" maxlength="60" autocomplete="off">
@@ -647,6 +647,34 @@
           </div>
         </div>
         <div class="driver-list" id="saved-profiles-list"></div>
+        <div class="section-header" style="margin-top:12px;">
+          <div class="section-header-copy">
+            <h2 class="xh-h2">Compartir o traer un perfil</h2>
+            <p class="section-subtitle">Genera un código (XHZ1-…), un enlace o un QR con tu selección de apps y los ajustes que ya aplicaste. Para traer un perfil, pega su código o enlace, o ábrelo desde un archivo.</p>
+          </div>
+          <div class="section-actions">
+            <button type="button" class="btn-secondary" id="btn-export-profile" title="Guardar perfil en un archivo JSON">Guardar como archivo</button>
+            <button type="button" class="btn-primary" id="btn-code-generate">Generar y copiar código</button>
+          </div>
+        </div>
+        <article class="driver-card">
+          <textarea class="xh-input xh-textarea" id="code-output" rows="3" readonly placeholder="Aquí aparece tu código."></textarea>
+          <div class="profile-share" id="profile-share" hidden>
+            <div class="profile-qr" id="profile-qr" aria-label="Código QR del perfil"></div>
+            <div class="profile-share-copy">
+              <strong>Compártelo con un enlace o un QR</strong>
+              <p class="section-subtitle">Quien lo abra con XHANNIZER0 instalado recibe el perfil para revisarlo; nada se aplica sin su confirmación. El código va después del «#», así que la web no lo recibe.</p>
+              <div class="xh-row">
+                <button type="button" class="btn-secondary" id="btn-code-copy-link">Copiar enlace</button>
+              </div>
+            </div>
+          </div>
+          <div class="xh-row" style="margin-top:10px;">
+            <input type="text" class="xh-input" id="code-input" placeholder="Pega un código o enlace XHZ1-…" autocomplete="off" spellcheck="false" style="flex:1;">
+            <button type="button" class="btn-secondary" id="btn-code-import">Importar</button>
+            <button type="button" class="btn-secondary" id="btn-import-profile" title="Cargar perfil desde un archivo JSON">Desde archivo</button>
+          </div>
+        </article>
       </section>
 
       <!-- ==================== SECCIÓN 8B: AUDITORÍA WINDOWS ==================== -->
@@ -908,32 +936,7 @@
         </div>
         <div class="driver-list" id="mig-restore-list"></div>
 
-        <div class="section-header" style="margin-top:12px;">
-          <div class="section-header-copy">
-            <h2 class="xh-h2">3. Compartir perfil con código</h2>
-            <p class="section-subtitle">Convierte tu selección de apps y los ajustes que ya aplicaste en un código de texto (XHZ1-…). Quien lo pegue aquí recibe las mismas apps y ajustes, sin archivos ni cuentas.</p>
-          </div>
-          <div class="section-actions">
-            <button type="button" class="btn-primary" id="btn-code-generate">Generar y copiar código</button>
-          </div>
-        </div>
-        <article class="driver-card">
-          <textarea class="xh-input xh-textarea" id="code-output" rows="3" readonly placeholder="Aquí aparece tu código."></textarea>
-          <div class="profile-share" id="profile-share" hidden>
-            <div class="profile-qr" id="profile-qr" aria-label="Código QR del perfil"></div>
-            <div class="profile-share-copy">
-              <strong>Compártelo con un enlace o un QR</strong>
-              <p class="section-subtitle">Quien lo abra con XHANNIZER0 instalado recibe el perfil para revisarlo; nada se aplica sin su confirmación. El código va después del «#», así que la web no lo recibe.</p>
-              <div class="xh-row">
-                <button type="button" class="btn-secondary" id="btn-code-copy-link">Copiar enlace</button>
-              </div>
-            </div>
-          </div>
-          <div class="xh-row" style="margin-top:10px;">
-            <input type="text" class="xh-input" id="code-input" placeholder="Pega un código XHZ1-…" autocomplete="off" spellcheck="false" style="flex:1;">
-            <button type="button" class="btn-secondary" id="btn-code-import">Importar código</button>
-          </div>
-        </article>
+        <p class="section-subtitle" style="margin-top:12px;">¿Solo quieres pasar tus programas y ajustes, sin carpetas? Usa «Tu perfil» en Presets: lo compartes con un código, un enlace o un archivo.</p>
       </section>
 
       <!-- ==================== MANTENIMIENTO ==================== -->
@@ -945,7 +948,6 @@
           </div>
           <div class="section-actions">
             <button type="button" class="btn-secondary" id="btn-restore-point">Crear punto de restauración</button>
-            <button type="button" class="btn-secondary" id="btn-export-diagnostics">Exportar diagnóstico (.zip)</button>
           </div>
         </header>
 
@@ -1003,8 +1005,10 @@
               </div>
             </div>
             <div class="driver-actions">
-              <button type="button" class="btn-action-small is-primary" id="btn-sched-enable">Activar</button>
-              <button type="button" class="btn-action-small is-ghost" id="btn-sched-disable">Desactivar</button>
+              <label class="xh-switch" title="Actualización automática semanal">
+                <input type="checkbox" id="sched-toggle" aria-label="Actualización automática semanal">
+                <span class="xh-switch-track"></span>
+              </label>
             </div>
           </div>
         </article>
@@ -1162,16 +1166,6 @@
           </article>
 
           <article class="driver-card settings-card">
-            <div class="settings-row">
-              <div>
-                <strong>Perfiles en JSON</strong>
-                <p class="section-subtitle">Exporta o importa tu selección de programas y ajustes como archivo local.</p>
-              </div>
-              <div class="xh-row">
-                <button type="button" class="btn-secondary" id="btn-export-profile" title="Guardar perfil en JSON" data-i18n="export_profile">Exportar</button>
-                <button type="button" class="btn-secondary" id="btn-import-profile" title="Cargar perfil desde JSON" data-i18n="import_profile">Importar</button>
-              </div>
-            </div>
             <div class="settings-row">
               <div>
                 <strong>Asistente de bienvenida</strong>
@@ -1342,12 +1336,11 @@
     <div class="audit-drawer-list" id="xh-audit-list">
       <div class="audit-entry">
         <strong>Sin descargas recientes</strong>
-        <span class="audit-origin-url">Cuando instales apps, drivers o emuladores verás aquí su canal oficial, URL/ID exacto y progreso en tiempo real.</span>
+        <span class="section-subtitle">Cuando instales apps, drivers o emuladores verás aquí su canal oficial, URL/ID exacto y progreso en tiempo real.</span>
       </div>
     </div>
     <div class="audit-drawer-foot">
-      <button type="button" class="xh-svc-btn" id="btn-audit-clear">Limpiar historial</button>
-      <button type="button" class="xh-svc-btn is-primary" id="btn-audit-open-backups">Ver respaldos</button>
+      <button type="button" class="xh-svc-btn" id="btn-audit-clear" disabled>Limpiar historial</button>
     </div>
   </aside>
 

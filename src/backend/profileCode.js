@@ -26,7 +26,10 @@ function encodeProfileCode({ name = '', appIds = [], settingIds = [] } = {}) {
 }
 
 function decodeProfileCode(code) {
-  const text = String(code || '').trim().replace(/\s+/g, '');
+  // Acepta el código solo o un enlace que lo contenga (https://…#XHZ1-… o xhannizer0://perfil/XHZ1-…)
+  const raw = String(code || '').trim().replace(/\s+/g, '');
+  const at = raw.indexOf(PREFIX);
+  const text = at > 0 ? raw.slice(at) : raw;
   if (!text.startsWith(PREFIX)) return { ok: false, error: 'Ese no es un código de perfil de XHANNIZER0 (empieza con XHZ1-).' };
   if (text.length > MAX_CODE) return { ok: false, error: 'El código es demasiado largo.' };
   const body = text.slice(PREFIX.length);

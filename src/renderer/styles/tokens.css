@@ -158,6 +158,9 @@ html, body {
   user-select: none;
 }
 
+/* El atributo hidden siempre oculta, aunque la clase del elemento le ponga display (p. ej. .btn-secondary) */
+[hidden] { display: none !important; }
+
 button, .pressable {
   font-family: inherit;
   cursor: default;
