@@ -1864,6 +1864,13 @@ select option:checked {
 .whats-new-sheet .pill-badge { margin-bottom: 10px; }
 .whats-new-list { margin: 8px 0 0; padding-left: 18px; color: var(--label); font-size: 13.5px; line-height: 1.6; }
 .whats-new-list li + li { margin-top: 6px; }
+.profile-review-sheet .pill-badge { margin-bottom: 10px; }
+.profile-review-head { margin: 18px 0 6px; font-size: 13px; font-weight: 600; color: var(--label-2); }
+.profile-review-list { margin: 0; padding: 0; list-style: none; max-height: 180px; overflow: auto; border-radius: var(--r-sm); background: var(--fill); }
+.profile-review-list li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; font-size: 13.5px; }
+.profile-review-list li + li { border-top: 0.5px solid var(--sep); }
+.profile-review-list li.is-done { color: var(--label-3); }
+.profile-review-list small { color: var(--label-3); white-space: nowrap; }
 
 @media (max-width: 620px) {
   .setup-mode, .setup-uses, .setup-form { grid-template-columns: 1fr; }

@@ -386,6 +386,13 @@
   font-size: 13px;
 }
 
+.xh-notes-list { margin: 8px 0 0; padding: 0; list-style: none; max-height: 360px; overflow: auto; }
+.xh-notes-list li { display: flex; gap: 10px; padding: 8px 0; font-size: 13px; line-height: 1.4; }
+.xh-notes-list li + li { border-top: 0.5px solid var(--sep); }
+.xh-notes-list time { flex: none; color: var(--label-3); font-variant-numeric: tabular-nums; }
+.xh-notes-list li.is-error span { color: var(--red); }
+.xh-notes-list li.is-empty { color: var(--label-2); }
+
 .xh-svc-list li + li {
   border-top: 0.5px solid var(--sep);
 }

@@ -38,6 +38,21 @@
       <span data-i18n="downloads">Descargas</span>
       <span class="xh-downloads-badge" id="xh-downloads-count" hidden>0</span>
     </button>
+    <button type="button" class="xh-downloads-btn" id="xh-notes-btn" aria-expanded="false" aria-controls="xh-notes-pop" title="Avisos de esta sesión">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span>Avisos</span>
+      <span class="xh-downloads-badge" id="xh-notes-count" hidden>0</span>
+    </button>
+    <div class="xh-svc-pop xh-notes-pop" id="xh-notes-pop" role="dialog" aria-label="Avisos de esta sesión" hidden>
+      <div class="xh-svc-pop-head">
+        <strong>Avisos</strong>
+        <span>De esta sesión</span>
+      </div>
+      <ul class="xh-notes-list" id="xh-notes-list"></ul>
+      <div class="xh-svc-actions">
+        <button type="button" class="xh-svc-btn" id="btn-notes-clear" disabled>Limpiar</button>
+      </div>
+    </div>
     <button type="button" class="xh-svc-pill" id="xh-status-btn" aria-expanded="false" aria-controls="xh-status-pop">
       <span class="xh-svc-dot"></span>
       <span id="xh-status-label">Sistema listo</span>
@@ -1493,6 +1508,23 @@
       <div class="setup-actions" id="update-ov-actions">
         <button type="button" class="btn-secondary" id="update-ov-later">Más tarde</button>
         <button type="button" class="btn-primary" id="update-ov-now">Reiniciar y actualizar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Perfil recibido (código o enlace): se revisa antes de agregar nada -->
+  <div class="xh-overlay" id="xh-profile-review" role="dialog" aria-modal="true" aria-labelledby="profile-review-title" hidden>
+    <div class="xh-overlay-sheet profile-review-sheet">
+      <span class="pill-badge is-recommended">Perfil recibido</span>
+      <h2 id="profile-review-title">Perfil compartido</h2>
+      <p class="setup-lead">Revisa lo que trae. Al agregarlo, las apps pasan a tu selección y los ajustes se aplican después de un respaldo verificado.</p>
+      <h3 class="profile-review-head" id="profile-review-apps-head">Apps</h3>
+      <ul class="profile-review-list" id="profile-review-apps"></ul>
+      <h3 class="profile-review-head" id="profile-review-settings-head">Ajustes de Windows</h3>
+      <ul class="profile-review-list" id="profile-review-settings"></ul>
+      <div class="setup-actions">
+        <button type="button" class="btn-secondary" id="profile-review-cancel">Cancelar</button>
+        <button type="button" class="btn-primary" id="profile-review-add">Agregar</button>
       </div>
     </div>
   </div>

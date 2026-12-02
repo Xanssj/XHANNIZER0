@@ -112,7 +112,35 @@
   }
 
   let toastTimer = null;
+  // Avisos de la sesión: cada toast queda en el panel «Avisos» (solo en memoria, se borra al cerrar)
+  const notes = [];
+  let notesUnread = 0;
+  const NOTE_ERROR_RE = /no se pudo|error|fall[óo]|inválid|no es un código|con problemas|no hay espacio|incompleto|dañado/i;
+
+  function renderNotes() {
+    const list = $('#xh-notes-list');
+    const badge = $('#xh-notes-count');
+    if (badge) {
+      badge.textContent = String(notesUnread);
+      badge.hidden = notesUnread === 0;
+    }
+    const clear = $('#btn-notes-clear');
+    if (clear) clear.disabled = notes.length === 0;
+    if (!list) return;
+    list.innerHTML = notes.length
+      ? notes.map((n) => `<li${n.error ? ' class="is-error"' : ''}><time>${esc(n.time)}</time><span>${esc(n.text)}</span></li>`).join('')
+      : '<li class="is-empty">Todavía no hay avisos.</li>';
+  }
+
   function showToast(message) {
+    notes.unshift({
+      text: String(message),
+      error: NOTE_ERROR_RE.test(String(message)),
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    });
+    notes.length = Math.min(notes.length, 30);
+    if ($('#xh-notes-pop')?.hidden !== false) notesUnread += 1;
+    renderNotes();
     const el = $('#xh-toast');
     if (!el) return;
     el.textContent = message;
@@ -471,6 +499,35 @@
       if (popOpen) setPopOpen(false);
       setAuditDrawerOpen(!state.auditDrawerOpen);
     });
+    // Panel de Avisos
+    const notesPop = $('#xh-notes-pop');
+    const notesBtn = $('#xh-notes-btn');
+    const setNotesOpen = (open) => {
+      notesPop.hidden = !open;
+      notesBtn.setAttribute('aria-expanded', String(open));
+      if (open) {
+        $('#xh-toast')?.classList.remove('is-show'); // el toast tapaba la cabecera del panel
+        notesUnread = 0;
+        renderNotes();
+      }
+    };
+    notesBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (popOpen) setPopOpen(false);
+      setNotesOpen(notesPop.hidden);
+    });
+    document.addEventListener('click', (e) => {
+      if (!notesPop.hidden && !notesPop.contains(e.target) && e.target !== notesBtn) setNotesOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !notesPop.hidden) setNotesOpen(false);
+    });
+    $('#btn-notes-clear').addEventListener('click', () => {
+      notes.length = 0;
+      renderNotes();
+    });
+    renderNotes();
+
     $('#btn-audit-close').addEventListener('click', () => setAuditDrawerOpen(false));
     $('#btn-audit-clear').addEventListener('click', () => {
       state.auditLog.clear();
@@ -4562,9 +4619,50 @@
     return res?.ok ? res : null;
   }
 
-  async function importProfileCode() {
-    const data = await decodeCode($('#code-input').value);
+  // Ventana de revisión: muestra qué trae el perfil antes de agregar nada
+  async function openProfileReview(code) {
+    const data = await decodeCode(code);
     if (!data) return;
+    state.profileReview = data;
+    const overlay = $('#xh-profile-review');
+    const row = (name, note) => `<li${note ? ' class="is-done"' : ''}><span>${esc(name)}</span>${note ? `<small>${esc(note)}</small>` : ''}</li>`;
+    $('#profile-review-title').textContent = data.name ? `Perfil «${data.name}»` : 'Perfil compartido';
+    const apps = data.appIds.map((id) => {
+      const item = state.catalog.find((c) => c.id === id);
+      if (!item) return row(id, 'no está en el catálogo');
+      return row(item.name, item.installed ? 'ya instalada' : '');
+    });
+    $('#profile-review-apps-head').textContent = `Apps (${data.appIds.length})`;
+    $('#profile-review-apps').innerHTML = apps.join('') || row('Ninguna', '');
+    $('#profile-review-apps-head').hidden = !data.appIds.length;
+    $('#profile-review-apps').hidden = !data.appIds.length;
+    $('#profile-review-settings-head').textContent = `Ajustes de Windows (${data.settingIds.length})`;
+    $('#profile-review-settings-head').hidden = !data.settingIds.length;
+    $('#profile-review-settings').hidden = !data.settingIds.length;
+    $('#profile-review-settings').innerHTML = data.settingIds.length ? row('Revisando tu Windows…', '') : '';
+    overlay.hidden = false;
+    $('#profile-review-add').focus();
+    if (data.settingIds.length) {
+      const items = await ensureWinAudit();
+      if (state.profileReview !== data) return;
+      $('#profile-review-settings').innerHTML = data.settingIds.map((id) => {
+        const item = items.find((i) => i.id === id);
+        if (!item) return row(id, 'no aplica en este PC');
+        return row(item.name, item.isOptimal ? 'ya aplicado' : '');
+      }).join('');
+    }
+  }
+
+  function closeProfileReview() {
+    state.profileReview = null;
+    $('#xh-profile-review').hidden = true;
+  }
+
+  async function importProfileCode() {
+    await openProfileReview($('#code-input').value);
+  }
+
+  async function addReviewedProfile(data) {
     let queued = 0;
     for (const id of data.appIds) {
       const item = state.catalog.find((c) => c.id === id);
@@ -4988,8 +5086,17 @@
       if (!data?.code) return;
       activateTab('presets');
       $('#code-input').value = data.code;
-      showToast('Recibiste un perfil por enlace. Revísalo y toca «Importar» para agregarlo.');
+      openProfileReview(data.code);
     };
+    $('#profile-review-cancel').addEventListener('click', closeProfileReview);
+    $('#profile-review-add').addEventListener('click', () => {
+      const data = state.profileReview;
+      closeProfileReview();
+      if (data) addReviewedProfile(data);
+    });
+    $('#xh-profile-review').addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeProfileReview();
+    });
     api.onProfileLink(receiveProfile);
     api.profileLinkPending().then(receiveProfile).catch(() => {});
 
