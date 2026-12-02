@@ -30,6 +30,7 @@ XHANNIZER0 solo se conecta a internet para hacer lo que le pides:
 | **WinGet / Microsoft Store** | Instalar, desinstalar y actualizar los programas que eliges |
 | **Windows Update** | Buscar e instalar drivers oficiales |
 | **MSI (`msi.com` / `download.msi.com`) y sitios oficiales de fabricantes** | Consultar/descargar BIOS verificadas por SHA-256 y drivers o programas que no están en WinGet |
+| **ASUS (`www.asus.com` / `dlcdnets.asus.com`)** | Solo si tocas «Actualizar VBIOS» con una tarjeta ASUS: consultar la última versión del actualizador oficial y descargarlo verificado por SHA-256 |
 | **Servidores DNS públicos** (`1.1.1.1`, `8.8.8.8`, `9.9.9.9`, `94.140.14.14`, `208.67.222.222`) | Medir la latencia real (ping ICMP) en el comparador de Red / DNS |
 | **Google Favicons** (`www.google.com/s2/favicons`) | Cargar los íconos visuales de los programas y emuladores del catálogo (solo envía el dominio del software, sin datos tuyos ni del equipo) |
 

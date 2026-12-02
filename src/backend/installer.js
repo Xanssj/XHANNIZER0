@@ -501,6 +501,13 @@ $result | ConvertTo-Json -Compress | Set-Content -LiteralPath ${psData(resultFil
   return result;
 }
 
+function canAutoLaunchEmulator(dest, cryptoInfo, expectedSigner) {
+  return /\.(exe|msi)$/i.test(dest)
+    && cryptoInfo?.signatureStatus === 'Firma válida'
+    && Boolean(expectedSigner)
+    && cryptoInfo.signatureSigner === expectedSigner;
+}
+
 async function installSingleItem(task, emit, deps = {}) {
   const {
     findCatalogItem = getCatalogItem,
@@ -577,9 +584,10 @@ async function installSingleItem(task, emit, deps = {}) {
           sourceOrigin: release.asset.url,
         });
         const cryptoInfo = await verifyFile(dest);
-        // Solo se inicia automáticamente un instalador si tiene firma Authenticode válida;
-        // si no está firmado (habitual en proyectos open-source), se muestra la carpeta al usuario.
-        const autoLaunched = /\.(exe|msi)$/i.test(dest) && cryptoInfo.signatureStatus === 'Firma válida';
+        // Solo se inicia automáticamente si la firma es válida Y es del firmante esperado del emulador (`signer`):
+        // una firma válida de cualquier otro certificado no prueba que el archivo sea del proyecto.
+        // En cualquier otro caso se muestra la carpeta al usuario.
+        const autoLaunched = canAutoLaunchEmulator(dest, cryptoInfo, emu.signer);
         if (autoLaunched) {
           await openInstaller(dest);
         } else {
@@ -590,7 +598,7 @@ async function installSingleItem(task, emit, deps = {}) {
           progress: 100,
           detail: autoLaunched
             ? `Instalador verificado ${release.tag} iniciado desde Descargas\\XHANNIZER0_Emuladores`
-            : `Descargado ${release.tag} en Descargas\\XHANNIZER0_Emuladores (sin firma: revisa antes de ejecutar)`,
+            : `Descargado ${release.tag} en Descargas\\XHANNIZER0_Emuladores (${cryptoInfo.signatureStatus === 'Firma válida' ? `firmado por ${cryptoInfo.signatureSigner || 'desconocido'}` : 'sin firma'}: revisa antes de ejecutar)`,
           sourceType: 'GitHub Releases',
           sourceOrigin: release.asset.url,
           ...cryptoInfo,
@@ -973,7 +981,7 @@ async function runBatchInstall(tasks, emit) {
 }
 
 module.exports = {
-  _internals: { buildWingetArgs, isDirectInstallerUrl, resolveHardwareIds, searchDriverUpdates, downloadFile },
+  _internals: { buildWingetArgs, canAutoLaunchEmulator, isDirectInstallerUrl, resolveHardwareIds, searchDriverUpdates, downloadFile },
   DOWNLOAD_DIR,
   EMULATOR_DOWNLOAD_DIR,
   hasWinget,

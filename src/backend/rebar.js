@@ -43,16 +43,17 @@ const MAKER_SUPPORT_URL = {
 // La 3060 y las Ti posteriores (3070 Ti, 3080 Ti, 3090 Ti) ya salieron con soporte.
 const EARLY_RTX30_RE = /\bRTX\s*(3060\s*Ti|3070|3080|3090)\b(?!\s*Ti)/i;
 
-// Actualizadores oficiales de ASUS (sirven para todos sus modelos del mismo chip; la herramienta revisa la tarjeta).
-// Datos de la API de soporte de ASUS (GetPDBIOS), verificados el 2026-12-01.
+// Actualizadores oficiales de ASUS: uno por chip, sirve para todos sus modelos (la herramienta revisa la tarjeta).
+// La versión, el enlace y el SHA-256 se leen en el momento de la API pública de soporte de ASUS (GetPDBIOS),
+// así una versión nueva de ASUS no rompe el botón. Se consulta un modelo de referencia por chip.
+const ASUS_API_HOST = 'www.asus.com';
 const ASUS_HOST = 'dlcdnets.asus.com';
-const ASUS_BASE = 'https://dlcdnets.asus.com/pub/ASUS/Graphic%20Card/NVIDIA/BIOSUPDATE_TOOL';
 const VBIOS_TOOLS = {
   ASUS: {
-    '3060 Ti': { version: 'V5', file: 'RTX3060Ti_V5.exe', dir: 'RTX3060Ti', size: 16834616, sha256: '890eef741a4c46b3d8f438877d9d035a39d926086e74c6e107fe938ec504f793' },
-    3070: { version: 'V4', file: 'RTX3070_V4.exe', dir: 'RTX3070', size: 22389344, sha256: '9b87b12f5356fee7bcd0e2a0d2ba977e26417fbaec807c8d2298067f18059130' },
-    3080: { version: 'V6', file: 'RTX3080_V6.exe', dir: 'RTX3080', size: 16018200, sha256: 'a1e3238b02bc4f5d1d472d1c9e3ea6e1f2f2b9ad95cc7ac8f493d2e1f793d94d' },
-    3090: { version: 'V5', file: 'RTX3090_V5.exe', dir: 'RTX3090', size: 14849200, sha256: '7482a72db7ee2175e3ed61dcc90973327b42798b9ebaeb68757842f960d45478' },
+    '3060 Ti': { model: 'ROG-STRIX-RTX3060TI-O8G-GAMING', file: 'RTX3060Ti' },
+    3070: { model: 'ROG-STRIX-RTX3070-O8G-GAMING', file: 'RTX3070' },
+    3080: { model: 'ROG-STRIX-RTX3080-O10G-GAMING', file: 'RTX3080' },
+    3090: { model: 'ROG-STRIX-RTX3090-O24G-GAMING', file: 'RTX3090' },
   },
 };
 const MAX_TOOL_BYTES = 64 * 1024 * 1024;
@@ -61,8 +62,7 @@ function vbiosToolFor(maker, gpuName) {
   const m = String(gpuName || '').match(EARLY_RTX30_RE);
   if (!m) return null;
   const chip = /Ti/i.test(m[1]) ? '3060 Ti' : m[1];
-  const t = VBIOS_TOOLS[maker]?.[chip];
-  return t ? { maker, chip, version: t.version, file: t.file, size: t.size, sha256: t.sha256, url: `${ASUS_BASE}/${t.dir}/${t.file}` } : null;
+  return VBIOS_TOOLS[maker]?.[chip] ? { maker, chip } : null;
 }
 
 const NVIDIA_MIN_DRIVER = 465.89;
@@ -180,14 +180,43 @@ function buildRebarReport({ firmware, gpu = {}, bar, caps = {}, board = {} } = {
   };
 }
 
-// Descarga el actualizador oficial y verifica su SHA-256. `tool` viene del proceso principal (nunca de la interfaz).
-async function downloadVbiosTool(tool, { fetch: doFetch, dir = path.join(os.tmpdir(), 'XHANNIZER0_vbios') } = {}) {
-  const known = tool && vbiosToolFor(tool.maker, `RTX ${tool.chip}`);
-  if (!known || known.url !== tool.url || known.sha256 !== tool.sha256) return { ok: false, error: 'Este modelo no está en la lista verificada de XHANNIZER0.' };
-  if (!isStrictHttpsHostUrl(known.url, ASUS_HOST)) return { ok: false, error: 'La descarga no viene por HTTPS del servidor oficial de ASUS.' };
+// Consulta en la API de ASUS la última versión del actualizador del chip, con su enlace y su SHA-256.
+// `tool` ({ maker, chip }) viene del último Chequeo de PC del proceso principal (nunca de la interfaz).
+async function lookupVbiosTool(tool, { fetch: doFetch } = {}) {
+  const ref = tool && VBIOS_TOOLS[tool.maker]?.[tool.chip];
+  if (!ref) return { ok: false, error: 'Este modelo no está en la lista verificada de XHANNIZER0.' };
+  const api = `https://${ASUS_API_HOST}/support/api/product.asmx/GetPDBIOS?website=global&model=${encodeURIComponent(ref.model)}&pdhashedid=&cpu=`;
+  let files;
+  try {
+    const res = await doFetch(api);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    files = (data?.Result?.Obj || []).filter((o) => o?.Name === 'BIOS').flatMap((o) => o.Files || []);
+  } catch (err) {
+    return { ok: false, error: `No se pudo consultar la web de soporte de ASUS (${err.message}).` };
+  }
+  // El archivo debe llamarse RTX3070_V4.exe (según el chip) y venir del servidor oficial de descargas
+  const nameRe = new RegExp(`^${ref.file}_(V\\d+)\\.exe$`, 'i');
+  for (const f of files) {
+    const url = String(f?.DownloadUrl?.Global || '');
+    if (!isStrictHttpsHostUrl(url, ASUS_HOST)) continue;
+    const name = decodeURIComponent(new URL(url).pathname.split('/').pop() || '');
+    const m = name.match(nameRe);
+    const sha = String(f.Description || '').match(/SHA256:\s*([0-9a-f]{64})/i);
+    if (m && sha) return { ok: true, maker: tool.maker, chip: tool.chip, url, file: name, version: m[1].toUpperCase(), sha256: sha[1].toLowerCase() };
+  }
+  return { ok: false, error: 'ASUS no publica ahora un actualizador con huella SHA-256 para este chip. Descárgalo desde su web.' };
+}
+
+// Descarga el actualizador y verifica el SHA-256 que publicó ASUS. `latest` viene de lookupVbiosTool.
+async function downloadVbiosTool(latest, { fetch: doFetch, dir = path.join(os.tmpdir(), 'XHANNIZER0_vbios') } = {}) {
+  if (!latest?.url || !/^[0-9a-f]{64}$/.test(String(latest.sha256 || '')) || !/^RTX[0-9A-Za-z]+_V\d+\.exe$/i.test(String(latest.file || ''))) {
+    return { ok: false, error: 'Este modelo no está en la lista verificada de XHANNIZER0.' };
+  }
+  if (!isStrictHttpsHostUrl(latest.url, ASUS_HOST)) return { ok: false, error: 'La descarga no viene por HTTPS del servidor oficial de ASUS.' };
   let buf;
   try {
-    const res = await doFetch(known.url);
+    const res = await doFetch(latest.url);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     if (res.url && !isStrictHttpsHostUrl(res.url, ASUS_HOST)) throw new Error('la redirección salió del servidor oficial de ASUS');
     buf = Buffer.from(await res.arrayBuffer());
@@ -195,13 +224,13 @@ async function downloadVbiosTool(tool, { fetch: doFetch, dir = path.join(os.tmpd
   } catch (err) {
     return { ok: false, error: `No se pudo descargar el actualizador de ASUS (${err.message}).` };
   }
-  if (crypto.createHash('sha256').update(buf).digest('hex') !== known.sha256) {
+  if (crypto.createHash('sha256').update(buf).digest('hex') !== latest.sha256) {
     return { ok: false, error: 'La huella SHA-256 no coincide con la publicada por ASUS. Se descartó el archivo por seguridad.' };
   }
   fs.mkdirSync(dir, { recursive: true });
-  const file = path.join(dir, known.file);
+  const file = path.join(dir, path.basename(latest.file));
   fs.writeFileSync(file, buf);
-  return { ok: true, file, version: known.version };
+  return { ok: true, file, version: latest.version };
 }
 
-module.exports = { buildRebarReport, downloadVbiosTool, _internals: { makerFromPnp, measureState, vbiosToolFor, EARLY_RTX30_RE } };
+module.exports = { buildRebarReport, lookupVbiosTool, downloadVbiosTool, _internals: { makerFromPnp, measureState, vbiosToolFor, EARLY_RTX30_RE } };

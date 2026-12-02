@@ -52,6 +52,8 @@ jobs:
 
       # Firma de código: si existen los secretos CSC_LINK (certificado .pfx en base64 o URL) y
       # CSC_KEY_PASSWORD, electron-builder firma el instalador. Sin ellos, publica sin firmar.
+      # Pendiente: cuando SignPath Foundation apruebe el proyecto (ver CODE_SIGNING_POLICY.md), agregar
+      # aquí su acción oficial de GitHub. Su certificado no es un .pfx, así que no usa CSC_LINK.
       - name: Compilar y subir artefactos al borrador
         run: npx electron-builder --win nsis --publish always
         env:

@@ -31,6 +31,8 @@ Sin anuncios, sin telemetría, sin instaladores ocultos — 100 % reversible.
   &nbsp;·&nbsp;
   <a href="SECURITY.md">Seguridad</a>
   &nbsp;·&nbsp;
+  <a href="CODE_SIGNING_POLICY.md">Firma de código</a>
+  &nbsp;·&nbsp;
   <a href="PRIVACY.md">Privacidad</a>
   &nbsp;·&nbsp;
   <a href="TRADEMARK.md">Marca</a>

@@ -1117,8 +1117,7 @@ test('Resizable BAR: requisitos y siguiente paso según el hardware', () => {
 
   // RTX 3070 ASUS: actualizador oficial verificado; MSI: solo la web oficial
   const rAsus = report('NVIDIA GeForce RTX 3070', { pnp: 'PCI\VEN_10DE&DEV_2484&SUBSYS_87BB1043&REV_A1', driver: '621.47' }, { bar: nvBar(256, 8192) });
-  assert.strictEqual(rAsus.next.tool.file, 'RTX3070_V4.exe');
-  assert.match(rAsus.next.tool.url, /^https:\/\/dlcdnets\.asus\.com\//);
+  assert.deepStrictEqual(rAsus.next.tool, { maker: 'ASUS', chip: '3070' });
   const rMsi = report('NVIDIA GeForce RTX 3060 Ti', { pnp: 'PCI\VEN_10DE&DEV_2489&SUBSYS_39731462&REV_A1', driver: '621.47' }, { bar: nvBar(256, 8192) });
   assert.strictEqual(rMsi.next.tool, null);
   assert.match(rMsi.next.url, /msi\.com/);
@@ -1156,24 +1155,45 @@ test('Resizable BAR: requisitos y siguiente paso según el hardware', () => {
 });
 
 test('Resizable BAR: el actualizador de VBIOS solo acepta archivos oficiales verificados', async () => {
-  const { downloadVbiosTool, _internals } = backend('rebar');
-  const tool = _internals.vbiosToolFor('ASUS', 'NVIDIA GeForce RTX 3070');
+  const { lookupVbiosTool, downloadVbiosTool } = backend('rebar');
+  const sha = 'a'.repeat(64);
+  const asusFile = (url, desc) => ({ Version: 'V5', Description: desc, DownloadUrl: { Global: url } });
+  const api = (files) => async () => ({ ok: true, json: async () => ({ Result: { Obj: [{ Name: 'BIOS', Files: files }] } }) });
+  const good = 'https://dlcdnets.asus.com/pub/ASUS/Graphic Card/NVIDIA/BIOSUPDATE_TOOL/RTX3070/RTX3070_V5.exe?model=X';
+
+  // Versión nueva de ASUS: se toma con su huella, sin tocar el código
+  const latest = await lookupVbiosTool({ maker: 'ASUS', chip: '3070' }, { fetch: api([asusFile(good, `Name: RTX3070_V5.exe<br/>SHA256: ${sha.toUpperCase()}`)]) });
+  assert.deepStrictEqual([latest.ok, latest.version, latest.file, latest.sha256], [true, 'V5', 'RTX3070_V5.exe', sha]);
+  // Otro servidor, otro chip, sin huella o marca fuera de la lista: no se acepta
+  assert.strictEqual((await lookupVbiosTool({ maker: 'ASUS', chip: '3070' }, { fetch: api([asusFile('https://evil.example/RTX3070_V5.exe', `SHA256: ${sha}`)]) })).ok, false);
+  assert.strictEqual((await lookupVbiosTool({ maker: 'ASUS', chip: '3070' }, { fetch: api([asusFile(good.replace(/RTX3070_V5/, 'RTX3080_V5'), `SHA256: ${sha}`)]) })).ok, false);
+  assert.strictEqual((await lookupVbiosTool({ maker: 'ASUS', chip: '3070' }, { fetch: api([asusFile(good, 'sin huella')]) })).ok, false);
+  assert.strictEqual((await lookupVbiosTool({ maker: 'EVGA', chip: '3070' }, { fetch: api([]) })).ok, false);
+
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xh-vbios-'));
   const fakeFetch = (body, url) => async () => ({ ok: true, url, arrayBuffer: async () => Buffer.from(body) });
   let called = false;
   const spy = async () => { called = true; return { ok: true }; };
-
-  // Datos alterados (URL o huella que no están en la lista): ni siquiera descarga
-  const tampered = await downloadVbiosTool({ ...tool, url: 'https://evil.example/RTX3070_V4.exe' }, { fetch: spy, dir });
-  assert.strictEqual(tampered.ok, false);
+  // Enlace alterado: ni siquiera descarga
+  assert.strictEqual((await downloadVbiosTool({ ...latest, url: 'https://evil.example/RTX3070_V5.exe' }, { fetch: spy, dir })).ok, false);
   assert.strictEqual(called, false);
-  assert.strictEqual((await downloadVbiosTool({ ...tool, chip: '4090' }, { fetch: spy, dir })).ok, false);
-
   // Redirección fuera de ASUS o huella distinta: se descarta y no se guarda nada
-  const redirected = await downloadVbiosTool(tool, { fetch: fakeFetch('x', 'https://evil.example/x.exe'), dir });
-  assert.match(redirected.error, /redirección/);
-  const badHash = await downloadVbiosTool(tool, { fetch: fakeFetch('no es el archivo', tool.url), dir });
-  assert.match(badHash.error, /SHA-256/);
+  assert.match((await downloadVbiosTool(latest, { fetch: fakeFetch('x', 'https://evil.example/x.exe'), dir })).error, /redirección/);
+  assert.match((await downloadVbiosTool(latest, { fetch: fakeFetch('no es el archivo', latest.url), dir })).error, /SHA-256/);
   assert.deepStrictEqual(fs.readdirSync(dir), []);
+  // Huella correcta: se guarda con el nombre oficial
+  const body = 'actualizador';
+  const ok = await downloadVbiosTool({ ...latest, sha256: require('crypto').createHash('sha256').update(body).digest('hex') }, { fetch: fakeFetch(body, latest.url), dir });
+  assert.strictEqual(path.basename(ok.file), 'RTX3070_V5.exe');
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('emuladores: solo se abren solos si los firmó el firmante esperado', () => {
+  const { canAutoLaunchEmulator } = backend('installer')._internals;
+  const signed = { signatureStatus: 'Firma válida', signatureSigner: 'Proyecto Oficial' };
+  assert.strictEqual(canAutoLaunchEmulator('x.exe', signed, 'Proyecto Oficial'), true);
+  assert.strictEqual(canAutoLaunchEmulator('x.exe', signed, null), false);
+  assert.strictEqual(canAutoLaunchEmulator('x.exe', { ...signed, signatureSigner: 'Otro' }, 'Proyecto Oficial'), false);
+  assert.strictEqual(canAutoLaunchEmulator('x.exe', { signatureStatus: 'Sin firma' }, 'Proyecto Oficial'), false);
+  assert.strictEqual(canAutoLaunchEmulator('x.zip', signed, 'Proyecto Oficial'), false);
 });

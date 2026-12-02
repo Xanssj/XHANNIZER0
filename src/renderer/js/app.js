@@ -3869,7 +3869,7 @@
     const next = rb.next;
     let actions = '';
     if (next?.kind === 'vbios' && next.tool) {
-      actions = `<button type="button" class="btn-action-small is-primary" data-vbios-update>Actualizar VBIOS con ${esc(next.tool.maker)} (${esc(next.tool.version)})</button>
+      actions = `<button type="button" class="btn-action-small is-primary" data-vbios-update>Actualizar VBIOS con ${esc(next.tool.maker)}</button>
         <button type="button" class="btn-action-small is-ghost" data-rebar-bios>Ver guía de la BIOS</button>`;
     } else if (next?.kind === 'vbios' && next.url) {
       actions = `<button type="button" class="btn-action-small is-primary" data-rebar-open="${esc(next.url)}">Actualizar VBIOS en la web de ${esc(next.maker || 'su fabricante')}</button>

@@ -16,7 +16,7 @@
     "validate:catalog": "node scripts/validate-catalog.js"
   },
   "devDependencies": {
-    "electron": "45.3.4",
+    "electron": "45.6.0",
     "electron-builder": "^26.18.0"
   },
   "build": {
