@@ -9,7 +9,7 @@ const { spawn, execFile } = require('child_process');
 const { shell } = require('electron');
 const { getCatalogItem, detectInstalledPath, isCatalogItemInstalled, PORTABLE_APPS_DIR } = require('./catalog');
 const { getEmulatorById, resolveGithubLatestRelease } = require('./emulators');
-const { runPowerShell, runElevated, psData } = require('./powershell');
+const { runPowerShell, runElevated, isRunningAsAdmin, psData } = require('./powershell');
 
 // Calcula hash SHA-256 real y verifica firma Authenticode de Windows en archivos descargados
 function computeSha256(filePath) {
@@ -336,6 +336,41 @@ function buildWingetArgs(wingetId, source = null, scope = null) {
   return args;
 }
 
+// WinGet devuelve los errores como enteros de 32 bits, pero Node los entrega con signo
+// (por ejemplo -1978335189 en lugar de 0x8A15002B). Se normaliza antes de comparar.
+const WINGET_ALREADY_INSTALLED_CODE = 0x8A15002B;
+const WINGET_ALREADY_INSTALLED_TEXT = /already installed|no applicable (?:installer|update)|no available upgrade|no newer version available|nothing to upgrade|ya (?:está|se encuentra) instalad|no hay (?:una )?(?:actualización|versión más reciente)|no se encontró (?:una )?(?:actualización|versión)|la versión más reciente (?:del paquete )?ya está instalada/i;
+// 0x8A15007D = APPINSTALLER_CLI_ERROR_ADMIN_CONTEXT_ACTION_PROHIBITED: elevar
+// empeora el problema (la app se instaló en el ámbito del usuario).
+const WINGET_ADMIN_CONTEXT_PROHIBITED = 0x8A15007D;
+const WINGET_NEEDS_ADMIN_TEXT = /requires (?:administrator|admin)|administrador|access is denied|acceso denegado|0x80070005/i;
+
+function normalizeWingetExitCode(code) {
+  if (code === null || code === undefined || code === '') return null;
+  const value = Number(code);
+  if (!Number.isFinite(value)) return null;
+  return value < 0 ? value + 0x100000000 : value;
+}
+
+// «Ya instalado» o «no hay actualización aplicable» no es un fallo: no debe disparar
+// el respaldo de descarga directa (que puede ser un instalador sin firma).
+function wingetReportsAlreadyInstalled(code, output) {
+  return normalizeWingetExitCode(code) === WINGET_ALREADY_INSTALLED_CODE
+    || WINGET_ALREADY_INSTALLED_TEXT.test(String(output || ''));
+}
+
+// Últimas líneas útiles de WinGet, sin barras de progreso ni códigos ANSI.
+function summarizeWingetOutput(output, maxLength = 400) {
+  const clean = String(output || '')
+    .replace(/\u001b\[[0-9;?]*[A-Za-z]/g, '')
+    .replace(/\r/g, '\n')
+    .split('\n')
+    .map((line) => line.replace(/[▀▄█▓▒░■□▪▫─━│┃╭╮╰╯]/g, '').trim())
+    .filter(Boolean);
+  const tail = clean.slice(-5).join(' | ');
+  return tail.length > maxLength ? `…${tail.slice(-maxLength)}` : tail;
+}
+
 function runWingetInstall(wingetId, onProgress, source = null, scope = null) {
   return new Promise((resolve) => {
     const args = buildWingetArgs(wingetId, source, scope);
@@ -397,9 +432,59 @@ function runWingetInstall(wingetId, onProgress, source = null, scope = null) {
     });
 
     child.on('close', (code) => {
-      const alreadyLatest = code === -1978335189 || /already installed|ya está instalado/i.test(output);
-      finish({ ok: code === 0 || alreadyLatest, alreadyLatest, code, output });
+      const normalizedCode = normalizeWingetExitCode(code);
+      const succeeded = normalizedCode === 0;
+      const alreadyLatest = !succeeded && wingetReportsAlreadyInstalled(code, output);
+      finish({ ok: succeeded || alreadyLatest, alreadyLatest, code: normalizedCode, rawCode: code, output });
     });
+  });
+}
+
+// Reintento único con UAC. WinGet puede fallar en el proceso actual por falta de
+// permisos y funcionar elevado. El proceso elevado no comparte stdout con la app,
+// así que el código de salida y la salida se escriben en un archivo temporal.
+function runWingetInstallElevated(wingetId, source = null, scope = null) {
+  const args = buildWingetArgs(wingetId, source, scope);
+  try {
+    fs.mkdirSync(DOWNLOAD_DIR, { recursive: true });
+  } catch {
+    // Si no se puede crear, el archivo de resultado fallará y se informará abajo.
+  }
+  const resultFile = path.join(DOWNLOAD_DIR, `winget-${crypto.randomBytes(8).toString('hex')}.json`);
+  const script = [
+    `$wingetArgs = @(${psData(args)})`,
+    '$out = & winget.exe @wingetArgs 2>&1 | ForEach-Object { [string]$_ }',
+    '$code = if ($null -eq $LASTEXITCODE) { -1 } else { [int]$LASTEXITCODE }',
+    '$payload = @{ code = $code; output = (@($out) -join [Environment]::NewLine) }',
+    `$payload | ConvertTo-Json -Compress | Set-Content -LiteralPath ${psData(resultFile)} -Encoding UTF8`,
+  ].join('\n');
+  return runElevated(script, 15 * 60 * 1000).then((elevated) => {
+    let payload = null;
+    try {
+      payload = JSON.parse(fs.readFileSync(resultFile, 'utf8').replace(/^\uFEFF/, ''));
+    } catch {
+      // Sin archivo de resultado: UAC cancelado o error al arrancar PowerShell.
+    }
+    try {
+      fs.rmSync(resultFile, { force: true });
+    } catch {
+      // Ignorar
+    }
+    if (elevated.cancelled) {
+      return { ok: false, cancelled: true, code: null, output: '' };
+    }
+    if (!payload) {
+      return { ok: false, cancelled: false, code: null, output: '' };
+    }
+    const normalizedCode = normalizeWingetExitCode(payload.code);
+    const succeeded = normalizedCode === 0;
+    const alreadyLatest = !succeeded && wingetReportsAlreadyInstalled(payload.code, payload.output);
+    return {
+      ok: succeeded || alreadyLatest,
+      alreadyLatest,
+      code: normalizedCode,
+      output: String(payload.output || ''),
+    };
   });
 }
 
@@ -513,7 +598,10 @@ async function installSingleItem(task, emit, deps = {}) {
     findCatalogItem = getCatalogItem,
     wingetAvailableCheck = hasWinget,
     runWinget = runWingetInstall,
+    runWingetElevated = runWingetInstallElevated,
     verifyCatalogItem = isCatalogItemInstalled,
+    isAdmin = isRunningAsAdmin,
+    logInstallFailure = null,
     download = downloadFile,
     verifyFile = verifyDownloadedFile,
     openInstaller = (filePath) => shell.openPath(filePath),
@@ -817,36 +905,97 @@ async function installSingleItem(task, emit, deps = {}) {
       sourceType: srcLabel,
       sourceOrigin: origin,
     });
-    const res = await runWinget(
+    let res = await runWinget(
       item.wingetId,
       (upd) => emitAudit({ ...upd, sourceType: srcLabel, sourceOrigin: origin }),
       item.wingetSource || null,
       item.installerScope || null
     );
-    if (res.ok) {
-      const verification = await verifyCatalogItem(item);
-      if (verification.installed) {
+
+    if (!res.ok) {
+      // Un fallo de WinGet ya no cae en la descarga directa: ese instalador puede no
+      // tener firma Authenticode y bloquearía la instalación. Solo se reintenta
+      // elevado cuando el paquete es de ámbito machine y el error pide permisos.
+      // El código 0x8A15007D prohíbe justamente ejecutar en contexto de admin.
+      const failureCode = normalizeWingetExitCode(res.code);
+      const adminContextBlocked = failureCode === WINGET_ADMIN_CONTEXT_PROHIBITED;
+      let admin = false;
+      try {
+        admin = await isAdmin();
+      } catch {
+        admin = false;
+      }
+      const canRetryElevated = !admin
+        && !res.cancelled
+        && !adminContextBlocked
+        && item.installerScope === 'machine'
+        && WINGET_NEEDS_ADMIN_TEXT.test(String(res.output || ''));
+      if (canRetryElevated) {
         emitAudit({
-          state: 'done',
-          progress: 100,
-          detail: res.alreadyLatest ? 'Ya actualizado' : 'Instalado correctamente',
-          installed: true,
-          installedPath: verification.installedPath,
+          state: 'installing',
+          progress: 70,
+          detail: 'WinGet necesita permisos de administrador; se pedirá UAC…',
           sourceType: srcLabel,
           sourceOrigin: origin,
         });
-        return { id, ok: true };
+        try {
+          res = await runWingetElevated(item.wingetId, item.wingetSource || null, item.installerScope || null);
+        } catch {
+          res = { ok: false, cancelled: false, code: null, output: '' };
+        }
       }
-      // WinGet terminó sin error, pero el catálogo no puede confirmar la instalación.
+      if (!res.ok) {
+        const outputTail = summarizeWingetOutput(res.output);
+        try {
+          logInstallFailure?.({
+            at: new Date().toISOString(),
+            source: 'winget',
+            wingetId: item.wingetId,
+            code: res.code,
+            cancelled: Boolean(res.cancelled),
+            output: outputTail,
+          });
+        } catch {
+          // El registro de errores nunca debe bloquear la instalación.
+        }
+        const failureDetail = res.cancelled
+          ? 'Instalación cancelada: Windows pidió permisos de administrador (UAC) y no se concedieron'
+          : adminContextBlocked
+            ? 'WinGet no puede instalar esta app de usuario mientras XHANNIZER0 se ejecuta como administrador. Cierra la app y ábrela sin privilegios.'
+            : `WinGet no pudo instalar ${item.name || item.id}.${outputTail ? ` Detalle: ${outputTail}.` : ''} Usa el botón «Web oficial» para descargarlo e instalarlo.`;
+        emitAudit({
+          state: 'warning',
+          progress: 100,
+          detail: failureDetail,
+          sourceType: srcLabel,
+          sourceOrigin: origin,
+        });
+        return { id, ok: false };
+      }
+    }
+
+    const verification = await verifyCatalogItem(item);
+    if (verification.installed) {
       emitAudit({
-        state: 'warning',
-        progress: 96,
-        detail: 'WinGet terminó, pero no se pudo verificar la instalación; no se marca como instalada.',
+        state: 'done',
+        progress: 100,
+        detail: res.alreadyLatest ? 'Ya tienes la última versión instalada' : 'Instalado correctamente',
+        installed: true,
+        installedPath: verification.installedPath,
         sourceType: srcLabel,
         sourceOrigin: origin,
       });
-      return { id, ok: false };
+      return { id, ok: true };
     }
+    // WinGet terminó sin error, pero el catálogo no puede confirmar la instalación.
+    emitAudit({
+      state: 'warning',
+      progress: 96,
+      detail: 'WinGet terminó, pero no se pudo verificar la instalación; no se marca como instalada.',
+      sourceType: srcLabel,
+      sourceOrigin: origin,
+    });
+    return { id, ok: false };
   }
 
   // Fallback del catálogo: solo se descarga una URL declarada como instalador directo.
@@ -959,7 +1108,7 @@ async function installSingleItem(task, emit, deps = {}) {
   return { id, ok: false };
 }
 
-async function runBatchInstall(tasks, emit) {
+async function runBatchInstall(tasks, emit, deps = {}) {
   for (const task of tasks) {
     emit({
       id: task.id,
@@ -974,14 +1123,24 @@ async function runBatchInstall(tasks, emit) {
   }
   const results = [];
   for (const task of tasks) {
-    const res = await installSingleItem(task, emit);
+    const res = await installSingleItem(task, emit, deps);
     results.push(res);
   }
   return results;
 }
 
 module.exports = {
-  _internals: { buildWingetArgs, canAutoLaunchEmulator, isDirectInstallerUrl, resolveHardwareIds, searchDriverUpdates, downloadFile },
+  _internals: {
+    buildWingetArgs,
+    canAutoLaunchEmulator,
+    isDirectInstallerUrl,
+    normalizeWingetExitCode,
+    wingetReportsAlreadyInstalled,
+    summarizeWingetOutput,
+    resolveHardwareIds,
+    searchDriverUpdates,
+    downloadFile,
+  },
   DOWNLOAD_DIR,
   EMULATOR_DOWNLOAD_DIR,
   hasWinget,
