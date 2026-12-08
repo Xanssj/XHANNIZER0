@@ -2,6 +2,13 @@
 
 English notes for the "What's new" window. The full history is in CHANGELOG.md (Spanish).
 
+## 2.4.4 — 2026-12-08
+
+### Fixes
+- **Windows Startup Manager**: it now shows each app's real state. Apps you disabled in Task Manager or Settings no longer show as active.
+- **Disable and enable like Windows**: the change is saved the same way as in Task Manager, so both always show the same thing. Apps XHANNIZER0 disabled before can still be re-enabled.
+- **More startup apps**: 32-bit system entries and the Startup folder are listed too. System entries are read-only.
+
 ## 2.4.3 — 2026-12-08
 
 ### What's new

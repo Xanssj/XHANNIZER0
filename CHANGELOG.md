@@ -1,5 +1,12 @@
 # Cambios
 
+## 2.4.4 — 2026-12-08
+
+### Arreglos
+- **Gestor de Inicio de Windows**: ahora muestra el estado real de cada app. Las que desactivaste desde el Administrador de tareas o Configuración ya no aparecen como activas.
+- **Desactivar y reactivar como Windows**: el cambio se guarda igual que en el Administrador de tareas, así ambos muestran siempre lo mismo. Lo que XHANNIZER0 desactivó antes se sigue pudiendo reactivar.
+- **Más apps de inicio**: se listan también las del sistema de 32 bits y las de la carpeta Inicio. Las del sistema se muestran como solo lectura.
+
 ## 2.4.3 — 2026-12-08
 
 ### Novedades
