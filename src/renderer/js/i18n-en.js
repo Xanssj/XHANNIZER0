@@ -1679,6 +1679,8 @@
     ['Instalador verificado {0} iniciado desde Descargas\\XHANNIZER0_Emuladores', 'Verified installer {0} launched from Downloads\\XHANNIZER0_Emuladores'],
     ['Instalando vía WinGet ({0})…', 'Installing via WinGet ({0})…'],
     ['Driver WHQL instalado ({0}). Reinicia Windows para finalizar.', 'WHQL driver installed ({0}). Restart Windows to finish.'],
+    ['Al día con NVIDIA ({0})', 'Up to date with NVIDIA ({0})'],
+    ['NVIDIA publicó el driver {0}, pero Windows Update todavía no lo tiene. Instálalo con {1}.', "NVIDIA released driver {0}, but Windows Update doesn't have it yet. Install it with {1}."],
     ['Driver WHQL instalado automáticamente ({0}).', 'WHQL driver installed automatically ({0}).'],
     ['Instalación bloqueada: el instalador no tiene una firma digital válida ({0}). Descárgalo manualmente desde la web oficial.', "Install blocked: the installer doesn't have a valid digital signature ({0}). Download it manually from the official website."],
     ['{0}: no terminó o se interrumpió.', "{0}: didn't finish or was interrupted."],

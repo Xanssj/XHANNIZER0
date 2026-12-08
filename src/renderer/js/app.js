@@ -2187,6 +2187,14 @@
       ? `${comp.name} disponible como app oficial del fabricante.`
       : 'Instalación directa verificada por canal WHQL de Windows.';
 
+    // Driver que NVIDIA publicó y Windows Update aún no tiene: XHANNIZER0 no lo puede instalar
+    // por Windows Update, así que solo se ofrece la app oficial.
+    const nvidiaOnly = drv.updateSource === 'nvidia' && branch !== 'safe' && Boolean(comp);
+    $('#btn-drv-choice-app').hidden = nvidiaOnly;
+    if (nvidiaOnly) {
+      $('#drv-confirm-desc').textContent = `NVIDIA publicó el driver ${drv.latestVersion}, pero Windows Update todavía no lo tiene. Instálalo con ${comp.name}.`;
+    }
+
     const officialBtn = $('#btn-drv-choice-official');
     if (comp) {
       officialBtn.hidden = false;

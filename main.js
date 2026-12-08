@@ -7,8 +7,8 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 
-const { detectHardwareAndDrivers, getLastHardwareScan, getLiveSystemMetrics, formatNvidiaVersion } = require('./src/backend/hardware');
-const { checkDriverUpdates } = require('./src/backend/driverCheck');
+const { detectHardwareAndDrivers, getLastHardwareScan, getLiveSystemMetrics, formatNvidiaVersion, fetchJson } = require('./src/backend/hardware');
+const { checkDriverUpdates, checkNvidiaLatest, nvidiaDeviceId, isNewerNvidiaVersion } = require('./src/backend/driverCheck');
 const { getCatalogWithStatusAsync, getCatalogItem, setCatalogOverrides } = require('./src/backend/catalog');
 const { getEmulatorsCatalog, resolveGithubLatestRelease } = require('./src/backend/emulators');
 const { hasWinget, runBatchInstall } = require('./src/backend/installer');
@@ -437,6 +437,26 @@ ipcMain.handle('xh:drivers-live-check', async () => {
           d.needsUpdate = false;
           d.latestVersion = null;
           d.targetLabel = 'Al día en Windows Update';
+        }
+      }
+      // GPU NVIDIA: Windows Update recibe los drivers Game Ready semanas tarde, así que se
+      // compara contra el servicio oficial de NVIDIA (el mismo que usa NVIDIA App).
+      for (const d of scan.drivers) {
+        if (d.vendor !== 'NVIDIA' || d.category !== 'gpu') continue;
+        const devId = nvidiaDeviceId(d.pnpInstanceIds);
+        const latest = devId ? await checkNvidiaLatest(devId, fetchJson) : null;
+        if (!latest) continue; // sin respuesta de NVIDIA: queda lo que dijo Windows Update
+        d.liveCheck = 'done';
+        if (isNewerNvidiaVersion(latest.version, d.installedVersionDisplay)) {
+          d.needsUpdate = true;
+          d.latestVersion = latest.version;
+          d.latestDate = latest.date;
+          d.latestTitle = latest.title;
+          d.updateSource = 'nvidia';
+          d.targetLabel = null;
+          if (d.status === 'ok') d.status = 'available';
+        } else if (!d.needsUpdate) {
+          d.targetLabel = `Al día con NVIDIA (${latest.version})`;
         }
       }
       scan.updatesCount = scan.drivers.filter((d) => d.needsUpdate).length;

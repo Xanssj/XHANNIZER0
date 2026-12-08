@@ -1443,3 +1443,27 @@ test('inicio de Windows: se desactiva como el Administrador de tareas (StartupAp
   const noBackup = await toggleStartupApp({ name: 'Steam', enable: false });
   assert.strictEqual(noBackup.ok, false);
 });
+
+test('drivers NVIDIA: se comparan contra el servicio oficial de NVIDIA, no solo Windows Update', async () => {
+  const { checkNvidiaLatest, nvidiaDeviceId, isNewerNvidiaVersion } = backend('driverCheck');
+  assert.strictEqual(nvidiaDeviceId(['PCI\\VEN_10DE&DEV_2484&SUBSYS_38833842&REV_A1\\4&1']), '2484');
+  assert.strictEqual(nvidiaDeviceId(['PCI\\VEN_1002&DEV_73DF']), null);
+  assert.strictEqual(isNewerNvidiaVersion('621.47', '566.36'), true);
+  assert.strictEqual(isNewerNvidiaVersion('621.47', '621.47'), false);
+  assert.strictEqual(isNewerNvidiaVersion('621.47', '621.5'), false, 'formato inesperado: no inventa una actualización');
+  assert.strictEqual(isNewerNvidiaVersion('1001.02', '999.99'), true);
+  assert.strictEqual(isNewerNvidiaVersion('621.47', 'Desconocida'), false);
+
+  let calledUrl = '';
+  const fake = async (url) => {
+    calledUrl = url;
+    return { DriverAttributes: { Version: '621.47', ReleaseDateTime: '2026-12-01T00:00:00+0000', Name: 'GeForce%20Game%20Ready%20Driver' } };
+  };
+  const latest = await checkNvidiaLatest('2484', fake);
+  assert.deepStrictEqual(latest, { version: '621.47', date: '2026-12-01', title: 'GeForce Game Ready Driver' });
+  assert.ok(calledUrl.startsWith('https://gfwsl.geforce.com/'));
+  assert.ok(decodeURIComponent(calledUrl).includes('"2484_10DE"'));
+  assert.strictEqual(await checkNvidiaLatest('2484', async () => null), null, 'sin conexión: no hay dato');
+  assert.strictEqual(await checkNvidiaLatest('2484', async () => ({ DriverAttributes: { Version: 'x' } })), null);
+  assert.strictEqual(await checkNvidiaLatest('../x', fake), null);
+});

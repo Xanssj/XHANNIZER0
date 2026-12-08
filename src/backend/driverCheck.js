@@ -61,4 +61,39 @@ ConvertTo-Json -InputObject @($out) -Compress`;
   return { ok: true, byId };
 }
 
-module.exports = { checkDriverUpdates };
+// NVIDIA publica sus drivers Game Ready semanas antes que Windows Update. Este es el mismo
+// servicio público que usa NVIDIA App: responde el último driver WHQL por Device ID de la GPU.
+const NVIDIA_LOOKUP = 'https://gfwsl.geforce.com/nvidia_web_services/controller.gfeclientcontent.NG.php/com.nvidia.services.GFEClientContent_NG.getDispDrvrByDevid/';
+
+function nvidiaDeviceId(instanceIds) {
+  for (const id of instanceIds || []) {
+    const m = String(id).match(/VEN_10DE&DEV_([0-9A-F]{4})/i);
+    if (m) return m[1].toUpperCase();
+  }
+  return null;
+}
+
+// Compara versiones NVIDIA visibles («621.47»): true si `latest` es más nueva que `installed`.
+function isNewerNvidiaVersion(latest, installed) {
+  const a = String(latest || '').match(/^(\d+)\.(\d{2})$/);
+  const b = String(installed || '').match(/^(\d+)\.(\d{2})$/);
+  if (!a || !b) return false;
+  return Number(a[1]) !== Number(b[1]) ? Number(a[1]) > Number(b[1]) : Number(a[2]) > Number(b[2]);
+}
+
+// Devuelve { version, date, title } o null si no hay respuesta válida (sin conexión, GPU sin soporte).
+async function checkNvidiaLatest(deviceId, fetchJson) {
+  if (!/^[0-9A-F]{4}$/.test(String(deviceId || ''))) return null;
+  const params = {
+    dIDa: [`${deviceId}_10DE`], osC: '10.0', osB: '19041', is6: '1', lg: '1033', iLp: '1',
+    prvMd: '0', gcV: '3.28.0.417', gIsB: '0', dch: '1', upCRD: '0', isCRD: '0',
+  };
+  const data = await fetchJson(NVIDIA_LOOKUP + encodeURIComponent(JSON.stringify(params)), 8000);
+  const d = data?.DriverAttributes;
+  if (!d || !/^\d{3,4}\.\d{2}$/.test(String(d.Version || ''))) return null;
+  let title = 'GeForce Game Ready Driver';
+  try { title = decodeURIComponent(d.Name || title); } catch { /* nombre con % inválido */ }
+  return { version: String(d.Version), date: String(d.ReleaseDateTime || '').slice(0, 10) || null, title };
+}
+
+module.exports = { checkDriverUpdates, checkNvidiaLatest, nvidiaDeviceId, isNewerNvidiaVersion };
