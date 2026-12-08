@@ -2,6 +2,18 @@
 
 English notes for the "What's new" window. The full history is in CHANGELOG.md (Spanish).
 
+## 2.4.3 — 2026-12-08
+
+### What's new
+- **Undo a single setting**: in Backups, each pending change has its own "Undo this" button, so you can revert the setting that caused trouble without losing the others. "Undo all" is still there.
+- **Laptop warnings**: HAGS, the power plan, Ultimate Performance and turning off hibernation ask for an extra confirmation on laptops, with the risk explained.
+- **Undervolt and overclock**: the power plan and Ultimate Performance warn you not to enable them if your CPU or GPU is undervolted or overclocked.
+
+### Catalog
+- DBeaver and mGBA install from their new WinGet packages.
+- RustDesk and Windsurf left WinGet: they now install from their official sites.
+- The Ryubing emulator was removed because its download repository no longer exists.
+
 ## 2.4.2 — 2026-12-02
 
 ### What's new

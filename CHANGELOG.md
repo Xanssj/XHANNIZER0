@@ -1,5 +1,17 @@
 # Cambios
 
+## 2.4.3 — 2026-12-08
+
+### Novedades
+- **Deshacer un solo ajuste**: en Respaldos, cada cambio pendiente tiene su botón «Deshacer este», así puedes revertir el ajuste que te dio problemas sin perder los demás. «Deshacer todo» sigue disponible.
+- **Avisos para portátiles**: HAGS, el plan de energía, «Máximo rendimiento» y desactivar la hibernación piden una confirmación extra en portátiles, con el riesgo explicado.
+- **Undervolt y overclock**: el plan de energía y «Máximo rendimiento» avisan que no conviene activarlos si tu CPU o GPU tiene undervolt u overclock.
+
+### Catálogo
+- DBeaver y mGBA se instalan con sus nuevos paquetes de WinGet.
+- RustDesk y Windsurf salieron de WinGet: ahora se instalan desde su sitio oficial.
+- Se quitó el emulador Ryubing, cuyo repositorio de descargas ya no existe.
+
 ## 2.4.2 — 2026-12-02
 
 ### Novedades
