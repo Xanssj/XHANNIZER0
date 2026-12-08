@@ -2144,7 +2144,7 @@
           </div>
           <div class="driver-actions">
             ${item.canToggle
-              ? `<button type="button" class="btn-action-small ${item.enabled ? 'is-primary' : 'is-safe'}" data-toggle-startup="${esc(item.name)}" data-enable="${item.enabled ? 'false' : 'true'}">${item.enabled ? 'Desactivar' : 'Reactivar'}</button>`
+              ? `<button type="button" class="btn-action-small ${item.enabled ? 'is-primary' : 'is-safe'}" data-toggle-startup="${esc(item.name)}" data-startup-source="${esc(item.source || 'hkcu-run')}" data-enable="${item.enabled ? 'false' : 'true'}">${item.enabled ? 'Desactivar' : 'Reactivar'}</button>`
               : `<span class="pill-badge is-neutral">Sistema</span>`}
           </div>
         </div>
@@ -3199,13 +3199,14 @@
       if (btn.dataset.toggleStartup) {
         const name = btn.dataset.toggleStartup;
         const enable = btn.dataset.enable === 'true';
+        const source = btn.dataset.startupSource || 'hkcu-run';
         ensureVerifiedBackup({
           scope: 'startup',
           label: `${enable ? 'Reactivar' : 'Desactivar'} inicio automático: ${name}`,
-          detail: 'Cambio 100% reversible en HKCU\\Run.',
+          detail: 'Se cambia igual que en el Administrador de tareas de Windows: 100 % reversible.',
           items: [name],
           onConfirmed: async (backupRes) => {
-            const res = await api.toggleStartup({ name, enable, backupId: backupRes.id });
+            const res = await api.toggleStartup({ name, enable, source, backupId: backupRes.id });
             showToast(res?.ok ? res.message : res?.error || 'No se pudo actualizar.');
             await loadStartupApps(false);
           },

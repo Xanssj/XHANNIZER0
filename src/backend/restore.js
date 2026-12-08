@@ -370,7 +370,7 @@ async function prepareUndo(kind, payload) {
       return { type: 'system', label: target.label || `Optimización de preset (${payload.presetId || 'general'})`, data: await captureSystemState(target) };
     }
     case 'startup':
-      return { type: 'startup', label: `${payload.enable ? 'Reactivar' : 'Desactivar'} en inicio: ${payload.name}`, data: { name: String(payload.name || ''), enable: Boolean(payload.enable) } };
+      return { type: 'startup', label: `${payload.enable ? 'Reactivar' : 'Desactivar'} en inicio: ${payload.name}`, data: { name: String(payload.name || ''), enable: Boolean(payload.enable), source: payload.source || 'hkcu-run' } };
     case 'bloatware': {
       const list = Array.isArray(payload.packageFullNames) ? payload.packageFullNames.map(String) : [];
       return { type: 'appx', label: 'Eliminar bloatware', data: { packages: await captureAppx(list) } };
@@ -442,7 +442,7 @@ async function restoreEntry(entry, backupId) {
     case 'system':
       return restoreSystemState(entry.data);
     case 'startup': {
-      const r = await toggleStartupApp({ name: entry.data.name, enable: !entry.data.enable, backupId });
+      const r = await toggleStartupApp({ name: entry.data.name, enable: !entry.data.enable, source: entry.data.source || 'hkcu-run', backupId });
       return r.ok ? { ok: true } : { ok: false, note: r.message || 'No se pudo revertir la entrada de inicio.' };
     }
     case 'appx':

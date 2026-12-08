@@ -1418,3 +1418,28 @@ test('ORD-017: i18n-en traduce al inglés todas las cadenas nuevas y plantillas 
     assert.strictEqual(/[áéíóúñ¿¡«»]/i.test(en), false, `Quedó texto en español en: ${en}`);
   }
 });
+
+test('inicio de Windows: se desactiva como el Administrador de tareas (StartupApproved), sin borrar de Run', async () => {
+  const { toggleStartupApp, _internals } = require('../src/backend/startupManager');
+  const { psData } = require('../src/backend/powershell');
+  const approvedRun = psData(_internals.TOGGLE_SOURCES['hkcu-run']);
+  assert.match(_internals.TOGGLE_SOURCES['hkcu-run'], /StartupApproved\\Run$/);
+  const off = _internals.buildToggleScript({ name: 'Steam', enable: false, source: 'hkcu-run' });
+  assert.ok(off.includes(`$approved = ${approvedRun}`));
+  assert.match(off, /@\(3,0,0,0\)/, 'desactivado: primer byte impar');
+  assert.doesNotMatch(off, /Remove-ItemProperty -LiteralPath \$run/, 'nunca borra la entrada de Run');
+  const on = _internals.buildToggleScript({ name: 'Steam', enable: true, source: 'hkcu-run' });
+  assert.match(on, /\(2,0,0,0,0,0,0,0,0,0,0,0\)/, 'activado: primer byte par');
+  assert.match(on, /Remove-ItemProperty -LiteralPath \$legacy/, 'reactiva también lo desactivado con el método anterior');
+  const folder = _internals.buildToggleScript({ name: 'App.lnk', enable: false, source: 'hkcu-folder' });
+  assert.ok(folder.includes(psData(_internals.TOGGLE_SOURCES['hkcu-folder'])));
+  assert.match(_internals.TOGGLE_SOURCES['hkcu-folder'], /StartupApproved\\StartupFolder$/);
+
+  // Lo del sistema y los nombres con rutas se rechazan antes de tocar el registro
+  const sys = await toggleStartupApp({ name: 'SecurityHealth', enable: false, backupId: 'b', source: 'hklm-run' });
+  assert.strictEqual(sys.ok, false);
+  const bad = await toggleStartupApp({ name: '..\\..\\evil.lnk', enable: false, backupId: 'b', source: 'hkcu-folder' });
+  assert.strictEqual(bad.ok, false);
+  const noBackup = await toggleStartupApp({ name: 'Steam', enable: false });
+  assert.strictEqual(noBackup.ok, false);
+});
