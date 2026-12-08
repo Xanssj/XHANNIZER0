@@ -1167,7 +1167,7 @@ const CATALOG = [
     vendor: 'RustDesk',
     iconUrl: iconFromDomain('rustdesk.com'),
     description: 'Escritorio remoto open-source de baja latencia (alternativa limpia a TeamViewer/AnyDesk) con soporte self-hosted.',
-    wingetId: 'RustDesk.RustDesk',
+    wingetId: null, // RustDesk salió de WinGet (marzo 2026): se instala desde su sitio oficial
     officialUrl: 'https://rustdesk.com/',
     downloadUrl: 'https://github.com/rustdesk/rustdesk/releases',
     sizeHint: '21 MB',
@@ -1274,7 +1274,7 @@ const CATALOG = [
     vendor: 'Codeium',
     iconUrl: iconFromDomain('windsurf.com'),
     description: 'IDE agéntico con flujo asistido por IA para programar, depurar y navegar repositorios grandes.',
-    wingetId: 'Codeium.Windsurf',
+    wingetId: null, // Windsurf salió de WinGet (diciembre 2026): se instala desde su sitio oficial
     officialUrl: 'https://windsurf.com/',
     downloadUrl: 'https://windsurf.com/download',
     sizeHint: '120 MB',
@@ -1669,7 +1669,7 @@ const CATALOG = [
     vendor: 'DBeaver Corp',
     iconUrl: iconFromDomain('dbeaver.io'),
     description: 'Cliente SQL universal y gratuito para PostgreSQL, MySQL, SQLite, SQL Server y MongoDB.',
-    wingetId: 'dbeaver.dbeaver',
+    wingetId: 'DBeaver.DBeaver.Community',
     officialUrl: 'https://dbeaver.io/',
     downloadUrl: 'https://dbeaver.io/download/',
     sizeHint: '128 MB',

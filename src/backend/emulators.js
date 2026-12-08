@@ -155,7 +155,7 @@ const EMULATORS = [
     name: 'mGBA',
     vendor: 'endrift',
     githubRepo: 'mgba-emu/mgba',
-    wingetId: 'mGBA.mGBA',
+    wingetId: 'JeffreyPfau.mGBA',
     iconUrl: iconFromDomain('mgba.io'),
     description: 'El emulador más preciso y ligero para Game Boy Advance, GB y GBC con cable link multijugador.',
     tags: ['GBA / GBC', 'Ligero', 'GitHub'],
@@ -219,18 +219,6 @@ const EMULATORS = [
     iconUrl: iconFromDomain('github.com'),
     description: 'Emulador multiplataforma para Sega Dreamcast, NAOMI y Atomiswave con Vulkan, widescreen y RetroAchievements.',
     tags: ['Dreamcast', 'Arcade', 'GitHub'],
-  },
-  {
-    id: 'emu-ryubing',
-    section: 'emuladores',
-    platform: 'nintendo',
-    platformLabel: 'Switch (Fork)',
-    name: 'Ryubing',
-    vendor: 'Comunidad GitHub',
-    githubRepo: 'Ryubing/Stable-Releases',
-    iconUrl: iconFromDomain('github.com'),
-    description: 'Continuación comunitaria open-source alojada en GitHub con builds estables para Windows x64.',
-    tags: ['Open Source', 'Builds x64', 'GitHub'],
   },
 ];
 

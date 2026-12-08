@@ -99,7 +99,8 @@ for (const item of effectiveCatalog()) {
     const expected = item.checkPaths || [];
     if (!/^https:\/\//i.test(String(spec.url || '')) || !/^[a-f0-9]{64}$/i.test(String(spec.sha256 || ''))
       || !/^[A-Za-z0-9._-]+\.exe$/i.test(String(spec.executable || ''))
-      || !expected.some((p) => new RegExp(`\\\\${spec.executable}$`, 'i').test(String(p)))) {
+      // Acepta \ y /: en CI (Linux) path.join arma las rutas con /.
+      || !expected.some((p) => String(p).split(/[\\/]/).pop().toLowerCase() === String(spec.executable).toLowerCase())) {
       console.error(`catálogo: ${item.id} portableZip incompleto o sin ruta de verificación.`);
       process.exitCode = 1;
     }
