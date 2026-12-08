@@ -165,6 +165,7 @@ function createWindow() {
     minWidth: 1020,
     minHeight: 660,
     titleBarStyle: 'hidden',
+    titleBarOverlay: { color: '#00000000', symbolColor: '#f2f2f5', height: 40 },
     thickFrame: true,
     show: false,
     backgroundColor: '#00000000',
@@ -265,6 +266,9 @@ ipcMain.on('xh:window', (event, action) => {
 
 ipcMain.on('xh:set-theme', (_event, theme) => {
   nativeTheme.themeSource = theme === 'light' ? 'light' : 'dark';
+  if (win && !win.isDestroyed()) {
+    win.setTitleBarOverlay({ color: '#00000000', symbolColor: theme === 'light' ? '#1c1c1f' : '#f2f2f5', height: 40 });
+  }
 });
 
 // ---------- Idioma de las ventanas de Windows (diálogos nativos)

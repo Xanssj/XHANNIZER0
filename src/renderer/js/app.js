@@ -139,7 +139,7 @@
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     });
     notes.length = Math.min(notes.length, 30);
-    if ($('#xh-notes-pop')?.hidden !== false) notesUnread += 1;
+    if ($('#xh-status-pop')?.hidden !== false) notesUnread += 1;
     renderNotes();
     const el = $('#xh-toast');
     if (!el) return;
@@ -193,7 +193,7 @@
   function appIconHtml(item) {
     const mono = esc(monogramFor(item.name));
     if (item.iconUrl) {
-      return `<div class="app-monogram" aria-hidden="true"><img class="app-logo-img" src="${esc(item.iconUrl)}" alt="" loading="lazy" data-fallback="${mono}"></div>`;
+      return `<div class="app-monogram" aria-hidden="true"><img class="app-logo-img" src="${esc(item.iconUrl)}" alt="" loading="lazy" data-fallback="${mono}"><span class="logo-mono">${mono}</span></div>`;
     }
     return `<div class="app-monogram" aria-hidden="true">${mono}</div>`;
   }
@@ -329,7 +329,7 @@
   }
 
   // =========================================================================
-  // Chrome de ventana estilo macOS / Xhanni Consola + Scroll independiente
+  // Barra superior (botones nativos de Windows) + Scroll independiente
   // =========================================================================
   const contentEl = $('.owner-content');
 
@@ -349,6 +349,19 @@
     const onScroll = () => titlebar.classList.toggle('is-scrolled', contentEl.scrollTop > 4);
     contentEl.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+
+    // Los logos se descargan de internet: mientras cargan se ve el monograma, y el logo
+    // aparece encima cuando termina (sin inline onload por CSP)
+    document.addEventListener(
+      'load',
+      (e) => {
+        const img = e.target;
+        if (img && img.tagName === 'IMG' && (img.classList.contains('app-logo-img') || img.classList.contains('vendor-logo-img'))) {
+          img.classList.add('is-loaded');
+        }
+      },
+      true
+    );
 
     // Fallback automático si falla la carga de un ícono oficial (sin inline onerror por CSP)
     document.addEventListener(
@@ -381,48 +394,48 @@
     const I18N = {
       es: {
         downloads: 'Descargas',
-        nav_startup: 'Inicio Windows',
-        startup_title: 'Gestor de Inicio de Windows',
-        startup_sub: 'Controla qué programas arrancan con tu PC. Desactivar apps innecesarias acelera el inicio tras formatear (100% reversible).',
+        nav_startup: 'Inicio de Windows',
+        startup_title: 'Inicio de Windows',
+        startup_sub: 'Elige qué programas arrancan con Windows. Todo se puede deshacer.',
         refresh: 'Actualizar lista',
         tabs: {
           drivers: 'Drivers',
           herramientas: 'Herramientas',
-          launchers: 'Launchers',
+          launchers: 'Tiendas de juegos',
           navegadores: 'Navegadores',
           utilidades: 'Compresores',
           dev: 'Programadores',
           emuladores: 'Emuladores',
           store: 'Microsoft Store',
-          presets: 'Presets',
-          'windows-audit': 'Auditoría Windows',
-          startup: 'Inicio Windows',
+          presets: 'Perfiles',
+          'windows-audit': 'Ajustes de Windows',
+          startup: 'Inicio de Windows',
           upgrades: 'Actualizaciones',
-          'cleaner-net': 'Limpieza y Red',
-          discos: 'Carpetas y Discos',
+          'cleaner-net': 'Limpieza y red',
+          discos: 'Carpetas y discos',
         },
       },
       en: {
         downloads: 'Downloads',
-        nav_startup: 'Windows Startup',
-        startup_title: 'Windows Startup Manager',
-        startup_sub: 'Control which programs start with Windows. Disabling unnecessary apps speeds up boot time (100% reversible).',
+        nav_startup: 'Windows startup',
+        startup_title: 'Windows startup',
+        startup_sub: 'Choose which programs start with Windows. Everything can be undone.',
         refresh: 'Refresh list',
         tabs: {
           drivers: 'Drivers',
           herramientas: 'Tools',
-          launchers: 'Launchers',
+          launchers: 'Game stores',
           navegadores: 'Browsers',
           utilidades: 'Archivers & Utils',
           dev: 'Developers',
           emuladores: 'Emulators',
           store: 'Microsoft Store',
-          presets: 'Presets',
-          'windows-audit': 'Windows Audit',
-          startup: 'Windows Startup',
+          presets: 'Profiles',
+          'windows-audit': 'Windows settings',
+          startup: 'Windows startup',
           upgrades: 'Updates',
-          'cleaner-net': 'Cleaner & Net',
-          discos: 'Folders & Disks',
+          'cleaner-net': 'Cleanup and network',
+          discos: 'Folders and disks',
         },
       },
     };
@@ -461,6 +474,9 @@
         statusPopEl.hidden = false;
         popSpring.setTarget(1);
         refreshBackupCount();
+        $('#xh-toast')?.classList.remove('is-show'); // el toast tapaba el panel
+        notesUnread = 0;
+        renderNotes();
       } else {
         popSpring.setTarget(0);
         setTimeout(() => {
@@ -502,29 +518,7 @@
       if (popOpen) setPopOpen(false);
       setAuditDrawerOpen(!state.auditDrawerOpen);
     });
-    // Panel de Avisos
-    const notesPop = $('#xh-notes-pop');
-    const notesBtn = $('#xh-notes-btn');
-    const setNotesOpen = (open) => {
-      notesPop.hidden = !open;
-      notesBtn.setAttribute('aria-expanded', String(open));
-      if (open) {
-        $('#xh-toast')?.classList.remove('is-show'); // el toast tapaba la cabecera del panel
-        notesUnread = 0;
-        renderNotes();
-      }
-    };
-    notesBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (popOpen) setPopOpen(false);
-      setNotesOpen(notesPop.hidden);
-    });
-    document.addEventListener('click', (e) => {
-      if (!notesPop.hidden && !notesPop.contains(e.target) && e.target !== notesBtn) setNotesOpen(false);
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !notesPop.hidden) setNotesOpen(false);
-    });
+    // Avisos de la sesión: viven dentro del panel de Estado
     $('#btn-notes-clear').addEventListener('click', () => {
       notes.length = 0;
       renderNotes();
@@ -553,7 +547,7 @@
     }
     const adv = state.hardware?.advisoriesCount || 0;
     wrap.dataset.level = adv > 0 ? 'warn' : 'ready';
-    label.textContent = adv > 0 ? `${adv} aviso${adv > 1 ? 's' : ''} en drivers` : 'Sistema listo';
+    label.textContent = adv > 0 ? `${adv} aviso${adv > 1 ? 's' : ''} en drivers` : 'Estado';
     qState.textContent = state.selected.size > 0 ? `${state.selected.size} en selección` : 'Inactiva';
   }
 
@@ -606,8 +600,6 @@
   // =========================================================================
   const NAV_GROUPS = {
     catalog: ['herramientas', 'launchers', 'navegadores', 'utilidades', 'dev', 'emuladores', 'store'],
-    windows: ['windows-audit', 'startup', 'cleaner-net'],
-    tools: ['migracion', 'mantenimiento', 'rendimiento'],
   };
   const groupForTab = (tab) => Object.keys(NAV_GROUPS).find((g) => NAV_GROUPS[g].includes(tab)) || null;
 
@@ -714,7 +706,7 @@
   }
 
   function syncLiveMonitorSchedule() {
-    const active = state.activeTab === 'resumen' && state.windowFocused && !state.livePaused;
+    const active = state.activeTab === 'resumen' && state.windowFocused && !state.livePaused && Boolean($('#live-monitor-card')?.open);
     const dot = $('#live-monitor-dot');
     const stEl = $('#live-monitor-state');
     const btn = $('#btn-live-toggle');
@@ -738,63 +730,21 @@
     if (sys) {
       const kind = sys.isVirtualMachine ? 'Máquina virtual' : sys.isLaptop ? 'Portátil' : 'PC de escritorio';
       $('#dash-form-badge').textContent = kind;
-      $('#dash-os-line').textContent = [sys.osName, sys.osBuild ? `Compilación ${sys.osBuild}` : ''].filter(Boolean).join(' · ') || 'Windows';
+      $('#dash-os-line').textContent = [sys.osName, sys.osBuild ? `Compilación ${String(sys.osBuild).replace(/^build\s*/i, '')}` : ''].filter(Boolean).join(' · ') || 'Windows';
       $('#dash-pc-title').textContent = sys.isBrandSystem && sys.model ? sys.model : (sys.hostname || 'Tu PC');
       const gpuText = sys.dedicatedGpuName
         ? `${sys.dedicatedGpuName}${sys.dedicatedGpuVramGb ? ` (${sys.dedicatedGpuVramGb} GB)` : ''}`
         : (sys.integratedGpuName || 'Gráficos integrados');
       $('#dash-specs-line').textContent = [sys.cpuName, gpuText, sys.ramGb ? `${sys.ramGb} GB RAM` : ''].filter(Boolean).join(' · ');
-
-      const updates = state.hardware.updatesCount || 0;
-      const advisories = state.hardware.advisoriesCount || 0;
-      $('#dash-kpi-drivers').textContent = updates > 0 ? `${updates} por actualizar` : 'Al día';
-      $('#dash-kpi-drivers-sub').textContent = advisories > 0
-        ? `${state.hardware.drivers.length} componentes · ${advisories} aviso(s)`
-        : `${state.hardware.drivers.length} componentes detectados`;
-      const drvCard = $('#dash-card-drivers');
-      if (drvCard) {
-        drvCard.classList.toggle('tone-warn', updates > 0 || advisories > 0);
-        drvCard.classList.toggle('tone-ok', updates === 0 && advisories === 0);
-      }
-    }
-
-    if (state.pcCheck) {
-      const w = state.pcCheck.warnCount || 0;
-      const d = state.pcCheck.devices?.length || 0;
-      // pcCheck.warnCount ya incluye los dispositivos con problemas (d): no sumarlos dos veces.
-      const checkWarns = Math.max(0, w - d);
-      const totalReview = Math.max(w, d);
-      $('#dash-kpi-pccheck').textContent = totalReview > 0 ? `${totalReview} por revisar` : 'Todo correcto';
-      $('#dash-kpi-pccheck-sub').textContent = d > 0
-        ? `${checkWarns} avisos de BIOS/armado · ${d} dispositivo(s)`
-        : `${state.pcCheck.checks?.length || 0} comprobaciones completadas`;
-      const pcCard = $('#dash-card-pccheck');
-      if (pcCard) {
-        pcCard.classList.toggle('tone-warn', totalReview > 0);
-        pcCard.classList.toggle('tone-ok', totalReview === 0);
-      }
     }
 
     const totalApps = (state.catalog?.length || 0) + (state.emulators?.length || 0);
     if (totalApps > 0) {
-      const inst = state.catalog.filter((i) => i.installed).length;
-      $('#dash-kpi-apps').textContent = `${inst} instaladas`;
-      $('#dash-kpi-apps-sub').textContent = `${totalApps} disponibles en catálogo y emuladores`;
       const catBadge = $('#badge-catalog-total');
       if (catBadge) {
         catBadge.textContent = String(totalApps);
         catBadge.hidden = false;
       }
-    }
-
-    $('#dash-kpi-backup').textContent = state.recentBackup ? 'Vigente' : `${state.backupCount || 0} guardadas`;
-    $('#dash-kpi-backup-sub').textContent = state.recentBackup
-      ? `${state.backupCount || 1} respaldo(s) · listo para cambios`
-      : 'Se creará uno automáticamente antes de cambiar nada';
-    const bkCard = $('#dash-card-backup');
-    if (bkCard) {
-      bkCard.classList.toggle('tone-ok', Boolean(state.recentBackup));
-      bkCard.classList.toggle('tone-warn', !state.recentBackup);
     }
   }
 
@@ -804,17 +754,18 @@
       state.activeTab = target;
     }
     const activeGroup = groupForTab(target);
-    $$('#sidebar-nav .owner-menu-item').forEach((li) => {
+    $$('#sidebar-nav .owner-menu-item, .side-foot-nav .owner-menu-item').forEach((li) => {
       const btn = li.querySelector('[data-tab]');
       const isMatch = btn && (btn.dataset.tab === target || (activeGroup && btn.dataset.navGroup === activeGroup));
       li.classList.toggle('is-active', Boolean(isMatch));
     });
-    $$('.side-foot-nav [data-tab]').forEach((btn) => {
-      btn.classList.toggle('is-active', btn.dataset.tab === target);
-    });
     Object.keys(NAV_GROUPS).forEach((g) => {
       const bar = $(`#subnav-${g}`);
-      if (bar) bar.hidden = g !== activeGroup;
+      if (!bar) return;
+      bar.hidden = g !== activeGroup;
+      // Las pestañas van debajo del título de la página activa, como filtro.
+      const header = g === activeGroup && $(`#tab-${target} > .section-header`);
+      if (header && bar.previousElementSibling !== header) header.after(bar);
     });
     $$('.xh-subnav-btn').forEach((btn) => {
       btn.classList.toggle('is-active', btn.dataset.tab === target);
@@ -839,7 +790,8 @@
     if (target === 'startup') loadStartupApps();
     if (target === 'upgrades' && !state.upgrades.length) loadUpgrades(false);
     if (target === 'cleaner-net' && !state.networkInfo) loadCleanerAndNet(false);
-    if (target === 'discos') loadDisks();
+    if (target === 'discos' || target === 'respaldos') loadDisks();
+    if (target === 'respaldos') loadActionLog();
     if (target === 'pc-check' && !state.pcCheck) loadPcCheck();
     if (target === 'migracion' && !state.migFolders) loadMigrationFolders();
     if (target === 'mantenimiento') loadMaintenance();
@@ -947,7 +899,9 @@
       localStorage.setItem('xh_win_notify', state.winNotify ? '1' : '0');
       showToast(state.winNotify ? 'Notificaciones de Windows activadas.' : 'Notificaciones de Windows desactivadas.');
     });
-    $('#btn-live-toggle')?.addEventListener('click', () => {
+    $('#live-monitor-card')?.addEventListener('toggle', () => syncLiveMonitorSchedule());
+    $('#btn-live-toggle')?.addEventListener('click', (e) => {
+      e.preventDefault(); // el botón vive dentro del <summary>: no debe plegar el monitor
       state.liveUserToggled = true;
       state.livePaused = !state.livePaused;
       syncLiveMonitorSchedule();
@@ -1054,7 +1008,7 @@
           <div class="driver-actions">
             <button type="button" class="btn-action-small is-primary" data-load-profile="${esc(p.id)}">Cargar al lote</button>
             <button type="button" class="btn-action-small is-ghost" data-share-profile="${esc(p.id)}">Copiar código</button>
-            <button type="button" class="btn-action-small is-ghost" data-delete-profile="${esc(p.id)}">Eliminar</button>
+            <button type="button" class="btn-action-small is-danger" data-delete-profile="${esc(p.id)}">Eliminar</button>
           </div>
         </div>
       </article>`
@@ -1090,11 +1044,11 @@
         activateTab('discos');
         ensureVerifiedBackup({
           scope: 'system',
-          label: 'Acceso protegido a Carpetas y Discos',
-          detail: 'No se detectó una copia de seguridad reciente. Por seguridad, crea un respaldo preventivo del sistema antes de modificar o reordenar carpetas y discos.',
+          label: 'Respaldo antes de Carpetas y discos',
+          detail: 'No hay un respaldo reciente. Crea uno antes de cambiar carpetas o discos.',
           items: ['Respaldo preventivo de sistema y estructura de carpetas'],
           onConfirmed: () => {
-            showToast('Copia de seguridad verificada. Sección Carpetas y Discos desbloqueada.');
+            showToast('Respaldo listo. Ya puedes usar Carpetas y discos.');
           },
           onCancel: () => {
             activateTab(fallbackTab === 'discos' ? 'resumen' : fallbackTab);
@@ -1110,7 +1064,7 @@
     });
 
     // Atajos de teclado rápidos: Ctrl+, (Ajustes) y Ctrl+1..9 (secciones principales)
-    const QUICK_KEYS = ['resumen', 'piloto', 'drivers', 'pc-check', 'herramientas', 'presets', 'upgrades', 'windows-audit', 'discos'];
+    const QUICK_KEYS = ['resumen', 'piloto', 'drivers', 'pc-check', 'herramientas', 'upgrades', 'presets', 'windows-audit', 'respaldos'];
     document.addEventListener('keydown', (e) => {
       if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
       if (e.key === ',') {
@@ -1248,12 +1202,6 @@
           badgeHtml = `<span class="pill-badge is-ok">Al día</span>`;
         }
 
-        const roleBadge = drv.category === 'igpu'
-          ? `<span class="pill-badge is-purple">GPU Integrada (iGPU)</span>`
-          : drv.category === 'gpu'
-          ? `<span class="pill-badge is-recommended">GPU Dedicada</span>`
-          : '';
-
         const advisoryHtml = drv.advisory
           ? `<div class="driver-advisory ${drv.advisory.level === 'info' ? 'is-info' : ''}">
               <svg class="driver-advisory-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -1280,12 +1228,12 @@
           ? `${drv.latestVersion || drv.safeVersion}${drv.latestDate ? ` (${drv.latestDate})` : ''}`
           : drv.targetLabel || 'Actualizado';
 
-        const companionBadge = drv.companionApp?.installed
-          ? `<span class="pill-badge is-ok">App oficial detectada: ${esc(drv.companionApp.name)}</span>`
+        const companionText = drv.companionApp?.installed
+          ? `<span>${esc(drv.companionApp.name)} instalada</span>`
           : '';
 
         const vendorLogoHtml = drv.vendorIconUrl
-          ? `<img class="vendor-logo-img" src="${esc(drv.vendorIconUrl)}" alt="" loading="lazy" data-fallback="${esc((drv.vendor || 'H').slice(0, 2).toUpperCase())}">`
+          ? `<img class="vendor-logo-img" src="${esc(drv.vendorIconUrl)}" alt="" loading="lazy" data-fallback="${esc((drv.vendor || 'H').slice(0, 2).toUpperCase())}"><span class="logo-mono">${esc((drv.vendor || 'H').slice(0, 2).toUpperCase())}</span>`
           : driverIconSvg(drv.category);
 
         return `
@@ -1300,17 +1248,16 @@
               <div class="driver-main">
                 <div class="driver-title-row">
                   <span class="driver-category">${esc(drv.categoryLabel)}</span>
-                  ${roleBadge}
                   ${badgeHtml}
-                  ${companionBadge}
                 </div>
                 <div class="driver-name" title="${esc(drv.name)}">${esc(drv.name)}</div>
                 <div class="driver-meta">
                   <span class="version-compare">
-                    <span>Actual: ${esc(installedVer)}</span>
+                    <span>Actual: <span class="mono">${esc(installedVer)}</span></span>
                     <span class="ver-arrow">→</span>
-                    <span class="ver-new">${esc(targetVersionLabel)}</span>
+                    <span class="ver-new${drv.needsUpdate ? ' is-update' : ''}">${drv.needsUpdate ? `<span class="mono">${esc(targetVersionLabel)}</span>` : esc(targetVersionLabel)}</span>
                   </span>
+                  ${companionText}
                   <span>Fuente: ${esc(drv.needsUpdate && drv.latestTitle ? 'Windows Update (WHQL)' : drv.sourceName)}</span>
                   ${drv.vendorHint && !drv.needsUpdate && drv.liveCheck === 'done' ? `<span>${esc(drv.vendorHint)}</span>` : ''}
                   <span>${esc(drv.hardwareDetail)}</span>
@@ -1821,11 +1768,6 @@
       badge.textContent = String(res?.pendingCount || 0);
       badge.hidden = !(res?.pendingCount > 0);
     }
-    const winGrpBadge = $('#badge-windows-group');
-    if (winGrpBadge) {
-      winGrpBadge.textContent = String(res?.pendingCount || 0);
-      winGrpBadge.hidden = !(res?.pendingCount > 0);
-    }
     renderWindowsAudit();
     if (notify) showToast('Auditoría de configuraciones de Windows actualizada.');
   }
@@ -1848,19 +1790,19 @@
           <div class="driver-main" style="grid-column: span 2;">
             <div class="driver-title-row">
               <span class="driver-category">${esc(item.category)}</span>
-              <span class="pill-badge ${item.isOptimal ? 'is-ok' : 'is-warn'}">${item.isOptimal ? 'Configurado' : esc(item.impact)}</span>
+              <span class="pill-badge ${item.isOptimal ? 'is-neutral' : 'is-warn'}">${item.isOptimal ? 'Configurado' : esc(item.impact)}</span>
               ${item.requiresRestart ? '<span class="pill-badge is-neutral">Requiere reinicio</span>' : ''}
             </div>
             <div class="driver-name">${esc(item.name)}</div>
             <div class="driver-meta">
-              <span class="version-compare"><span>Estado actual: ${esc(item.currentState)}</span></span>
+              <span>Estado actual: ${esc(item.currentState)}</span>
               <span>${esc(item.description)}</span>
               ${item.caution ? `<div class="win-caution-note"><strong>Aviso:</strong> ${esc(item.caution)}</div>` : ''}
             </div>
           </div>
           <div class="driver-actions">
             ${item.isOptimal
-              ? `<span class="pill-badge is-ok">Óptimo</span>`
+              ? ''
               : `<button type="button" class="btn-action-small is-primary" data-apply-win="${esc(item.id)}">${esc(item.applyLabel || 'Aplicar')}</button>`}
           </div>
         </div>
@@ -1897,9 +1839,9 @@
     const startupClean = state.startupApps.length > 0 && state.startupApps.filter((s) => s.enabled).length <= 10;
 
     const steps = [
-      { label: '1. Respaldo del sistema', done: hasBackup, tab: 'discos' },
+      { label: '1. Respaldo del sistema', done: hasBackup, tab: 'respaldos' },
       { label: '2. Drivers verificados', done: driversOk, tab: 'drivers' },
-      { label: '3. Auditoría Windows', done: winOptimal, tab: 'windows-audit' },
+      { label: '3. Ajustes de Windows', done: winOptimal, tab: 'windows-audit' },
       { label: `4. Apps esenciales (${installedCount})`, done: hasApps, tab: 'utilidades' },
       { label: '5. Inicio optimizado', done: startupClean, tab: 'startup' },
       { label: '6. Chequeo de PC', done: Boolean(state.pcCheck && !state.pcCheck.warnCount), tab: 'pc-check' },
@@ -2092,7 +2034,7 @@
         <div class="app-card-foot">
           <span class="tag-chip">Reversible (Store)</span>
           ${b.installed && b.packageFullName
-            ? `<button type="button" class="btn-action-small is-primary" data-remove-bloat="${esc(b.packageFullName)}">Desinstalar</button>`
+            ? `<button type="button" class="btn-action-small is-danger" data-remove-bloat="${esc(b.packageFullName)}">Desinstalar</button>`
             : `<span class="pill-badge is-ok">Eliminado</span>`}
         </div>
       </article>`
@@ -2127,15 +2069,15 @@
     list.innerHTML = state.startupApps
       .map(
         (item) => `
-      <article class="driver-card ${item.enabled ? '' : 'is-omitted'}">
+      <article class="driver-card">
         <div class="driver-top">
-          <div class="driver-icon ${item.enabled ? 'is-warn' : ''}">
+          <div class="driver-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
           </div>
           <div class="driver-main" style="grid-column: span 2;">
             <div class="driver-title-row">
               <span class="driver-category">${esc(item.scope)}</span>
-              <span class="pill-badge ${item.enabled ? 'is-warn' : 'is-ok'}">${item.enabled ? 'Activo al inicio' : 'Desactivado'}</span>
+              <span class="pill-badge is-neutral ${item.enabled ? 'is-on' : ''}">${item.enabled ? 'Arranca con Windows' : 'No arranca'}</span>
             </div>
             <div class="driver-name">${esc(item.name)}</div>
             <div class="driver-meta">
@@ -2144,7 +2086,7 @@
           </div>
           <div class="driver-actions">
             ${item.canToggle
-              ? `<button type="button" class="btn-action-small ${item.enabled ? 'is-primary' : 'is-safe'}" data-toggle-startup="${esc(item.name)}" data-startup-source="${esc(item.source || 'hkcu-run')}" data-enable="${item.enabled ? 'false' : 'true'}">${item.enabled ? 'Desactivar' : 'Reactivar'}</button>`
+              ? `<button type="button" class="btn-action-small" data-toggle-startup="${esc(item.name)}" data-startup-source="${esc(item.source || 'hkcu-run')}" data-enable="${item.enabled ? 'false' : 'true'}">${item.enabled ? 'Desactivar' : 'Activar'}</button>`
               : `<span class="pill-badge is-neutral">Sistema</span>`}
           </div>
         </div>
@@ -2293,12 +2235,13 @@
       tag: 'Mantenimiento seguro',
       desc: 'Elimina restos temporales de instaladores y caché de XHANNIZER0 sin tocar sesiones activas ni archivos personales.',
       pickFolder: false,
+      danger: true, // borra archivos y no se puede deshacer
       cta: 'Limpiar temporales',
     },
     {
       id: 'export-drivers-only',
       name: 'Respaldo preventivo de drivers',
-      tag: 'Copia de seguridad',
+      tag: 'Respaldo',
       desc: 'Genera una instantánea verificada del inventario de drivers firmados y solicita un punto de restauración antes de tocar nada.',
       pickFolder: false,
       cta: 'Crear respaldo ahora',
@@ -2325,7 +2268,7 @@
     if (!listEl) return;
     const list = Array.isArray(backups) ? backups : [];
     if (!list.length) {
-      listEl.innerHTML = `<article class="driver-card"><p class="section-subtitle">Aún no hay copias de seguridad guardadas en este equipo.</p></article>`;
+      listEl.innerHTML = `<article class="driver-card"><p class="section-subtitle">Todavía no hay respaldos en este PC.</p></article>`;
       return;
     }
     listEl.innerHTML = list
@@ -2354,7 +2297,7 @@
               ? `<button type="button" class="btn-action-small is-primary" data-restore-backup="${esc(b.id)}">Deshacer todo (${Number(b.undoPending)})</button>`
               : ''}
             <button type="button" class="btn-action-small" data-open-backup-dir="${esc(b.backupDir)}">Abrir</button>
-            <button type="button" class="btn-action-small is-ghost" data-delete-backup="${esc(b.id)}">Eliminar</button>
+            <button type="button" class="btn-action-small is-danger" data-delete-backup="${esc(b.id)}">Eliminar</button>
           </div>
         </div>
         ${Array.isArray(b.pendingEntries) && b.pendingEntries.length
@@ -2413,7 +2356,7 @@
         <p class="app-card-desc">${esc(act.desc)}</p>
         <div class="app-card-foot">
           <span class="pill-badge is-warn">Copia obligatoria</span>
-          <button type="button" class="btn-action-small is-primary" data-disk-action="${esc(act.id)}">${esc(act.cta)}</button>
+          <button type="button" class="btn-action-small ${act.danger ? 'is-danger' : ''}" data-disk-action="${esc(act.id)}">${esc(act.cta)}</button>
         </div>
       </article>`
     ).join('');
@@ -2522,7 +2465,7 @@
     $('#backup-rp-checkbox').checked = false;
     checkCard.classList.remove('is-checked');
     confirmBtn.disabled = true;
-    confirmBtn.textContent = 'Hacer copia de seguridad y continuar';
+    confirmBtn.textContent = 'Crear respaldo y continuar';
     cancelBtn.disabled = false;
     progressBox.hidden = true;
     $('#backup-progress-bar').style.width = '0%';
@@ -2579,7 +2522,7 @@
       checkInput.disabled = true;
       confirmBtn.disabled = true;
       cancelBtn.disabled = true;
-      confirmBtn.textContent = 'Creando copia de seguridad…';
+      confirmBtn.textContent = 'Creando respaldo…';
       progressBox.hidden = false;
 
       const action = state.pendingProtectedAction;
@@ -2591,7 +2534,7 @@
           targetPath: action.targetPath || null,
         });
         if (!backupRes?.ok) {
-          throw new Error(backupRes?.error || 'No se pudo completar la copia de seguridad.');
+          throw new Error(backupRes?.error || 'No se pudo crear el respaldo.');
         }
         await refreshBackupCount();
         if ($('#backup-rp-checkbox').checked) {
@@ -2610,7 +2553,7 @@
         checkInput.disabled = false;
         confirmBtn.disabled = false;
         cancelBtn.disabled = false;
-        confirmBtn.textContent = 'Reintentar copia de seguridad';
+        confirmBtn.textContent = 'Reintentar respaldo';
         showToast(`Error en respaldo: ${err.message}`);
       }
     });
@@ -2671,7 +2614,7 @@
       ensureVerifiedBackup({
         scope: 'drivers',
         label: names.length === 1 ? names[0] : `${names.length} controladores de hardware`,
-        detail: 'No tienes una copia de seguridad reciente. Se exportará el inventario actual de drivers firmados y se solicitará un punto de restauración antes de instalar.',
+        detail: 'No tienes un respaldo reciente. Antes de instalar se guardará la lista de drivers actuales y se pedirá un punto de restauración.',
         items: names,
         onConfirmed: (backupRes) => executeInstallTasks(tasks, backupRes.id),
       });
@@ -3486,7 +3429,7 @@
       ['Analizar mi PC (Chequeo)', 'Revisa XMP/EXPO, BIOS, PCIe, Secure Boot y dispositivos', () => { activateTab('pc-check'); loadPcCheck(true); }],
       ['Cambiar tema (Oscuro / Claro)', 'Alterna entre modo oscuro y claro', () => state.applyTheme && state.applyTheme(state.theme === 'dark' ? 'light' : 'dark')],
       ['Cambiar idioma (ES / EN)', 'Alterna entre Español e Inglés', () => { if (state.applyLanguage) state.applyLanguage(state.lang === 'es' ? 'en' : 'es'); }],
-      ['Abrir carpeta de respaldos', 'Abre la carpeta donde se guardan tus copias de seguridad', () => api.openPath()],
+      ['Abrir carpeta de respaldos', 'Abre la carpeta donde se guardan tus respaldos', () => api.openPath()],
       ['Abrir configuración inicial', 'Vuelve a abrir el asistente de bienvenida', () => openSetup()],
       ['Buscar actualización de XHANNIZER0', 'Comprueba si existe una versión nueva en GitHub', () => { activateTab('acerca'); $('#btn-about-update')?.click(); }],
     ];
@@ -3494,28 +3437,29 @@
       entries.push({ title, sub, badge: 'Acción', run });
     }
     const quickTabs = [
-      ['Resumen del equipo', 'resumen'],
+      ['Resumen', 'resumen'],
       ['Piloto automático', 'piloto'],
-      ['Drivers y BIOS', 'drivers'],
+      ['Drivers', 'drivers'],
       ['Chequeo de PC', 'pc-check'],
-      ['Herramientas', 'herramientas'],
-      ['Launchers y Gaming', 'launchers'],
+      ['Rendimiento', 'rendimiento'],
+      ['Catálogo', 'herramientas'],
+      ['Tiendas de juegos', 'launchers'],
       ['Navegadores', 'navegadores'],
-      ['Compresores y Utilidades', 'utilidades'],
+      ['Compresores', 'utilidades'],
       ['Programadores', 'dev'],
-      ['Emuladores (GitHub)', 'emuladores'],
+      ['Emuladores', 'emuladores'],
       ['Microsoft Store', 'store'],
-      ['Presets Post-Formateo', 'presets'],
-      ['Auditoría de Windows', 'windows-audit'],
-      ['Gestor de Inicio Windows', 'startup'],
-      ['Actualizador Global', 'upgrades'],
-      ['Bloatware y Red / DNS', 'cleaner-net'],
-      ['Carpetas y Discos', 'discos'],
-      ['Migrar mi PC', 'migracion'],
-      ['Mantenimiento y Limpieza', 'mantenimiento'],
-      ['Rendimiento e informe', 'rendimiento'],
+      ['Actualizaciones', 'upgrades'],
+      ['Perfiles', 'presets'],
+      ['Ajustes de Windows', 'windows-audit'],
+      ['Inicio de Windows', 'startup'],
+      ['Limpieza y red', 'cleaner-net'],
+      ['Carpetas y discos', 'discos'],
+      ['Mantenimiento', 'mantenimiento'],
+      ['Migrar PC', 'migracion'],
+      ['Respaldos', 'respaldos'],
       ['Ajustes', 'ajustes'],
-      ['Acerca de y soporte', 'acerca'],
+      ['Acerca de', 'acerca'],
     ];
     for (const [label, tab] of quickTabs) {
       entries.push({ title: label, sub: 'Ir a sección', badge: 'Sección', run: () => activateTab(tab) });
@@ -3533,7 +3477,7 @@
     spotlightActiveIndex = 0;
 
     if (!spotlightMatches.length) {
-      spotlightResults.innerHTML = `<div style="padding:14px;color:var(--label-2);font-size:13px;">Sin resultados para «${esc(q)}».</div>`;
+      spotlightResults.innerHTML = `<div style="padding:14px;color:var(--label-2);font-size:12px;">Sin resultados para «${esc(q)}».</div>`;
       return;
     }
 
@@ -4242,7 +4186,7 @@
         <div class="app-card-head"><strong>${esc(r.title)}</strong></div>
         <p class="app-card-desc">${esc(r.desc)}</p>
         <div class="repair-output" id="repair-out-${r.id}"></div>
-        <button type="button" class="btn-action-small is-primary" data-repair="${r.id}">Ejecutar</button>
+        <button type="button" class="btn-action-small" data-repair="${r.id}">Ejecutar</button>
       </article>`
     ).join('');
   }
@@ -4455,7 +4399,7 @@
       .map(
         (s) => `
       <article class="driver-card">
-        <div class="driver-name" style="font-size:15px;">${esc(s.title)}</div>
+        <div class="driver-name" style="font-size:14px;">${esc(s.title)}</div>
         <div class="bios-path">${s.path.map((p) => `<span>${esc(p)}</span>`).join('<i>›</i>')}</div>
       </article>`
       )
@@ -4624,7 +4568,7 @@
                 <span class="pill-badge ${res.stable ? 'is-ok' : 'is-warn'}">${res.stable ? 'Estable' : 'Inestable'}</span>
                 <span class="pill-badge is-neutral">${esc(res.testedGb)} GB · ${esc(res.threads)} hilos · ${esc(res.minutes)} min</span>
               </div>
-              <div class="driver-name" style="font-size:15px;">${esc(res.verdict)}</div>
+              <div class="driver-name" style="font-size:14px;">${esc(res.verdict)}</div>
               <div class="driver-meta"><span>Errores de memoria: ${esc(res.errors)} · Errores de hardware de Windows (WHEA): ${esc(res.wheaErrors)} · ${esc(res.gbVerified)} GB verificados</span>
               <span>Para temperaturas usa HWiNFO (en Herramientas) mientras corre la prueba.</span></div>
             </div>
@@ -4756,7 +4700,7 @@
   // =========================================================================
   const PILOT_STEPS = [
     { id: 'baseline', title: 'Medir «Antes»', desc: 'Guarda cómo está el PC ahora para mostrarte la mejora al final.', on: true },
-    { id: 'backup', title: 'Respaldo verificado', desc: 'Obligatorio: permite deshacer cada cambio desde Carpetas y Discos.', on: true, locked: true },
+    { id: 'backup', title: 'Respaldo verificado', desc: 'Obligatorio: permite deshacer cada cambio desde Respaldos.', on: true, locked: true },
     { id: 'restore-point', title: 'Punto de restauración de Windows', desc: 'Red de seguridad extra de Windows.', on: true },
     { id: 'drivers', title: 'Drivers con actualización', desc: 'Instala la versión recomendada de cada componente que la necesite.', on: true },
     { id: 'runtimes', title: 'Runtimes esenciales', desc: 'Visual C++, DirectX, .NET Desktop y XNA que falten (los piden muchos juegos).', on: true },
@@ -5208,21 +5152,28 @@
   async function initAdminBanner() {
     const banner = $('#xh-admin-banner');
     const cta = $('#xh-admin-banner-cta');
+    const popAdmin = $('#pop-admin-state');
     if (!banner || !api.getAdminState) return;
     try {
       const st = await api.getAdminState();
       state.isAdmin = Boolean(st?.isAdmin);
-      banner.hidden = state.isAdmin;
     } catch {
       banner.hidden = true;
       return;
     }
+    if (popAdmin) popAdmin.textContent = state.isAdmin ? 'Administrador' : 'Estándar';
+    banner.hidden = state.isAdmin || localStorage.getItem('xh_admin_banner_closed') === '1';
 
-    banner.addEventListener('click', async () => {
-      if (banner.disabled || state.isAdmin || !api.relaunchAsAdmin) return;
-      banner.disabled = true;
-      const origCta = cta ? cta.textContent : '';
-      if (cta) cta.textContent = 'Elevando…';
+    $('#xh-admin-banner-close').addEventListener('click', () => {
+      localStorage.setItem('xh_admin_banner_closed', '1');
+      banner.hidden = true;
+    });
+
+    cta.addEventListener('click', async () => {
+      if (cta.disabled || state.isAdmin || !api.relaunchAsAdmin) return;
+      cta.disabled = true;
+      const origCta = cta.textContent;
+      cta.textContent = 'Abriendo…';
       try {
         const res = await api.relaunchAsAdmin();
         if (res?.alreadyAdmin) {
@@ -5231,16 +5182,16 @@
           return;
         }
         if (res?.ok) {
-          showToast('Reiniciando XHANNIZER0 como Administrador…');
+          showToast('Reiniciando XHANNIZER0 como administrador…');
           return;
         }
-        showToast(res?.cancelled ? 'Elevación UAC cancelada. Sigues en modo estándar.' : res?.error || 'No se pudo activar el modo Administrador.');
+        showToast(res?.cancelled ? 'Cancelaste el permiso de Windows. Sigues en modo estándar.' : res?.error || 'No se pudo abrir como administrador.');
       } catch {
-        showToast('No se pudo activar el modo Administrador.');
+        showToast('No se pudo abrir como administrador.');
       } finally {
         if (!state.isAdmin) {
-          banner.disabled = false;
-          if (cta) cta.textContent = origCta;
+          cta.disabled = false;
+          cta.textContent = origCta;
         }
       }
     });

@@ -5,6 +5,19 @@
 // Las claves con {0}, {1}… son plantillas: el valor de cada hueco se traduce también si puede.
 (function (root) {
   const EXACT = {
+    'No hay un respaldo reciente. Crea uno antes de cambiar carpetas o discos.': 'There is no recent backup. Create one before changing folders or drives.',
+    'Respaldo listo. Ya puedes usar Carpetas y discos.': 'Backup ready. You can now use Folders and disks.',
+    'Respaldo antes de Carpetas y discos': 'Backup before Folders and disks',
+    'Todavía no hay respaldos en este PC.': 'There are no backups on this PC yet.',
+    'Crear respaldo y continuar': 'Create backup and continue',
+    'Creando respaldo…': 'Creating backup…',
+    'No se pudo crear el respaldo.': 'Could not create the backup.',
+    'Reintentar respaldo': 'Retry backup',
+    'No tienes un respaldo reciente. Antes de instalar se guardará la lista de drivers actuales y se pedirá un punto de restauración.': 'You have no recent backup. Before installing, the current driver list will be saved and a restore point will be requested.',
+    'Abre la carpeta donde se guardan tus respaldos': 'Opens the folder where your backups are saved',
+    'Reiniciando XHANNIZER0 como administrador…': 'Restarting XHANNIZER0 as administrator…',
+    'Cancelaste el permiso de Windows. Sigues en modo estándar.': 'You cancelled the Windows prompt. You are still in standard mode.',
+    'No se pudo abrir como administrador.': 'Could not open as administrator.',
     // ---------- Barra lateral y generales
     'Inicio': 'Home',
     'Resumen': 'Overview',
@@ -196,7 +209,7 @@
     'Opcionales, se aplican uno a uno y se pueden deshacer desde el respaldo.': 'Optional, applied one by one and undoable from the backup.',
     'Reiniciar Explorador': 'Restart Explorer',
     '1. Respaldo del sistema': '1. System backup',
-    '3. Auditoría Windows': '3. Windows Audit',
+    '3. Ajustes de Windows': '3. Windows settings',
     '6. Chequeo de PC': '6. PC Check',
     'Buscando actualizaciones en todo tu PC vía WinGet…': 'Looking for updates across your PC via WinGet…',
     'Todas tus aplicaciones están actualizadas.': 'All your apps are up to date.',
@@ -274,11 +287,14 @@
     'Lista de inicio de Windows actualizada.': 'Windows startup list updated.',
     'No se detectaron aplicaciones de inicio registradas.': 'No registered startup apps were found.',
     'Activo al inicio': 'Starts with Windows',
+    'Arranca con Windows': 'Starts with Windows',
+    'No arranca': "Doesn't start",
     'Desactivado': 'Disabled',
     'Activado': 'Enabled',
     'Desactivada': 'Disabled',
     'Activada': 'Enabled',
     'Reactivar': 'Re-enable',
+    'Activar': 'Enable',
     'Desactivar': 'Disable',
     '¿Estás seguro de realizar esta instalación?': 'Are you sure you want to install this?',
     'La verificación/instalación inicial finalizó. ¿Deseas confirmar y re-aplicar desde XHANNIZER0 o abrir la app oficial del fabricante para revisar la versión exacta?': 'The first check/install finished. Do you want to confirm and re-apply from XHANNIZER0, or open the manufacturer app to check the exact version?',
@@ -1494,6 +1510,7 @@
 
   // Plantillas: {0}, {1}… se reemplazan por cualquier texto (y ese texto se traduce si se puede)
   const PATTERNS = [
+    ['{0} instalada', '{0} installed'],
     ['Perfil «{0}»', 'Profile “{0}”'],
     ['Apps ({#0})', 'Apps ({0})'],
     ['Ajustes de Windows ({#0})', 'Windows settings ({0})'],

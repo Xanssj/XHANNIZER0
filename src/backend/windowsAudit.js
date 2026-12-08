@@ -352,7 +352,12 @@ if (-not $activeDisp) { $activeDisp = $displays | Sort-Object maxHz -Descending 
 $curHz = if ($activeDisp -and $activeDisp.curHz -gt 0) { $activeDisp.curHz } else { 60 }
 $panelMaxHz = if ($activeDisp -and $activeDisp.maxHz -gt 0) { $activeDisp.maxHz } else { $curHz }
 $build = [Environment]::OSVersion.Version.Build
-$startupCount = @(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' | ForEach-Object { $_.PSObject.Properties | Where-Object { $_.Name -notmatch '^PS' } }).Count
+# Solo las que de verdad arrancan: Windows marca las desactivadas en StartupApproved (primer byte impar)
+$runKey = Get-Item -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run'
+$approvedKey = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run'
+$startupCount = @($runKey.GetValueNames() | Where-Object {
+  $_ -and -not ((($v = (Get-ItemProperty -LiteralPath $approvedKey -Name $_).$_) -is [byte[]]) -and $v.Length -gt 0 -and ($v[0] -band 1))
+}).Count
 
 @{
   gameMode = $gameMode
