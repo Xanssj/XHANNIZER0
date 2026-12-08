@@ -7,6 +7,7 @@ const os = require('os');
 const path = require('path');
 const { runPowerShell, runElevated, psData } = require('./powershell');
 const {
+  isSafeBackupId,
   readJournal,
   writeJournal,
   appendJournal,
@@ -463,6 +464,7 @@ function pendingEntries(backupId) {
 
 // Revierte todos los cambios pendientes del respaldo, del más reciente al más antiguo.
 async function restoreBackup(backupId) {
+  if (!isSafeBackupId(backupId)) return { ok: false, error: 'ID de respaldo inválido.' };
   const journal = readJournal(backupId);
   const pending = journal.entries.filter((e) => !e.restoredAt && !e.irreversible).sort((a, b) => b.seq - a.seq);
   if (!pending.length) return { ok: false, error: 'Este respaldo no tiene cambios pendientes por deshacer.' };
@@ -498,9 +500,51 @@ async function restoreBackup(backupId) {
   };
 }
 
+// Revierte un único ajuste específico del respaldo sin afectar los demás cambios pendientes.
+async function restoreBackupEntry(backupId, seq) {
+  if (!isSafeBackupId(backupId)) return { ok: false, error: 'ID de respaldo inválido.' };
+  const seqNum = Number(seq);
+  if (!Number.isInteger(seqNum) || seqNum <= 0) {
+    return { ok: false, error: 'Entrada de respaldo inválida.' };
+  }
+  const journal = readJournal(backupId);
+  const entry = journal.entries.find((e) => e.seq === seqNum);
+  if (!entry) return { ok: false, error: 'No se encontró ese ajuste en el respaldo.' };
+  if (entry.irreversible) return { ok: false, error: 'Este cambio no es reversible.' };
+  if (entry.restoredAt) return { ok: false, error: 'Este ajuste ya fue deshecho.' };
+
+  let r;
+  try {
+    r = await restoreEntry(entry, backupId);
+  } catch (err) {
+    r = { ok: false, note: err.message };
+  }
+  const storeFamilies = r.storeFamilies ? [...r.storeFamilies] : [];
+  if (r.ok || storeFamilies.length) {
+    entry.restoredAt = new Date().toISOString();
+  }
+  entry.restoreNote = r.note || '';
+  writeJournal(backupId, journal);
+
+  const failed = r.ok ? 0 : 1;
+  logAction('restore', { backupId, seq: seqNum, label: entry.label, total: 1, failed });
+  return {
+    ok: failed === 0,
+    results: [{ seq: entry.seq, label: entry.label, ok: Boolean(r.ok), note: r.note || '' }],
+    storeFamilies,
+    ...(failed === 0
+      ? { message: `Se deshizo «${entry.label}».` }
+      : {
+          error: r.note || `No se pudo deshacer «${entry.label}».`,
+          message: `No se pudo deshacer «${entry.label}».${r.note ? ` ${r.note}` : ''}`,
+        }),
+  };
+}
+
 module.exports = {
   withUndo,
   restoreBackup,
+  restoreBackupEntry,
   pendingEntries,
   // Solo para pruebas
   _internals: { captureSystemState, restoreSystemState, SETTING_TARGETS, captureRegistry, restoreRegistry, captureKeys, restoreKeys, capturePowerPlan, restorePowerPlan, captureAppx, stillInstalledAppx, captureDns },

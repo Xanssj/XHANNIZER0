@@ -1022,6 +1022,43 @@
   flex-shrink: 0;
 }
 
+/* ---------- Entradas individuales reversibles en Historial de Respaldos */
+.backup-entries-list {
+  border-top: 0.5px solid var(--sep);
+  padding-top: 10px;
+  display: grid;
+  gap: 6px;
+}
+
+.backup-entry-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--card-2);
+  border: 0.5px solid var(--sep);
+}
+
+.backup-entry-label {
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--label);
+  overflow-wrap: anywhere;
+}
+
+.backup-entry-row .btn-action-small {
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .backup-entry-row {
+    flex-wrap: wrap;
+  }
+}
+
 /* ---------- Floating Batch Dock (Glass) */
 #xh-batch-dock {
   position: fixed;

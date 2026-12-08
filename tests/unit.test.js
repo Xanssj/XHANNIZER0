@@ -1213,3 +1213,208 @@ test('emuladores: solo se abren solos si los firmó el firmante esperado', () =>
   assert.strictEqual(canAutoLaunchEmulator('x.exe', { signatureStatus: 'Sin firma' }, 'Proyecto Oficial'), false);
   assert.strictEqual(canAutoLaunchEmulator('x.zip', signed, 'Proyecto Oficial'), false);
 });
+
+test('ORD-017: restoreBackupEntry deshace solo la entrada indicada y bloquea seq/backupId inválidos', async () => {
+  const {
+    _setBackupRoot,
+    isSafeBackupId,
+    appendJournal,
+    readJournal,
+    listBackups,
+    verifyBackup,
+  } = backend('safetyBackup');
+  const { restoreBackupEntry, restoreBackup, pendingEntries } = backend('restore');
+
+  // 1. Rechazo de backupId inseguros o con path traversal ('..')
+  for (const badId of ['..', '../escape', '..\\escape', 'foo..bar', '.', '', 'a/b', 'a\\b', 'bad:id', 'bad\x00id', null, 42]) {
+    assert.strictEqual(isSafeBackupId(badId), false, `isSafeBackupId debía rechazar: ${String(badId)}`);
+    assert.strictEqual((await restoreBackupEntry(badId, 1)).ok, false);
+    assert.strictEqual((await restoreBackup(badId)).ok, false);
+  }
+  assert.strictEqual(isSafeBackupId('20261208-003000_windows-config'), true);
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'xhz-ord017-'));
+  try {
+    _setBackupRoot(tmpDir);
+    const backupId = '20261208-003000_windows-config';
+    const bkpDir = path.join(tmpDir, backupId);
+    fs.mkdirSync(bkpDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(bkpDir, 'backup-manifest.json'),
+      JSON.stringify({
+        id: backupId,
+        app: 'XHANNIZER0',
+        createdAt: new Date().toISOString(),
+        scope: 'windows-config',
+        label: 'Respaldo de prueba ORD-017',
+      }, null, 2),
+      'utf8'
+    );
+    assert.strictEqual(verifyBackup(backupId).ok, true);
+
+    const workDir = path.join(tmpDir, 'work');
+    const d1 = path.join(workDir, 'd1');
+    const d2 = path.join(workDir, 'd2');
+    const d3 = path.join(workDir, 'd3');
+    for (const d of [d1, d2, d3]) fs.mkdirSync(d, { recursive: true });
+
+    assert.strictEqual(appendJournal(backupId, { type: 'folders', label: 'Ajuste de Windows: Modo Juego', data: { created: [d1] } }), 1);
+    assert.strictEqual(appendJournal(backupId, { type: 'folders', label: 'Ajuste de Windows: HAGS (GPU)', data: { created: [d2] } }), 2);
+    assert.strictEqual(appendJournal(backupId, { type: 'folders', label: 'Ajuste de Windows: Modo oscuro', data: { created: [d3] } }), 3);
+
+    const beforeSummary = listBackups()[0];
+    assert.strictEqual(beforeSummary.undoPending, 3);
+    assert.deepStrictEqual(beforeSummary.pendingEntries.map((e) => e.seq), [1, 2, 3]);
+
+    // 2. Deshacer únicamente la entrada del medio (seq: 2) deja seq: 1 y seq: 3 pendientes e intactas
+    const resMid = await restoreBackupEntry(backupId, 2);
+    assert.strictEqual(resMid.ok, true);
+    assert.strictEqual(resMid.message, 'Se deshizo «Ajuste de Windows: HAGS (GPU)».');
+    assert.strictEqual(fs.existsSync(d2), false);
+    assert.strictEqual(fs.existsSync(d1), true);
+    assert.strictEqual(fs.existsSync(d3), true);
+
+    const entriesAfterMid = readJournal(backupId).entries;
+    assert.ok(entriesAfterMid.find((e) => e.seq === 2)?.restoredAt);
+    assert.strictEqual(entriesAfterMid.find((e) => e.seq === 1)?.restoredAt, undefined);
+    assert.strictEqual(entriesAfterMid.find((e) => e.seq === 3)?.restoredAt, undefined);
+    assert.deepStrictEqual(pendingEntries(backupId).map((e) => e.seq), [1, 3]);
+    assert.deepStrictEqual(listBackups()[0].pendingEntries.map((e) => e.seq), [1, 3]);
+
+    // 3. seq inexistente, ya revertido, inválido o irreversible devuelve error sin tocar disco ni pendientes
+    assert.strictEqual(appendJournal(backupId, { type: 'note', irreversible: true, label: 'Limpieza de temporales (no reversible)', data: {} }), 4);
+
+    const rMissing = await restoreBackupEntry(backupId, 99);
+    assert.strictEqual(rMissing.ok, false);
+    assert.match(rMissing.error, /No se encontró/i);
+
+    const rAgain = await restoreBackupEntry(backupId, 2);
+    assert.strictEqual(rAgain.ok, false);
+    assert.match(rAgain.error, /ya fue deshecho/i);
+
+    for (const badSeq of [0, -3, 'abc', 1.5, null]) {
+      const rBadSeq = await restoreBackupEntry(backupId, badSeq);
+      assert.strictEqual(rBadSeq.ok, false);
+      assert.match(rBadSeq.error, /inválida/i);
+    }
+
+    const rIrrev = await restoreBackupEntry(backupId, 4);
+    assert.strictEqual(rIrrev.ok, false);
+    assert.match(rIrrev.error, /no es reversible/i);
+
+    assert.strictEqual(fs.existsSync(d1), true);
+    assert.strictEqual(fs.existsSync(d3), true);
+    assert.deepStrictEqual(pendingEntries(backupId).map((e) => e.seq), [1, 3]);
+  } finally {
+    _setBackupRoot(null);
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('ORD-017: windowsAudit incluye avisos de portátil, confirmaciones extra y precaución exacta de undervolt/overclock', () => {
+  const wa = backend('windowsAudit');
+  const { buildCoreAuditItems, buildExtraOptionalItems } = wa._internals;
+
+  const EXPECTED_CAUTION =
+    'No lo actives si tienes undervolt u overclock en la CPU o la GPU: el plan puede cambiar voltajes y frecuencias y volver inestable el equipo.';
+  assert.strictEqual(wa.UNDERVOLT_OC_CAUTION, EXPECTED_CAUTION);
+
+  const laptopHw = {
+    cpuName: 'AMD Ryzen 7 7840HS',
+    dedicatedGpuName: 'NVIDIA GeForce RTX 4060 Laptop GPU',
+    integratedGpuName: 'AMD Radeon 780M Graphics',
+    formFactor: 'laptop',
+  };
+  const desktopHw = {
+    cpuName: 'AMD Ryzen 7 7800X3D',
+    dedicatedGpuName: 'NVIDIA GeForce RTX 4070',
+    formFactor: 'desktop',
+  };
+
+  const laptopCore = buildCoreAuditItems({ hags: 1, curHz: 144, panelMaxHz: 144 }, laptopHw).items;
+  const laptopExtra = buildExtraOptionalItems({}, laptopHw);
+  const desktopCore = buildCoreAuditItems({ hags: 1, curHz: 144, panelMaxHz: 144 }, desktopHw).items;
+  const desktopExtra = buildExtraOptionalItems({}, desktopHw);
+
+  const hagsLaptop = laptopCore.find((i) => i.id === 'win-hags');
+  assert.ok(hagsLaptop);
+  assert.strictEqual(hagsLaptop.impact, 'Precaución · Portátil');
+  assert.strictEqual(hagsLaptop.riskLevel, 'warn');
+  assert.match(hagsLaptop.caution, /consumo de batería/i);
+  assert.match(hagsLaptop.caution, /GPU híbridas/i);
+  assert.match(hagsLaptop.caution, /deshacer solo este ajuste/i);
+
+  for (const item of [
+    laptopCore.find((i) => i.id === 'win-power-plan'),
+    laptopExtra.find((i) => i.id === 'win-ultimate-power'),
+    desktopCore.find((i) => i.id === 'win-power-plan'),
+    desktopExtra.find((i) => i.id === 'win-ultimate-power'),
+  ]) {
+    assert.ok(item && item.caution && item.caution.includes(EXPECTED_CAUTION), `Falta precaución exacta de undervolt/OC en ${item?.id}`);
+  }
+
+  // En portátil, los 4 ajustes sensibles piden confirmación extra explicando riesgo y deshacer individual
+  for (const id of ['win-hags', 'win-power-plan', 'win-ultimate-power', 'win-hibernation-off']) {
+    const warn = wa.getWindowsSettingWarning(id, true);
+    assert.ok(warn && warn.title && warn.message && warn.detail, `Falta warning de portátil para ${id}`);
+    assert.match(warn.detail, /Puedes deshacer solo este ajuste desde Respaldos\./);
+    assert.deepStrictEqual(wa.getWindowsSettingWarning(id, { formFactor: 'laptop' }), warn);
+  }
+  // En escritorio, power-plan y ultimate-power no fuerzan el modal extra de portátil
+  assert.strictEqual(wa.getWindowsSettingWarning('win-power-plan', false), null);
+  assert.strictEqual(wa.getWindowsSettingWarning('win-ultimate-power', false), null);
+  assert.strictEqual(wa.getWindowsSettingWarning('win-gamemode', true), null);
+});
+
+test('ORD-017: i18n-en traduce al inglés todas las cadenas nuevas y plantillas anidadas', () => {
+  const i18n = require(path.join(__dirname, '..', 'src', 'renderer', 'js', 'i18n-en.js'));
+  const wa = backend('windowsAudit');
+
+  assert.strictEqual(i18n.translate('Deshacer este'), 'Undo this');
+  assert.strictEqual(i18n.translate('Deshacer todo (3)'), 'Undo all (3)');
+  assert.strictEqual(i18n.translate('¿Deshacer solo «Ajuste de Windows: Plan Máximo rendimiento»?'), 'Undo only “Windows setting: Ultimate Performance plan”?');
+  assert.strictEqual(i18n.translate('Se deshizo «Ajuste de Windows: Hibernación (hiberfil.sys)».'), 'Undid “Windows setting: Hibernation (hiberfil.sys)”.');
+  assert.strictEqual(
+    i18n.translate('No se pudo deshacer «Ajuste de Windows: HAGS (GPU)». Elevación UAC cancelada.'),
+    "Couldn't undo “Windows setting: HAGS (GPU)”. UAC prompt cancelled."
+  );
+  assert.strictEqual(
+    i18n.translate('Modo Juego activado correctamente. Puedes deshacer solo este ajuste desde Respaldos.'),
+    'Game Mode enabled. You can undo just this setting from Backups.'
+  );
+  assert.strictEqual(i18n.translate('Organizar Descargas (5 archivos)'), 'Organize Downloads (5 files)');
+  assert.strictEqual(i18n.translate('Eliminar bloatware (2 apps)'), 'Remove bloatware (2 apps)');
+
+  const toVerify = [
+    wa.UNDERVOLT_OC_CAUTION,
+    'Deshacer un ajuste — XHANNIZER0',
+    'Los demás cambios de este respaldo se mantendrán activos. Algunos ajustes pueden pedir permisos de administrador.',
+    'Entrada de respaldo inválida.',
+    'No se encontró ese ajuste en el respaldo.',
+    'No se encontró ese ajuste pendiente en el respaldo.',
+    'Este cambio no es reversible.',
+    'Este ajuste ya fue deshecho.',
+    'Puedes deshacer solo este ajuste desde Respaldos.',
+  ];
+  for (const id of ['win-hags', 'win-power-plan', 'win-ultimate-power', 'win-hibernation-off']) {
+    for (const lap of [false, true]) {
+      const w = wa.getWindowsSettingWarning(id, lap);
+      if (w) toVerify.push(w.title, w.message, w.detail);
+    }
+  }
+  for (const ff of ['desktop', 'laptop']) {
+    const sys = { cpuName: 'AMD Ryzen 7 7800X3D', dedicatedGpuName: 'NVIDIA GeForce RTX 4070', formFactor: ff };
+    const items = [
+      ...wa._internals.buildCoreAuditItems({ hags: 1, curHz: 60, panelMaxHz: 144 }, sys).items,
+      ...wa._internals.buildExtraOptionalItems({}, sys),
+    ];
+    for (const it of items) {
+      if (it.caution) toVerify.push(it.caution);
+    }
+  }
+  for (const es of toVerify) {
+    const en = i18n.translate(es);
+    assert.ok(typeof en === 'string' && en.length > 0 && en !== es, `Sin traducción EN para: ${es}`);
+    assert.strictEqual(/[áéíóúñ¿¡«»]/i.test(en), false, `Quedó texto en español en: ${en}`);
+  }
+});

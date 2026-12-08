@@ -7,6 +7,11 @@ const { execFile } = require('child_process');
 const { runPowerShell, psData } = require('./powershell');
 
 const BACKUP_ROOT = path.join(os.homedir(), 'XhanniBackups', 'XHANNIZER0');
+let activeBackupRoot = BACKUP_ROOT;
+
+function _setBackupRoot(dir) {
+  activeBackupRoot = dir || BACKUP_ROOT;
+}
 
 function ensureDir(dirPath) {
   fs.mkdirSync(dirPath, { recursive: true });
@@ -31,10 +36,10 @@ function runExec(file, args, timeout = 25000) {
 }
 
 async function createSafetyBackup({ scope = 'general', label = 'Operación protegida', items = [], targetPath = null, onProgress = () => {} }) {
-  ensureDir(BACKUP_ROOT);
+  ensureDir(activeBackupRoot);
   const safeScope = String(scope).replace(/[^a-z0-9_-]/gi, '').slice(0, 24) || 'general';
   const id = `${timestampSlug()}_${safeScope}`;
-  const backupDir = path.join(BACKUP_ROOT, id);
+  const backupDir = path.join(activeBackupRoot, id);
   ensureDir(backupDir);
 
   onProgress({ step: 'Preparando carpeta de respaldo seguro…', percent: 15 });
@@ -114,12 +119,12 @@ async function createSafetyBackup({ scope = 'general', label = 'Operación prote
 }
 
 function listBackups() {
-  if (!fs.existsSync(BACKUP_ROOT)) return [];
-  const entries = fs.readdirSync(BACKUP_ROOT, { withFileTypes: true });
+  if (!fs.existsSync(activeBackupRoot)) return [];
+  const entries = fs.readdirSync(activeBackupRoot, { withFileTypes: true });
   const results = [];
   for (const entry of entries) {
     if (!entry.isDirectory()) continue;
-    const manifestPath = path.join(BACKUP_ROOT, entry.name, 'backup-manifest.json');
+    const manifestPath = path.join(activeBackupRoot, entry.name, 'backup-manifest.json');
     if (!fs.existsSync(manifestPath)) continue;
     try {
       const data = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
@@ -128,7 +133,7 @@ function listBackups() {
         scope: data.scope || 'general',
         label: data.label || entry.name,
         createdAt: data.createdAt,
-        backupDir: path.join(BACKUP_ROOT, entry.name),
+        backupDir: path.join(activeBackupRoot, entry.name),
         restorePointNote: data.restorePointNote || '',
         ...journalSummary(data.id || entry.name),
       });
@@ -145,14 +150,14 @@ function listBackups() {
 const JOURNAL_FILE = 'undo-journal.json';
 
 function isSafeBackupId(id) {
-  return Boolean(id) && !/[\\/:*?"<>|]/.test(id) && id !== '.' && id !== '..';
+  if (typeof id !== 'string' || !id) return false;
+  return !/[\\/:*?"<>|\x00-\x1f]/.test(id) && id !== '.' && !id.includes('..');
 }
 
 function readJournal(backupId) {
-  const id = String(backupId || '');
-  if (!isSafeBackupId(id)) return { entries: [] };
+  if (!isSafeBackupId(backupId)) return { entries: [] };
   try {
-    const data = JSON.parse(fs.readFileSync(path.join(BACKUP_ROOT, id, JOURNAL_FILE), 'utf8'));
+    const data = JSON.parse(fs.readFileSync(path.join(activeBackupRoot, backupId, JOURNAL_FILE), 'utf8'));
     return { entries: Array.isArray(data.entries) ? data.entries : [] };
   } catch {
     return { entries: [] };
@@ -160,9 +165,8 @@ function readJournal(backupId) {
 }
 
 function writeJournal(backupId, journal) {
-  const id = String(backupId || '');
-  if (!isSafeBackupId(id)) throw new Error('ID de respaldo inválido.');
-  const dir = path.join(BACKUP_ROOT, id);
+  if (!isSafeBackupId(backupId)) throw new Error('ID de respaldo inválido.');
+  const dir = path.join(activeBackupRoot, backupId);
   if (!fs.existsSync(path.join(dir, 'backup-manifest.json'))) throw new Error('Respaldo no encontrado.');
   const file = path.join(dir, JOURNAL_FILE);
   const tmp = `${file}.tmp`;
@@ -180,10 +184,12 @@ function appendJournal(backupId, entry) {
 
 function journalSummary(backupId) {
   const { entries } = readJournal(backupId);
+  const pending = entries.filter((e) => !e.restoredAt && !e.irreversible);
   return {
     undoTotal: entries.length,
-    undoPending: entries.filter((e) => !e.restoredAt && !e.irreversible).length,
+    undoPending: pending.length,
     undoIrreversible: entries.filter((e) => e.irreversible).length,
+    pendingEntries: pending.map((e) => ({ seq: e.seq, label: e.label, at: e.at })),
   };
 }
 
@@ -191,11 +197,10 @@ const BACKUP_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 // Comprueba en disco que el respaldo exista, tenga manifiesto válido y sea reciente (< 24 h).
 function verifyBackup(backupId) {
-  const id = String(backupId || '');
-  if (!isSafeBackupId(id)) {
+  if (!isSafeBackupId(backupId)) {
     return { ok: false, error: 'ID de respaldo inválido.' };
   }
-  const manifestPath = path.join(BACKUP_ROOT, id, 'backup-manifest.json');
+  const manifestPath = path.join(activeBackupRoot, backupId, 'backup-manifest.json');
   let manifest;
   try {
     manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
@@ -203,7 +208,7 @@ function verifyBackup(backupId) {
     return { ok: false, error: 'No se encontró el respaldo indicado en disco. Crea una copia de seguridad nueva.' };
   }
   const created = Date.parse(manifest.createdAt || '');
-  if (manifest.id !== id || Number.isNaN(created)) {
+  if (manifest.id !== backupId || Number.isNaN(created)) {
     return { ok: false, error: 'El manifiesto del respaldo está dañado. Crea una copia de seguridad nueva.' };
   }
   const age = Date.now() - created;
@@ -268,7 +273,7 @@ $ErrorActionPreference = 'SilentlyContinue'
 
   return {
     disks,
-    backupRoot: BACKUP_ROOT,
+    backupRoot: activeBackupRoot,
     userFolders: {
       downloads: downloadsDir,
       downloadsCount,
@@ -397,7 +402,7 @@ async function executeDiskOrFolderAction({ actionId, targetDir, backupId }) {
     return {
       ok: true,
       message: `Respaldo preventivo de drivers verificado (ID: ${backupId}).`,
-      path: BACKUP_ROOT,
+      path: activeBackupRoot,
     };
   }
 
@@ -406,6 +411,8 @@ async function executeDiskOrFolderAction({ actionId, targetDir, backupId }) {
 
 module.exports = {
   BACKUP_ROOT,
+  _setBackupRoot,
+  isSafeBackupId,
   createSafetyBackup,
   listBackups,
   verifyBackup,

@@ -14,6 +14,7 @@ const { getEmulatorsCatalog, resolveGithubLatestRelease } = require('./src/backe
 const { hasWinget, runBatchInstall } = require('./src/backend/installer');
 const {
   BACKUP_ROOT,
+  isSafeBackupId,
   createSafetyBackup,
   listBackups,
   verifyBackup,
@@ -34,7 +35,7 @@ const {
   buildHardwarePresets,
   applyPresetOptimizations,
 } = require('./src/backend/storeAndPresets');
-const { scanWindowsSettings, applyWindowsSetting } = require('./src/backend/windowsAudit');
+const { scanWindowsSettings, applyWindowsSetting, getWindowsSettingWarning } = require('./src/backend/windowsAudit');
 const { listStartupApps, toggleStartupApp } = require('./src/backend/startupManager');
 const {
   scanBloatware,
@@ -46,7 +47,7 @@ const {
   benchmarkDnsServers,
   applyNetworkAction,
 } = require('./src/backend/postFormatTools');
-const { withUndo, restoreBackup, pendingEntries } = require('./src/backend/restore');
+const { withUndo, restoreBackup, restoreBackupEntry, pendingEntries } = require('./src/backend/restore');
 const { isRunningAsAdmin, relaunchAsAdmin } = require('./src/backend/powershell');
 const { runPcCheck, getLastPcCheck } = require('./src/backend/pcCheck');
 const { lookupVbiosTool, downloadVbiosTool } = require('./src/backend/rebar');
@@ -772,36 +773,10 @@ ipcMain.handle('xh:scan-windows-audit', async (_event, system) => {
   });
 });
 
-const SENSITIVE_WIN_WARNINGS = {
-  'win-hibernation-off': (isLaptop) => ({
-    title: 'Desactivar hibernación — XHANNIZER0',
-    message: isLaptop
-      ? 'Este equipo parece un portátil: desactivar la hibernación NO es recomendable.'
-      : '¿Desactivar la hibernación y liberar hiberfil.sys?',
-    detail: isLaptop
-      ? 'Al desactivar hibernación también se desactiva el «Inicio rápido» y la hibernación automática por batería crítica (si se agota la batería, el equipo se apagará y podrías perder trabajo abierto). Es 100 % reversible desde Respaldos.'
-      : 'Esto libera entre 6 y 16 GB del disco C:, pero también desactiva el «Inicio rápido» de Windows (en SSD NVMe la diferencia al encender es mínima). Puedes revertirlo en cualquier momento desde «Deshacer cambios».',
-  }),
-  'win-ultimate-power': (isLaptop) =>
-    isLaptop
-      ? {
-          title: 'Plan Máximo rendimiento en portátil — XHANNIZER0',
-          message: 'Tu equipo es un portátil: «Máximo rendimiento» reducirá la batería.',
-          detail: 'Evita estados de ahorro de energía del procesador, lo que aumenta el calor, el ruido del ventilador y descarga más rápido la batería. En portátiles se recomienda «Equilibrado». Puedes revertirlo desde Respaldos.',
-        }
-      : null,
-  'win-hags': () => ({
-    title: 'Activar HAGS (Programación de GPU) — XHANNIZER0',
-    message: '¿Activar Programación de GPU acelerada por hardware (HAGS)?',
-    detail: 'Requiere reiniciar Windows para aplicarse. Mejora la latencia en GPUs modernas, pero en tarjetas muy antiguas o ciertos flujos con OBS/VR puede causar tirones. Es 100 % reversible desde «Deshacer cambios».',
-  }),
-};
-
 ipcMain.handle('xh:apply-windows-setting', withVerifiedBackup(async (payload) => {
   const id = String(payload?.settingId || '');
-  const isLaptop = getLastHardwareScan()?.system?.formFactor === 'laptop';
-  const warnBuilder = SENSITIVE_WIN_WARNINGS[id];
-  const warn = typeof warnBuilder === 'function' ? warnBuilder(isLaptop) : null;
+  const isLaptop = getLastHardwareScan()?.system?.formFactor === 'laptop' || payload?.formFactor === 'laptop';
+  const warn = getWindowsSettingWarning(id, isLaptop);
   if (warn) {
     const ask = await confirmDialog({
       type: 'warning',
@@ -1031,7 +1006,7 @@ function checkLatestRelease() {
 
 // ---------- Eliminar un respaldo antiguo (estrictamente limitado a BACKUP_ROOT)
 ipcMain.handle('xh:delete-backup', async (_event, backupId) => {
-  if (!backupId || /[\\/:*?"<>|]/.test(String(backupId))) {
+  if (!isSafeBackupId(String(backupId || ''))) {
     return { ok: false, error: 'ID de respaldo inválido.' };
   }
   const target = path.resolve(BACKUP_ROOT, String(backupId));
@@ -1063,7 +1038,7 @@ ipcMain.handle('xh:delete-backup', async (_event, backupId) => {
 // ---------- Deshacer los cambios registrados en un respaldo (restauración real)
 let restoreBusy = false;
 ipcMain.handle('xh:restore-backup', async (_event, backupId) => {
-  if (!backupId || /[\\/:*?"<>|]/.test(String(backupId))) {
+  if (!isSafeBackupId(String(backupId || ''))) {
     return { ok: false, error: 'ID de respaldo inválido.' };
   }
   if (restoreBusy) return { ok: false, error: 'Ya hay una restauración en curso.' };
@@ -1087,6 +1062,44 @@ ipcMain.handle('xh:restore-backup', async (_event, backupId) => {
   restoreBusy = true;
   try {
     const res = await restoreBackup(String(backupId));
+    for (const family of res.storeFamilies || []) {
+      if (/^[A-Za-z0-9._-]+_[a-z0-9]{13}$/.test(family)) {
+        await shell.openExternal(`ms-windows-store://pdp/?PFN=${encodeURIComponent(family)}`);
+      }
+    }
+    return res;
+  } finally {
+    restoreBusy = false;
+  }
+});
+
+ipcMain.handle('xh:restore-backup-entry', async (_event, payload) => {
+  const backupId = String(payload?.backupId || '');
+  const seq = Number(payload?.seq);
+  if (!isSafeBackupId(backupId)) {
+    return { ok: false, error: 'ID de respaldo inválido.' };
+  }
+  if (!Number.isInteger(seq) || seq <= 0) {
+    return { ok: false, error: 'Entrada de respaldo inválida.' };
+  }
+  if (restoreBusy) return { ok: false, error: 'Ya hay una restauración en curso.' };
+  const entry = pendingEntries(backupId).find((e) => e.seq === seq);
+  if (!entry) return { ok: false, error: 'No se encontró ese ajuste pendiente en el respaldo.' };
+
+  const ask = await confirmDialog({
+    type: 'question',
+    buttons: ['Deshacer este', 'Cancelar'],
+    defaultId: 1,
+    cancelId: 1,
+    title: 'Deshacer un ajuste — XHANNIZER0',
+    message: `¿Deshacer solo «${entry.label}»?`,
+    detail: `• ${entry.label}\n\nLos demás cambios de este respaldo se mantendrán activos. Algunos ajustes pueden pedir permisos de administrador.`,
+  });
+  if (!ask.confirmed) return { ok: false, canceled: true };
+
+  restoreBusy = true;
+  try {
+    const res = await restoreBackupEntry(backupId, seq);
     for (const family of res.storeFamilies || []) {
       if (/^[A-Za-z0-9._-]+_[a-z0-9]{13}$/.test(family)) {
         await shell.openExternal(`ms-windows-store://pdp/?PFN=${encodeURIComponent(family)}`);

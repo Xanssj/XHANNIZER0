@@ -10,6 +10,7 @@ const { detectCapabilities } = require('./hardwareCapabilities');
 const ADV = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced';
 const CDM = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager';
 const CLASSIC_MENU_KEY = 'HKCU:\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}';
+const UNDERVOLT_OC_CAUTION = 'No lo actives si tienes undervolt u overclock en la CPU o la GPU: el plan puede cambiar voltajes y frecuencias y volver inestable el equipo.';
 const dword = (path, name, value) => ({ path, name, value, type: 'DWord' });
 
 const WIN11_TWEAKS = [
@@ -138,6 +139,7 @@ function buildCoreAuditItems(data = {}, hardwareSystem = null, overrideCaps = nu
     osBuild: Number(data.build) || 0,
   });
 
+  const isLaptop = hardwareSystem?.formFactor === 'laptop';
   const hasDedicatedGpu = Boolean(hardwareSystem?.dedicatedGpuName);
   const powerRaw = String(data.powerRaw || '');
   const isHighPerf = /8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c|e9a42b02-d5df-448d-aa00-03f14749eb61|alto rendimiento|high performance|ultimate/i.test(powerRaw);
@@ -184,8 +186,11 @@ function buildCoreAuditItems(data = {}, hardwareSystem = null, overrideCaps = nu
       isOptimal: data.hags === 2,
       canApply: true,
       requiresRestart: true,
-      impact: hasDedicatedGpu && capabilities.supportsHags === true ? 'Alta prioridad' : 'Opcional',
-      caution: 'Requiere reiniciar Windows. En tarjetas muy antiguas o ciertos flujos con OBS/VR puede causar tirones; es 100 % reversible.',
+      impact: isLaptop ? 'Precaución · Portátil' : (hasDedicatedGpu && capabilities.supportsHags === true ? 'Alta prioridad' : 'Opcional'),
+      riskLevel: isLaptop ? 'warn' : 'info',
+      caution: isLaptop
+        ? 'Requiere reiniciar Windows. En portátiles puede subir el consumo de batería y causar tirones en algunas GPU híbridas. Puedes deshacer solo este ajuste desde Respaldos.'
+        : 'Requiere reiniciar Windows. En tarjetas muy antiguas o ciertos flujos con OBS/VR puede causar tirones; es 100 % reversible.',
     });
   }
 
@@ -245,13 +250,16 @@ function buildCoreAuditItems(data = {}, hardwareSystem = null, overrideCaps = nu
       id: 'win-power-plan',
       category: 'Energía',
       name: 'Plan de energía óptimo del sistema',
-      description: hardwareSystem?.formFactor === 'laptop'
+      description: isLaptop
         ? 'En portátiles se usa Equilibrado: rinde bien enchufado y cuida la batería y la temperatura.'
         : 'Configura un plan de energía estable sin estrangulamiento agresivo de frecuencia para escritorio.',
       currentState: powerLabel,
       isOptimal: isHighPerf || isBalanced,
       canApply: true,
       impact: 'Rendimiento',
+      caution: isLaptop
+        ? `En portátiles usa Equilibrado y puede reemplazar el perfil de energía del fabricante. ${UNDERVOLT_OC_CAUTION}`
+        : UNDERVOLT_OC_CAUTION,
     },
     {
       id: 'win-dark-mode',
@@ -266,6 +274,60 @@ function buildCoreAuditItems(data = {}, hardwareSystem = null, overrideCaps = nu
   );
 
   return { items, capabilities };
+}
+
+function buildExtraOptionalItems(data = {}, hardwareSystem = null) {
+  const powerRaw = String(data.powerRaw || '');
+  const isLaptop = hardwareSystem?.formFactor === 'laptop';
+  const isUltimate = /e9a42b02-d5df-448d-aa00-03f14749eb61|ultimate|m[aá]ximo rendimiento/i.test(powerRaw);
+  const hiberOff = data.hiberEnabled === 0 && !data.hiberFile;
+
+  return [
+    {
+      id: 'win-show-hidden',
+      group: 'win11',
+      optional: true,
+      category: 'Explorador',
+      name: 'Mostrar archivos y carpetas ocultos',
+      description: 'Muestra AppData, .env y archivos ocultos en el Explorador de Windows. Muy útil para desarrolladores y técnicos.',
+      currentState: data.showHidden === 1 ? 'Visibles' : 'Ocultos (predeterminado)',
+      isOptimal: data.showHidden === 1,
+      canApply: true,
+      impact: 'Opcional',
+    },
+    {
+      id: 'win-ultimate-power',
+      group: 'win11',
+      optional: true,
+      category: 'Energía avanzada',
+      name: 'Desbloquear plan «Máximo rendimiento» (Ultimate Performance)',
+      description: 'Desbloquea el perfil nativo oculto de Windows para PCs de escritorio de alto rendimiento sin micro-ahorros de energía.',
+      currentState: isUltimate ? 'Activo' : 'No activo',
+      isOptimal: isUltimate,
+      canApply: true,
+      impact: isLaptop ? 'Precaución · Portátil' : 'Opcional · Escritorio',
+      riskLevel: isLaptop ? 'warn' : 'info',
+      caution: isLaptop
+        ? `No recomendado en portátiles: reduce la duración de la batería y aumenta la temperatura en reposo. En portátiles usa «Equilibrado». ${UNDERVOLT_OC_CAUTION}`
+        : `Aumenta levemente el consumo eléctrico en reposo porque evita los estados profundos de ahorro. ${UNDERVOLT_OC_CAUTION} Reversible desde Respaldos.`,
+    },
+    {
+      id: 'win-hibernation-off',
+      group: 'win11',
+      optional: true,
+      category: 'Espacio SSD',
+      name: 'Desactivar hibernación y liberar hiberfil.sys (6–16 GB)',
+      description: 'Ejecuta powercfg /h off para eliminar el archivo de hibernación del disco C: y recuperar espacio en el SSD.',
+      currentState: hiberOff ? 'Desactivada (espacio libre)' : 'Activada',
+      isOptimal: hiberOff,
+      canApply: true,
+      impact: 'Precaución · Admin',
+      riskLevel: 'warn',
+      caution: isLaptop
+        ? 'NO recomendado en portátiles: desactiva la hibernación por batería crítica (riesgo de perder trabajo abierto si se agota la batería) y el Inicio rápido.'
+        : 'Desactiva también el «Inicio rápido» de Windows (en SSD NVMe apenas cambia 1–2 s). Reversible con «Deshacer cambios» o powercfg /h on.',
+    },
+  ];
 }
 
 async function scanWindowsSettings(hardwareSystem) {
@@ -322,62 +384,12 @@ $startupCount = @(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\C
     }
   }
 
-  const { items, capabilities } = buildCoreAuditItems(data, hardwareSystem);
-  const powerRaw = String(data.powerRaw || '');
+  const { items } = buildCoreAuditItems(data, hardwareSystem);
 
   const pendingCount = items.filter((i) => !i.isOptimal).length;
   const build = Number(data.build || 0);
   const win11Items = await scanWin11Tweaks(build);
-  const isLaptop = hardwareSystem?.formFactor === 'laptop';
-  const isUltimate = /e9a42b02-d5df-448d-aa00-03f14749eb61|ultimate|m[aá]ximo rendimiento/i.test(powerRaw);
-  const hiberOff = data.hiberEnabled === 0 && !data.hiberFile;
-
-  const extraOptional = [
-    {
-      id: 'win-show-hidden',
-      group: 'win11',
-      optional: true,
-      category: 'Explorador',
-      name: 'Mostrar archivos y carpetas ocultos',
-      description: 'Muestra AppData, .env y archivos ocultos en el Explorador de Windows. Muy útil para desarrolladores y técnicos.',
-      currentState: data.showHidden === 1 ? 'Visibles' : 'Ocultos (predeterminado)',
-      isOptimal: data.showHidden === 1,
-      canApply: true,
-      impact: 'Opcional',
-    },
-    {
-      id: 'win-ultimate-power',
-      group: 'win11',
-      optional: true,
-      category: 'Energía avanzada',
-      name: 'Desbloquear plan «Máximo rendimiento» (Ultimate Performance)',
-      description: 'Desbloquea el perfil nativo oculto de Windows para PCs de escritorio de alto rendimiento sin micro-ahorros de energía.',
-      currentState: isUltimate ? 'Activo' : 'No activo',
-      isOptimal: isUltimate,
-      canApply: true,
-      impact: isLaptop ? 'Precaución · Portátil' : 'Opcional · Escritorio',
-      riskLevel: isLaptop ? 'warn' : 'info',
-      caution: isLaptop
-        ? 'No recomendado en portátiles: reduce la duración de la batería y aumenta la temperatura en reposo. En portátiles usa «Equilibrado».'
-        : 'Aumenta levemente el consumo eléctrico en reposo porque evita los estados profundos de ahorro. Reversible desde Respaldos.',
-    },
-    {
-      id: 'win-hibernation-off',
-      group: 'win11',
-      optional: true,
-      category: 'Espacio SSD',
-      name: 'Desactivar hibernación y liberar hiberfil.sys (6–16 GB)',
-      description: 'Ejecuta powercfg /h off para eliminar el archivo de hibernación del disco C: y recuperar espacio en el SSD.',
-      currentState: hiberOff ? 'Desactivada (espacio libre)' : 'Activada',
-      isOptimal: hiberOff,
-      canApply: true,
-      impact: 'Precaución · Admin',
-      riskLevel: 'warn',
-      caution: isLaptop
-        ? 'NO recomendado en portátiles: desactiva la hibernación por batería crítica (riesgo de perder trabajo abierto si se agota la batería) y el Inicio rápido.'
-        : 'Desactiva también el «Inicio rápido» de Windows (en SSD NVMe apenas cambia 1–2 s). Reversible con «Deshacer cambios» o powercfg /h on.',
-    },
-  ];
+  const extraOptional = buildExtraOptionalItems(data, hardwareSystem);
 
   return {
     // Los ajustes opcionales (Windows 11 + avanzados) no cuentan como «pendientes»
@@ -389,7 +401,7 @@ $startupCount = @(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\C
   };
 }
 
-async function applyWindowsSetting({ settingId, backupId }) {
+async function applyWindowsSetting({ settingId, backupId, formFactor }) {
   if (!backupId) {
     return {
       ok: false,
@@ -400,7 +412,7 @@ async function applyWindowsSetting({ settingId, backupId }) {
   const tweak = WIN11_TWEAKS.find((t) => t.id === settingId);
   if (tweak) return applyWin11Tweak(tweak);
   // En portátiles el plan óptimo es Equilibrado (Alto rendimiento gasta batería y calienta)
-  const laptop = require('./hardware').getLastHardwareScan()?.system?.formFactor === 'laptop';
+  const laptop = require('./hardware').getLastHardwareScan()?.system?.formFactor === 'laptop' || formFactor === 'laptop';
   const powerPlan = laptop ? '381b4222-f694-41f0-9685-ff5bb260df2e' : '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c';
 
   const commands = {
@@ -475,7 +487,7 @@ async function applyWindowsSetting({ settingId, backupId }) {
     return {
       ok: elevRes.ok,
       message: elevRes.ok
-        ? 'Hibernación desactivada (hiberfil.sys liberado). Puedes reactivarla con «Deshacer cambios».'
+        ? 'Hibernación desactivada (hiberfil.sys liberado).'
         : elevRes.cancelled
           ? 'Elevación UAC cancelada por el usuario.'
           : 'No se pudo desactivar la hibernación.',
@@ -507,10 +519,64 @@ async function applyWindowsSetting({ settingId, backupId }) {
   };
 }
 
+function getWindowsSettingWarning(settingId, isLaptop = false) {
+  const laptop =
+    typeof isLaptop === 'object' && isLaptop !== null
+      ? isLaptop.isLaptop === true || isLaptop.formFactor === 'laptop'
+      : Boolean(isLaptop);
+
+  switch (settingId) {
+    case 'win-hags':
+      return laptop
+        ? {
+            title: 'Activar HAGS en portátil — XHANNIZER0',
+            message: 'Este equipo es un portátil: ¿activar HAGS de todos modos?',
+            detail: 'En portátiles puede subir el consumo de batería y causar tirones en algunas GPU híbridas (requiere reiniciar Windows). Puedes deshacer solo este ajuste desde Respaldos.',
+          }
+        : {
+            title: 'Activar HAGS (Programación de GPU) — XHANNIZER0',
+            message: '¿Activar Programación de GPU acelerada por hardware (HAGS)?',
+            detail: 'Requiere reiniciar Windows para aplicarse. Mejora la latencia en GPUs modernas, pero en tarjetas muy antiguas o ciertos flujos con OBS/VR puede causar tirones. Puedes deshacer solo este ajuste desde Respaldos.',
+          };
+    case 'win-power-plan':
+      return laptop
+        ? {
+            title: 'Cambiar plan de energía en portátil — XHANNIZER0',
+            message: 'Este equipo es un portátil: ¿cambiar el plan de energía activo?',
+            detail: 'Cambiar el plan puede reemplazar el perfil de batería del fabricante y afectar equipos con undervolt u overclock. Puedes deshacer solo este ajuste desde Respaldos.',
+          }
+        : null;
+    case 'win-ultimate-power':
+      return laptop
+        ? {
+            title: 'Plan Máximo rendimiento en portátil — XHANNIZER0',
+            message: 'Tu equipo es un portátil: «Máximo rendimiento» reducirá la batería.',
+            detail: 'Evita los ahorros de energía del procesador, lo que aumenta la temperatura, el ruido y el consumo de batería (no usar con undervolt u overclock). Puedes deshacer solo este ajuste desde Respaldos.',
+          }
+        : null;
+    case 'win-hibernation-off':
+      return laptop
+        ? {
+            title: 'Desactivar hibernación — XHANNIZER0',
+            message: 'Este equipo parece un portátil: desactivar la hibernación NO es recomendable.',
+            detail: 'Desactiva el Inicio rápido y la hibernación automática por batería crítica, con riesgo de perder trabajo abierto si se agota la batería. Puedes deshacer solo este ajuste desde Respaldos.',
+          }
+        : {
+            title: 'Desactivar hibernación — XHANNIZER0',
+            message: '¿Desactivar la hibernación y liberar hiberfil.sys?',
+            detail: 'Esto libera entre 6 y 16 GB del disco C:, pero también desactiva el «Inicio rápido» de Windows. Puedes deshacer solo este ajuste desde Respaldos.',
+          };
+    default:
+      return null;
+  }
+}
+
 module.exports = {
   scanWindowsSettings,
   applyWindowsSetting,
   restartExplorer,
+  getWindowsSettingWarning,
+  UNDERVOLT_OC_CAUTION,
   WIN11_TWEAKS,
-  _internals: { buildCoreAuditItems },
+  _internals: { buildCoreAuditItems, buildExtraOptionalItems },
 };

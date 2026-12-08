@@ -158,10 +158,13 @@
   }
 
   async function applySettingsTracked(list, backupId) {
-    const result = { applied: 0, failed: 0, errors: [] };
+    const result = { applied: 0, failed: 0, canceled: 0, errors: [] };
+    const formFactor = state.hardware?.system?.formFactor || null;
     for (const item of list) {
-      const res = await api.applyWindowsSetting({ settingId: item.id, backupId });
-      if (res?.ok === false) {
+      const res = await api.applyWindowsSetting({ settingId: item.id, backupId, formFactor });
+      if (res?.canceled) {
+        result.canceled += 1;
+      } else if (res?.ok === false) {
         result.failed += 1;
         if (res.error) result.errors.push(res.error);
       } else {
@@ -2340,12 +2343,25 @@
           </div>
           <div class="driver-actions">
             ${b.undoPending
-              ? `<button type="button" class="btn-action-small is-primary" data-restore-backup="${esc(b.id)}">Deshacer cambios (${Number(b.undoPending)})</button>`
+              ? `<button type="button" class="btn-action-small is-primary" data-restore-backup="${esc(b.id)}">Deshacer todo (${Number(b.undoPending)})</button>`
               : ''}
             <button type="button" class="btn-action-small" data-open-backup-dir="${esc(b.backupDir)}">Abrir</button>
             <button type="button" class="btn-action-small is-ghost" data-delete-backup="${esc(b.id)}">Eliminar</button>
           </div>
         </div>
+        ${Array.isArray(b.pendingEntries) && b.pendingEntries.length
+          ? `<div class="backup-entries-list">
+              ${b.pendingEntries
+                .map(
+                  (entry) => `
+                <div class="backup-entry-row">
+                  <span class="backup-entry-label">${esc(entry.label)}</span>
+                  <button type="button" class="btn-action-small" data-restore-entry-backup="${esc(b.id)}" data-restore-entry-seq="${Number(entry.seq)}">Deshacer este</button>
+                </div>`
+                )
+                .join('')}
+            </div>`
+          : ''}
       </article>`
       )
       .join('');
@@ -3010,6 +3026,26 @@
         }
         return;
       }
+      if (btn.dataset.restoreEntryBackup) {
+        btn.disabled = true;
+        const original = btn.textContent;
+        btn.textContent = 'Deshaciendo…';
+        try {
+          const res = await api.restoreBackupEntry({
+            backupId: btn.dataset.restoreEntryBackup,
+            seq: Number(btn.dataset.restoreEntrySeq),
+          });
+          if (res?.canceled) return;
+          showToast(res?.message || res?.error || 'No se pudo deshacer.');
+          state.winAudit = null;
+          state.networkInfo = null;
+          await Promise.all([loadDisks(), refreshBackupCount()]);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = original;
+        }
+        return;
+      }
 
       // Tarjeta Resizable BAR: web oficial del fabricante (VBIOS) o guía de la BIOS
       if (btn.dataset.rebarOpen) {
@@ -3294,10 +3330,22 @@
           detail: item.description,
           items: [item.name],
           onConfirmed: async (backupRes) => {
-            const res = await api.applyWindowsSetting({ settingId, backupId: backupRes.id });
+            const res = await api.applyWindowsSetting({
+              settingId,
+              backupId: backupRes.id,
+              formFactor: state.hardware?.system?.formFactor || null,
+            });
             if (res?.canceled) return;
-            showToast(res?.ok ? res.message : res?.error || 'No se pudo aplicar el ajuste.');
-            await loadWindowsAudit(false);
+            if (res?.ok) {
+              showToast(
+                settingId === 'win-refresh-rate'
+                  ? res.message
+                  : `${res.message} Puedes deshacer solo este ajuste desde Respaldos.`
+              );
+            } else {
+              showToast(res?.error || 'No se pudo aplicar el ajuste.');
+            }
+            await Promise.all([loadWindowsAudit(false), refreshBackupCount()]);
           },
         });
         return;
@@ -4231,7 +4279,10 @@
     const items = res?.items || [];
     const describe = (e) => {
       if (Array.isArray(e.items)) return e.items.map((i) => `${i.name || i.id}${i.ok ? '' : ' (falló)'}`).join(', ');
-      if (e.action === 'restore') return `${e.total} cambio(s) deshechos${e.failed ? `, ${e.failed} con problemas` : ''}`;
+      if (e.action === 'restore') {
+        if (e.label) return e.failed ? `${e.label} (falló)` : e.label;
+        return `${e.total} cambio(s) deshechos${e.failed ? `, ${e.failed} con problemas` : ''}`;
+      }
       if (e.action === 'cleanup') return `${formatBytes(e.freedBytes)} liberados`;
       return e.label || e.kind || '';
     };

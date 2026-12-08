@@ -98,6 +98,13 @@ contextBridge.exposeInMainWorld('xhApi', {
   },
   deleteBackup: (backupId) => ipcRenderer.invoke('xh:delete-backup', backupId),
   restoreBackup: (backupId) => ipcRenderer.invoke('xh:restore-backup', backupId),
+  restoreBackupEntry: (backupIdOrPayload, seq) =>
+    ipcRenderer.invoke(
+      'xh:restore-backup-entry',
+      typeof backupIdOrPayload === 'object' && backupIdOrPayload !== null
+        ? backupIdOrPayload
+        : { backupId: backupIdOrPayload, seq }
+    ),
   createUsbKit: (payload) => ipcRenderer.invoke('xh:create-usb-kit', payload),
 
   // Chequeo de PC armado y drivers de dispositivos con problemas
