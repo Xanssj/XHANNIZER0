@@ -2,6 +2,28 @@
 
 English notes for the "What's new" window. The full history is in CHANGELOG.md (Spanish).
 
+## 2.5.0 — 2026-12-08
+
+### New design
+- **Simpler and more serious**: mostly gray, one blue for actions and three status colors (good, attention, problem). No purple and no green buttons.
+- **Windows 11 font**: Segoe UI with a shorter, even type scale. The code font is only used for versions, paths and commands.
+- **Tidier menu**: each menu item opens one page with the same name. "Windows settings", "Windows startup", "Cleanup and network", "Maintenance", "Migrate PC" and "Performance" are now right in the menu.
+- **Backups have their own section**: backup history, "Undo this", "Undo all" and the action history are in "Backups".
+- **Windows buttons**: minimize, maximize and close are the native Windows buttons, at the top right.
+- **Status and notices together**: the Status button shows system status and this session's notices.
+- **Standard mode notice** is gray and can be closed. After that, the "Permissions" line in Status shows it.
+- **Shorter Overview**: your PC, "What's left" and a collapsible live monitor (it only measures while open).
+- **Less animation**: card tilt, buttons that follow the cursor, ripples and shine effects are gone.
+- **Cleaner rows**: one status badge per row; the rest is plain text. Switches are blue when on.
+- **Clearer words**: "Profiles" (was Presets), "Game stores" (was Launchers), "Preinstalled apps" (was Bloatware) and always "backup".
+
+### Fixes
+- **NVIDIA drivers**: NVIDIA cards are checked against NVIDIA's own service, so you see the same new version as in the NVIDIA App.
+- **Windows startup**: apps that start with Windows show a neutral badge, not a warning. The "Startup apps" count only counts enabled ones.
+- **Filters in light mode**: the selected filter is now easy to read.
+- **Logos**: the initial shows while a logo loads, and the logo appears on top when ready.
+- **Actions that delete** (removing preinstalled apps, restarting to BIOS, deleting backups) use red text instead of the blue button.
+
 ## 2.4.4 — 2026-12-08
 
 ### Fixes

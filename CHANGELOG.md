@@ -1,5 +1,27 @@
 # Cambios
 
+## 2.5.0 — 2026-12-08
+
+### Nuevo diseño
+- **Más simple y más serio**: casi todo en gris, un solo azul para lo que se puede hacer y tres colores de estado (bien, atención, problema). Sin morado ni botones verdes.
+- **Letra de Windows 11**: Segoe UI con una escala de tamaños más corta y pareja. La letra de código queda solo para versiones, rutas y comandos.
+- **Menú ordenado**: cada opción del menú lleva a una sola página con el mismo nombre. «Ajustes de Windows», «Inicio de Windows», «Limpieza y red», «Mantenimiento», «Migrar PC» y «Rendimiento» ahora están directo en el menú.
+- **Respaldos con sección propia**: el historial de respaldos, «Deshacer este» y «Deshacer todo» y el historial de acciones están en «Respaldos».
+- **Botones de Windows**: minimizar, maximizar y cerrar son los nativos de Windows, arriba a la derecha.
+- **Estado y avisos juntos**: el botón de Estado reúne el estado del sistema y los avisos de la sesión.
+- **Aviso de modo estándar** en gris y con botón para cerrarlo. Después queda la línea «Permisos» en Estado.
+- **Resumen más corto**: tu equipo, «Qué falta» y el monitor en vivo plegable (solo mide cuando está abierto).
+- **Menos animaciones**: se quitaron la inclinación de tarjetas, los botones que siguen al cursor, las ondas y los brillos.
+- **Filas más limpias**: una insignia de estado por fila; el resto va como texto. Los interruptores encendidos son azules.
+- **Textos más claros**: «Perfiles» (antes Presets), «Tiendas de juegos» (antes Launchers), «Apps preinstaladas» (antes Bloatware) y siempre «respaldo».
+
+### Arreglos
+- **Drivers de NVIDIA**: las tarjetas NVIDIA se comparan con el servicio oficial de NVIDIA, así que ves la misma versión nueva que en la NVIDIA App.
+- **Inicio de Windows**: las apps que arrancan se muestran con una insignia neutra, no como aviso. El conteo de «Apps al inicio» solo cuenta las activas.
+- **Filtros en modo claro**: el filtro elegido ahora se lee bien.
+- **Logos**: mientras cargan se ve la inicial, y el logo aparece encima al terminar.
+- **Acciones que borran** (quitar apps preinstaladas, reiniciar a la BIOS, eliminar respaldos) usan texto rojo en vez del botón azul.
+
 ## 2.4.4 — 2026-12-08
 
 ### Arreglos
