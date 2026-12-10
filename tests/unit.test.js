@@ -117,6 +117,10 @@ test('catálogo: toda entrada declara una estrategia de instalación', () => {
   assert.match(furmark.directInstallUrl, /FurMark_2\.10\.2_Win64_Setup\.exe$/);
   assert.strictEqual(furmark.expectedSha256, '88c07e0c674676bb486d3d46d73605925983b3afa8f292a2d9707ad919a3ea9b');
   assert.ok(!items.some((i) => i.installerKind === 'launcher-installer' && !i.directInstallUrl));
+  const dbeaver = items.find((i) => i.id === 'dbeaver');
+  assert.strictEqual(dbeaver.wingetId, 'DBeaver.DBeaver.Community');
+  const itch = items.find((i) => i.id === 'itch-app');
+  assert.strictEqual(itch.installerScope, undefined, 'itch.io es una app de usuario: no debe pedir scope machine');
 
   // Grupo que antes cerraba con done/100% sin verificar: ahora tiene estrategia declarada.
   const revisados = [
@@ -410,6 +414,23 @@ test('i18n-en: traduce textos exactos, menú contextual y plantillas con paráme
   assert.strictEqual(i18n.translate('2/4 instalados, 2 con avisos.'), '2/4 installed, 2 with warnings.');
   assert.strictEqual(i18n.translate('1 paso(s) terminaron con problemas.'), '1 step(s) finished with problems.');
   assert.strictEqual(i18n.translate('3/5 ajustes aplicados, 2 con errores.'), '3/5 settings applied, 2 with errors.');
+  assert.strictEqual(i18n.translate('Ya tienes la última versión instalada'), 'You already have the latest version installed');
+  assert.strictEqual(
+    i18n.translate('WinGet necesita permisos de administrador; se pedirá UAC…'),
+    'WinGet needs administrator permissions; Windows will ask for UAC…'
+  );
+  assert.strictEqual(
+    i18n.translate('WinGet no puede instalar esta app de usuario mientras XHANNIZER0 se ejecuta como administrador. Cierra la app y ábrela sin privilegios.'),
+    "WinGet can't install this user-scope app while XHANNIZER0 is running as administrator. Close the app and open it without privileges."
+  );
+  assert.strictEqual(
+    i18n.translate('WinGet no pudo instalar furmark2. Detalle: Install failed (0x8a150011). Usa el botón «Web oficial» para descargarlo e instalarlo.'),
+    "WinGet couldn't install furmark2. Detail: Install failed (0x8a150011). Use the “Official website” button to download and install it."
+  );
+  assert.strictEqual(
+    i18n.translate('WinGet no pudo instalar furmark2. Usa el botón «Web oficial» para descargarlo e instalarlo.'),
+    "WinGet couldn't install furmark2. Use the “Official website” button to download and install it."
+  );
   assert.strictEqual(i18n.translate('12345'), null);
 });
 
