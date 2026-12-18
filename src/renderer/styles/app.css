@@ -1,5 +1,5 @@
-/* =========================================================================
-   app.css — Vistas, tarjetas, estados de progreso, dock de lote y
+﻿/* =========================================================================
+   app.css â€” Vistas, tarjetas, estados de progreso, dock de lote y
    modal obligatorio de copia de seguridad para XHANNIZER0.
    ========================================================================= */
 
@@ -13,7 +13,7 @@
   align-content: start;
 }
 
-/* ---------- Cabecera de sección (Apple Design §15: optical sizing & tracking) */
+/* ---------- Cabecera de secciÃ³n (Apple Design Â§15: optical sizing & tracking) */
 .section-header {
   display: flex;
   align-items: flex-end;
@@ -50,7 +50,7 @@
   flex-wrap: wrap;
 }
 
-/* ---------- Botones (estética Xhanni Consola + Apple HIG) */
+/* ---------- Botones (estÃ©tica Xhanni Consola + Apple HIG) */
 .btn-primary,
 .btn-secondary,
 .btn-action-small {
@@ -94,8 +94,8 @@
   background: var(--fill-hover);
 }
 
-/* Acciones que borran, reinician o no se pueden deshacer: botón secundario con texto rojo,
-   nunca el azul principal (que es para la acción normal y segura). */
+/* Acciones que borran, reinician o no se pueden deshacer: botÃ³n secundario con texto rojo,
+   nunca el azul principal (que es para la acciÃ³n normal y segura). */
 .btn-secondary.is-danger,
 .btn-action-small.is-danger {
   color: var(--red);
@@ -122,7 +122,7 @@
   background: var(--accent-hover);
 }
 
-/* Sin botones verdes: «is-safe» es un secundario normal. */
+/* Sin botones verdes: Â«is-safeÂ» es un secundario normal. */
 .btn-action-small.is-safe {
   background: var(--fill);
   color: var(--label);
@@ -132,8 +132,8 @@
   background: var(--fill-hover);
 }
 
-/* «is-ghost»: enlace para salir de la app («Web oficial») o acción menor; texto azul, sin fondo. */
-/* «is-ghost» ya no es texto suelto: es un secundario normal, para que se vea como botón */
+/* Â«is-ghostÂ»: enlace para salir de la app (Â«Web oficialÂ») o acciÃ³n menor; texto azul, sin fondo. */
+/* Â«is-ghostÂ» ya no es texto suelto: es un secundario normal, para que se vea como botÃ³n */
 .btn-action-small.is-ghost {
   background: var(--fill);
   color: var(--label);
@@ -156,7 +156,7 @@
   flex-shrink: 0;
 }
 
-/* ---------- Tarjetas de métricas del sistema */
+/* ---------- Tarjetas de mÃ©tricas del sistema */
 .owner-metrics-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -267,7 +267,7 @@
   color: var(--label-3);
 }
 
-/* ---------- Badges y estados de ítem */
+/* ---------- Badges y estados de Ã­tem */
 .pill-badge {
   display: inline-flex;
   align-items: center;
@@ -317,7 +317,7 @@
   color: var(--label-2);
 }
 
-/* Estado neutro «encendido» (p. ej. app que arranca con Windows): no es un aviso ni un error */
+/* Estado neutro Â«encendidoÂ» (p. ej. app que arranca con Windows): no es un aviso ni un error */
 .pill-badge.is-neutral.is-on {
   color: var(--label);
 }
@@ -597,7 +597,7 @@
   left: 7px;
 }
 
-/* ---------- Lista de Drivers (Sección Principal) */
+/* ---------- Lista de Drivers (SecciÃ³n Principal) */
 .driver-list {
   display: grid;
   gap: 12px;
@@ -701,7 +701,7 @@
   font-size: 12px;
 }
 
-/* Etiquetas con letra normal; solo el valor técnico va en monoespaciada (.mono) */
+/* Etiquetas con letra normal; solo el valor tÃ©cnico va en monoespaciada (.mono) */
 .version-compare {
   display: inline-flex;
   align-items: center;
@@ -948,7 +948,7 @@ img.is-loaded ~ .logo-mono {
   border-top: 0.5px solid var(--sep);
 }
 
-/* ---------- Barra de progreso por ítem */
+/* ---------- Barra de progreso por Ã­tem */
 .item-progress {
   display: grid;
   gap: 6px;
@@ -999,7 +999,7 @@ img.is-loaded ~ .logo-mono {
 .progress-bar.is-warn { background: var(--orange); }
 .progress-bar.is-installing { background: var(--accent); }
 
-/* ---------- Sección Discos y Carpetas */
+/* ---------- SecciÃ³n Discos y Carpetas */
 .disk-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -1588,7 +1588,7 @@ img.is-loaded ~ .logo-mono {
   }
 }
 
-/* ===== Controles de formulario de Mantenimiento / Migración ===== */
+/* ===== Controles de formulario de Mantenimiento / MigraciÃ³n ===== */
 .xh-field-select,
 #sched-day,
 #sched-time {
@@ -1647,7 +1647,7 @@ img.is-loaded ~ .logo-mono {
   margin-top: 6px;
 }
 
-/* ===== Piloto automático, Rendimiento e informe, códigos de perfil ===== */
+/* ===== Piloto automÃ¡tico, Rendimiento e informe, cÃ³digos de perfil ===== */
 .xh-h2 {
   margin: 0;
   font-family: var(--font-display);
@@ -1801,8 +1801,8 @@ img.is-loaded ~ .logo-mono {
 .about-grid .xh-row { margin-top: auto; }
 .about-legal { margin-top: 18px; font-size: 12px; }
 
-/* Lista desplegable de los <select>: el fondo del control es translúcido y Chromium
-   dibuja las opciones sobre blanco. Se les da un fondo sólido según el tema. */
+/* Lista desplegable de los <select>: el fondo del control es translÃºcido y Chromium
+   dibuja las opciones sobre blanco. Se les da un fondo sÃ³lido segÃºn el tema. */
 select option,
 select optgroup {
   background-color: #1c1c1e;
@@ -1836,7 +1836,7 @@ select option:checked {
 @media (max-width: 720px) { .profile-share { flex-direction: column; align-items: flex-start; } }
 
 /* ==========================================================================
-   Ventanas superpuestas: asistente de bienvenida, actualización y novedades
+   Ventanas superpuestas: asistente de bienvenida, actualizaciÃ³n y novedades
    ========================================================================== */
 .xh-overlay {
   position: fixed;
@@ -1891,7 +1891,7 @@ select option:checked {
 .setup-points { margin: 0 0 18px; padding-left: 18px; color: var(--label); font-size: 14px; line-height: 1.7; }
 .setup-lang { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 10px; background: var(--card-2); font-size: 14px; color: var(--label-2); }
 
-/* Tarjetas de elección (modo y uso) */
+/* Tarjetas de elecciÃ³n (modo y uso) */
 .setup-mode, .setup-uses { display: grid; gap: 10px; }
 .setup-mode { grid-template-columns: 1fr 1fr; margin-bottom: 16px; }
 .setup-uses { grid-template-columns: 1fr 1fr; }
@@ -1922,7 +1922,7 @@ select option:checked {
 .setup-detect-status { grid-column: 1 / -1; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--card-2); color: var(--label-2); font-size: 12px; }
 .setup-detect-status[hidden] { display: none; }
 
-/* Actualización */
+/* ActualizaciÃ³n */
 .update-sheet { width: min(440px, 100%); text-align: center; }
 .update-sheet .setup-actions { justify-content: center; }
 .update-sheet .progress-track { margin-top: 6px; }
@@ -1964,8 +1964,8 @@ select option:checked {
 html.xh-overlay-open .console-side,
 html.xh-overlay-open #xh-status-wrap { filter: blur(6px); transition: filter 200ms var(--ease); }
 
-/* ==================== Sub-navegación segmentada (estilo macOS) ==================== */
-/* Pestañas del Catálogo: el mismo segmentado gris que los filtros, debajo del título */
+/* ==================== Sub-navegaciÃ³n segmentada (estilo macOS) ==================== */
+/* PestaÃ±as del CatÃ¡logo: el mismo segmentado gris que los filtros, debajo del tÃ­tulo */
 .xh-subnav {
   display: flex;
   width: fit-content;
@@ -2321,7 +2321,7 @@ button.app-card.dash-quick-card:hover {
   color: var(--label);
 }
 
-/* ---------- Aviso de precaución en ajustes sensibles */
+/* ---------- Aviso de precauciÃ³n en ajustes sensibles */
 .win-caution-note {
   margin-top: 6px;
   padding: 6px 10px;
@@ -2338,7 +2338,7 @@ button.app-card.dash-quick-card:hover {
   background: rgba(255, 159, 10, 0.14);
 }
 
-/* ---------- Render liviano para listas largas (Catálogo, Drivers, Emuladores, Actualizaciones) */
+/* ---------- Render liviano para listas largas (CatÃ¡logo, Drivers, Emuladores, Actualizaciones) */
 .app-grid .app-card,
 .driver-list .driver-card,
 #drivers-list .driver-card,
@@ -2348,7 +2348,7 @@ button.app-card.dash-quick-card:hover {
   contain-intrinsic-size: auto 96px;
 }
 
-/* ---------- Banner superior de elevación a Administrador en 1 clic */
+/* ---------- Banner superior de elevaciÃ³n a Administrador en 1 clic */
 .xh-admin-banner {
   display: flex;
   align-items: center;
@@ -2401,5 +2401,65 @@ button.app-card.dash-quick-card:hover {
 .xh-admin-banner-close svg {
   width: 14px;
   height: 14px;
+}
+
+/* ==================== Leyenda flotante de la navegaciÃ³n ==================== */
+/* Se muestra solo en hover/focus: no ocupa espacio en el layout ni tapa la barra superior. */
+.xh-hover-legend {
+  position: fixed;
+  top: calc(var(--xh-bar-h) + 14px);
+  right: 16px;
+  z-index: 880;
+  width: 264px;
+  padding: 12px 14px;
+  border: 0.5px solid var(--sep-strong);
+  border-radius: var(--r);
+  background: var(--glass-pop);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: var(--shadow-float);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(10px, 0, 0);
+  transition: opacity 140ms var(--ease-out), transform 180ms var(--ease-out), visibility 140ms var(--ease);
+  pointer-events: none;
+}
+.xh-hover-legend.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+/* Nunca se superpone a una hoja de seguridad ni a un overlay */
+body.has-modal .xh-hover-legend,
+html.xh-overlay-open .xh-hover-legend {
+  opacity: 0;
+  visibility: hidden;
+}
+.xh-hover-legend-kicker {
+  display: block;
+  color: var(--label-3);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.xh-hover-legend-title {
+  display: block;
+  margin-top: 4px;
+  color: var(--label);
+  font-size: 14px;
+  font-weight: 600;
+}
+.xh-hover-legend-desc {
+  margin: 6px 0 0;
+  color: var(--label-2);
+  font-size: 12px;
+  line-height: 17px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .xh-hover-legend {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 

@@ -754,11 +754,13 @@
       state.activeTab = target;
     }
     const activeGroup = groupForTab(target);
-    $$('#sidebar-nav .owner-menu-item, .side-foot-nav .owner-menu-item').forEach((li) => {
+    $('#sidebar-nav .owner-menu-item, .side-foot-nav .owner-menu-item').forEach((li) => {
       const btn = li.querySelector('[data-tab]');
       const isMatch = btn && (btn.dataset.tab === target || (activeGroup && btn.dataset.navGroup === activeGroup));
       li.classList.toggle('is-active', Boolean(isMatch));
     });
+    const backHome = $('#btn-back-home');
+    if (backHome) backHome.hidden = target === 'resumen';
     Object.keys(NAV_GROUPS).forEach((g) => {
       const bar = $(`#subnav-${g}`);
       if (!bar) return;
@@ -1037,6 +1039,45 @@
     }
   }
 
+  // Leyenda: franja fija en Inicio (hover/focus) + panel flotante como respaldo en otras vistas.
+  function initHoverLegend() {
+    const panel = $('#xh-hover-legend');
+    const titleEl = $('#xh-hover-legend-title');
+    const descEl = $('#xh-hover-legend-desc');
+    const strip = $('#home-legend-text');
+    const stripDefault = 'Pasa el cursor sobre una opción para ver qué hace antes de ejecutarla.';
+
+    const show = (btn) => {
+      const title = btn.dataset.legendTitle || '';
+      const desc = btn.dataset.legendDesc || '';
+      if (!title && !desc) return;
+      // Texto en español: XhI18n lo traduce al vuelo y restaura el original al volver a español.
+      if (strip) strip.textContent = desc || title;
+      if (panel) {
+        if (titleEl) titleEl.textContent = title;
+        if (descEl) descEl.textContent = desc;
+        panel.classList.add('is-visible');
+        panel.setAttribute('aria-hidden', 'false');
+      }
+    };
+    const hide = () => {
+      if (strip) strip.textContent = stripDefault;
+      if (panel) {
+        panel.classList.remove('is-visible');
+        panel.setAttribute('aria-hidden', 'true');
+      }
+    };
+
+    $('#sidebar-nav [data-legend-title], .side-foot-nav [data-legend-title], [data-go-home][data-legend-title]').forEach((btn) => {
+      btn.addEventListener('mouseenter', () => show(btn));
+      btn.addEventListener('mouseleave', hide);
+      btn.addEventListener('focus', () => show(btn));
+      btn.addEventListener('blur', hide);
+    });
+    window.addEventListener('blur', hide);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+  }
+
   function initNavigation() {
     const navigateTo = (target) => {
       if (target === 'discos' && !state.recentBackup?.id) {
@@ -1059,8 +1100,11 @@
       activateTab(target);
     };
 
-    $$('#sidebar-nav [data-tab], .side-foot-nav [data-tab], .xh-subnav [data-tab]').forEach((btn) => {
+    $('#sidebar-nav [data-tab], .side-foot-nav [data-tab], .xh-subnav [data-tab]').forEach((btn) => {
       btn.addEventListener('click', () => navigateTo(btn.dataset.tab));
+    });
+    $('[data-go-home]').forEach((btn) => {
+      btn.addEventListener('click', () => navigateTo(btn.dataset.goHome || 'resumen'));
     });
 
     // Atajos de teclado rápidos: Ctrl+, (Ajustes) y Ctrl+1..9 (secciones principales)
@@ -5203,6 +5247,7 @@
   async function boot() {
     initChrome();
     initNavigation();
+    initHoverLegend();
     initBackupModal();
     initDriverConfirmModal();
     initSpotlight();

@@ -1801,7 +1801,7 @@ const INSTALL_POLICY = {
   occt: { installerKind: 'portable-zip', installerScope: 'machine', extraPaths: [path.join(WINGET_LINKS_DIR, 'occt.exe')] },
   'fan-control': { installerKind: 'launcher-installer' },
   monitorian: { installerKind: 'portable-zip', installerScope: 'machine', extraPaths: [path.join(WINGET_LINKS_DIR, 'Monitorian.exe')] },
-  'itch-app': { installerKind: 'portable-zip', installerScope: 'machine' },
+  'itch-app': { installerKind: 'portable-zip' },
   bun: { installerKind: 'manual-only', extraPaths: [path.join(WINGET_LINKS_DIR, 'bun.exe')] },
   rufus: { installerKind: 'launcher-installer' },
   discord: { installerKind: 'launcher-installer' },
