@@ -754,11 +754,13 @@
       state.activeTab = target;
     }
     const activeGroup = groupForTab(target);
-    $$('#sidebar-nav .owner-menu-item, .side-foot-nav .owner-menu-item').forEach((li) => {
+    $('#sidebar-nav .owner-menu-item, .side-foot-nav .owner-menu-item').forEach((li) => {
       const btn = li.querySelector('[data-tab]');
       const isMatch = btn && (btn.dataset.tab === target || (activeGroup && btn.dataset.navGroup === activeGroup));
       li.classList.toggle('is-active', Boolean(isMatch));
     });
+    const backHome = $('#btn-back-home');
+    if (backHome) backHome.hidden = target === 'resumen';
     Object.keys(NAV_GROUPS).forEach((g) => {
       const bar = $(`#subnav-${g}`);
       if (!bar) return;
@@ -1091,8 +1093,11 @@
       activateTab(target);
     };
 
-    $$('#sidebar-nav [data-tab], .side-foot-nav [data-tab], .xh-subnav [data-tab]').forEach((btn) => {
+    $('#sidebar-nav [data-tab], .side-foot-nav [data-tab], .xh-subnav [data-tab]').forEach((btn) => {
       btn.addEventListener('click', () => navigateTo(btn.dataset.tab));
+    });
+    $('[data-go-home]').forEach((btn) => {
+      btn.addEventListener('click', () => navigateTo(btn.dataset.goHome || 'resumen'));
     });
 
     // Atajos de teclado rápidos: Ctrl+, (Ajustes) y Ctrl+1..9 (secciones principales)

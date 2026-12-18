@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self';">
-  <title>XHANNIZER0 — Xhanni Studios</title>
+  <title>XHANNIZER0 â€” Xhanni Studios</title>
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/chrome.css">
   <link rel="stylesheet" href="styles/app.css">
@@ -18,9 +18,9 @@
   <div id="xh-status-wrap" data-level="ready">
     <button type="button" class="xh-update-btn" id="xh-update-btn" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
-      <span id="xh-update-label">Actualización</span>
+      <span id="xh-update-label">ActualizaciÃ³n</span>
     </button>
-    <button type="button" class="xh-downloads-btn" id="xh-downloads-btn" aria-expanded="false" aria-controls="xh-audit-drawer" title="Auditoría de descargas y procedencia">
+    <button type="button" class="xh-downloads-btn" id="xh-downloads-btn" aria-expanded="false" aria-controls="xh-audit-drawer" title="AuditorÃ­a de descargas y procedencia">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       <span data-i18n="downloads">Descargas</span>
       <span class="xh-downloads-badge" id="xh-downloads-count" hidden>0</span>
@@ -33,14 +33,14 @@
     <div class="xh-svc-pop" id="xh-status-pop" role="dialog" aria-label="Estado del sistema y respaldos" hidden>
       <div class="xh-svc-pop-head">
         <strong>Estado de XHANNIZER0</strong>
-        <span id="xh-winget-badge">Verificando…</span>
+        <span id="xh-winget-badge">Verificandoâ€¦</span>
       </div>
       <ul class="xh-svc-list" id="xh-status-list">
         <li><span class="xh-svc-dot"></span><span>Escaneo de hardware</span><small id="pop-hw-state">Listo</small></li>
-        <li><span class="xh-svc-dot"></span><span>Apps instaladas</span><small id="pop-installed-count">Escaneando…</small></li>
+        <li><span class="xh-svc-dot"></span><span>Apps instaladas</span><small id="pop-installed-count">Escaneandoâ€¦</small></li>
         <li><span class="xh-svc-dot"></span><span>Respaldos</span><small id="pop-backup-count">0 guardadas</small></li>
-        <li><span class="xh-svc-dot"></span><span>Cola de instalación</span><small id="pop-queue-state">Inactiva</small></li>
-        <li><span class="xh-svc-dot"></span><span>Permisos</span><small id="pop-admin-state">Verificando…</small></li>
+        <li><span class="xh-svc-dot"></span><span>Cola de instalaciÃ³n</span><small id="pop-queue-state">Inactiva</small></li>
+        <li><span class="xh-svc-dot"></span><span>Permisos</span><small id="pop-admin-state">Verificandoâ€¦</small></li>
       </ul>
       <div class="xh-svc-actions">
         <button type="button" class="xh-svc-btn" id="btn-open-backups">Ver respaldos</button>
@@ -54,152 +54,24 @@
     </div>
   </div>
 
-  <!-- Shell principal (idéntico al patrón de Xhanni Consola) -->
-  <div class="console">
-    <aside class="console-side" aria-label="Navegación principal">
-      <div class="wordmark">
+  <!-- Shell principal (idÃ©ntico al patrÃ³n de Xhanni Consola) -->
+      <div class="console">
+    <aside class="console-side" aria-label="Barra principal">
+      <button type="button" class="wordmark" id="btn-home-brand" data-go-home="resumen" title="Ir al inicio">
         <img src="../../assets/icon.svg" width="20" height="20" alt="">
         <strong>XHANNIZER0</strong>
-      </div>
+      </button>
 
       <button type="button" class="side-spotlight-btn" id="btn-open-spotlight" title="Buscar en toda la app (Ctrl + K)">
         <span>Buscar</span>
         <span class="spotlight-kbd">Ctrl K</span>
       </button>
 
-      <div class="side-nav-scroll" id="sidebar-nav">
-        <div class="side-group-label">Inicio</div>
-        <ul class="owner-sidebar-menu">
-          <li class="owner-menu-item is-active">
-            <button type="button" data-tab="resumen" data-legend-title="Resumen" data-legend-desc="Vista rápida del estado del equipo, drivers y respaldos. No cambia nada.">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
-              <span>Resumen</span>
-            </button>
-          </li>
-          <li class="owner-menu-item">
-            <button type="button" data-tab="piloto" data-legend-title="Piloto automático" data-legend-desc="Guía paso a paso para dejar listo un PC recién formateado. Revisa cada cambio antes de aplicarlo.">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
-              <span>Piloto automático</span>
-            </button>
-          </li>
-        </ul>
-
-        <div class="side-group-label">Equipo</div>
-        <ul class="owner-sidebar-menu">
-          <li class="owner-menu-item">
-            <button type="button" data-tab="drivers" data-legend-title="Drivers" data-legend-desc="Comprueba los drivers del fabricante. Instala solo con firma válida y respaldo previo.">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
-              <span>Drivers</span>
-              <em class="ov2-tab-badge" id="badge-drivers" hidden>0</em>
-            </button>
-          </li>
-          <li class="owner-menu-item">
-            <button type="button" data-tab="pc-check" data-legend-title="Chequeo de PC" data-legend-desc="Revisa BIOS, XMP/EXPO, Secure Boot y otros ajustes de armado. Solo informa.">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-              <span>Chequeo de PC</span>
-              <em class="ov2-tab-badge" id="badge-pccheck" hidden>0</em>
-            </button>
-          </li>
-          <li class="owner-menu-item">
-            <button type="button" data-tab="rendimiento" data-legend-title="Rendimiento" data-legend-desc="Mide tu PC, prueba la RAM y genera un informe. No modifica el sistema.">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-              <span>Rendimiento</span>
-            </button>
-          </li>
-        </ul>
-
-        <div class="side-group-label">Programas</div>
-        <ul class="owner-sidebar-menu">
-          <li class="owner-menu-item">
-            <button type="button" data-tab="herramientas" data-nav-group="catalog" data-legend-title="Catálogo" data-legend-desc="Instala apps verificadas con WinGet o instaladores firmados. Nunca ejecuta binarios sin firma.">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
-              <span>Catálogo</span>
-              <em class="ov2-tab-badge is-accent" id="badge-catalog-total" hidden>0</em>
-            </button>
-          </li>
-          <li class="owner-menu-item">
-            <button type="button" data-tab="upgrades" data-legend-title="Actualizaciones" data-legend-desc="Busca apps desactualizadas con WinGet y aplica las actualizaciones verificadas.">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-              <span>Actualizaciones</span>
-              <em class="ov2-tab-badge is-accent" id="badge-upgrades" hidden>0</em>
-            </button>
-          </li>
-          <li class="owner-menu-item">
-            <button type="button" data-tab="presets" data-legend-title="Perfiles" data-legend-desc="Guarda o importa tu selección de apps y ajustes como código o archivo local.">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              <span>Perfiles</span>
-            </button>
-          </li>
-        </ul>
-
-        <div class="side-group-label">Windows</div>
-        <ul class="owner-sidebar-menu">
-          <li class="owner-menu-item">
-            <button type="button" data-tab="windows-audit" data-legend-title="Ajustes de Windows" data-legend-desc="Muestra ajustes de privacidad y rendimiento pendientes. Cada cambio se puede deshacer.">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-              <span>Ajustes de Windows</span>
-              <em class="ov2-tab-badge" id="badge-winaudit" hidden>0</em>
-            </button>
-          </li>
-          <li class="owner-menu-item">
-            <button type="button" data-tab="startup" data-legend-title="Inicio de Windows" data-legend-desc="Elige qué programas arrancan con Windows. Todo se puede deshacer.">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
-              <span data-i18n="nav_startup">Inicio de Windows</span>
-              <em class="ov2-tab-badge" id="badge-startup" hidden>0</em>
-            </button>
-          </li>
-          <li class="owner-menu-item">
-            <button type="button" data-tab="cleaner-net" data-legend-title="Limpieza y red" data-legend-desc="Quita apps preinstaladas y cambia el DNS. Con respaldo y opción de deshacer.">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-              <span>Limpieza y red</span>
-            </button>
-          </li>
-          <li class="owner-menu-item">
-            <button type="button" data-tab="discos" data-legend-title="Carpetas y discos" data-legend-desc="Ordena carpetas y discos después de formatear. Siempre con respaldo previo.">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
-              <span>Carpetas y discos</span>
-            </button>
-          </li>
-          <li class="owner-menu-item">
-            <button type="button" data-tab="mantenimiento" data-legend-title="Mantenimiento" data-legend-desc="Repara Windows y limpia archivos temporales. Los cambios son reversibles.">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-              <span>Mantenimiento</span>
-            </button>
-          </li>
-          <li class="owner-menu-item">
-            <button type="button" data-tab="migracion" data-legend-title="Migrar PC" data-legend-desc="Copia apps, ajustes y carpetas a una USB. Nunca sobrescribe archivos existentes.">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="8" height="12" rx="2"/><rect x="14" y="8" width="8" height="12" rx="2"/><path d="M10 10h4M12 8l2 2-2 2"/></svg>
-              <span>Migrar PC</span>
-            </button>
-          </li>
-        </ul>
-
-        <div class="side-group-label">Seguridad</div>
-        <ul class="owner-sidebar-menu">
-          <li class="owner-menu-item">
-            <button type="button" data-tab="respaldos" data-legend-title="Respaldos" data-legend-desc="Crea copias de seguridad y deshace cambios anteriores. Nada se borra sin respaldo.">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
-              <span>Respaldos</span>
-            </button>
-          </li>
-        </ul>
-      </div>
-
       <div class="console-side-foot">
-        <ul class="owner-sidebar-menu side-foot-nav">
-          <li class="owner-menu-item">
-            <button type="button" data-tab="ajustes" data-legend-title="Ajustes" data-legend-desc="Idioma, apariencia, modo técnico y datos de XHANNIZER0.">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
-              <span>Ajustes</span>
-            </button>
-          </li>
-          <li class="owner-menu-item">
-            <button type="button" data-tab="acerca" data-legend-title="Acerca de" data-legend-desc="Versión, enlaces oficiales, diagnóstico y acceso al soporte.">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-              <span>Acerca de</span>
-            </button>
-          </li>
-        </ul>
+        <button type="button" class="btn-secondary home-back-btn" id="btn-back-home" data-go-home="resumen" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Inicio</span>
+        </button>
         <div class="owner-status-pill" id="side-safety-pill">
           <span class="status-dot"></span>
           <span>Respaldo obligatorio activo</span>
@@ -222,13 +94,14 @@
     </aside>
 
     <!-- Workspace principal -->
+<!-- Workspace principal -->
     <main class="owner-content">
-      <!-- Aviso de modo estándar: gris y cerrable. Después queda solo la línea «Permisos» en Estado. -->
+      <!-- Aviso de modo estÃ¡ndar: gris y cerrable. DespuÃ©s queda solo la lÃ­nea Â«PermisosÂ» en Estado. -->
       <div class="xh-admin-banner" id="xh-admin-banner" role="status" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
         <span class="xh-admin-banner-copy">
-          <strong>Estás en modo estándar</strong>
-          <span>Algunas acciones pedirán permiso a Windows. Si prefieres, abre la app como administrador.</span>
+          <strong>EstÃ¡s en modo estÃ¡ndar</strong>
+          <span>Algunas acciones pedirÃ¡n permiso a Windows. Si prefieres, abre la app como administrador.</span>
         </span>
         <button type="button" class="btn-action-small" id="xh-admin-banner-cta">Abrir como administrador</button>
         <button type="button" class="xh-admin-banner-close" id="xh-admin-banner-close" aria-label="Cerrar aviso" title="Cerrar">
@@ -236,8 +109,8 @@
         </button>
       </div>
 
-      <!-- Barras de sub-navegación segmentada (estilo macOS) para secciones agrupadas -->
-      <nav class="xh-subnav" id="subnav-catalog" aria-label="Categorías del catálogo" hidden>
+      <!-- Barras de sub-navegaciÃ³n segmentada (estilo macOS) para secciones agrupadas -->
+      <nav class="xh-subnav" id="subnav-catalog" aria-label="CategorÃ­as del catÃ¡logo" hidden>
         <button type="button" class="xh-subnav-btn" data-tab="herramientas"><span>Herramientas</span><em class="xh-subnav-badge" id="badge-herramientas" hidden></em></button>
         <button type="button" class="xh-subnav-btn" data-tab="launchers"><span>Tiendas de juegos</span><em class="xh-subnav-badge" id="badge-launchers" hidden></em></button>
         <button type="button" class="xh-subnav-btn" data-tab="navegadores"><span>Navegadores</span><em class="xh-subnav-badge" id="badge-navegadores" hidden></em></button>
@@ -249,6 +122,45 @@
 
       <!-- ==================== RESUMEN (DASHBOARD PRINCIPAL) ==================== -->
       <section class="owner-tab-panel is-active" id="tab-resumen">
+        <div class="home-launcher" id="home-launcher" aria-label="Opciones de XHANNIZER0">
+          <div class="home-launcher-head">
+            <span class="home-launcher-kicker">¿Qué quieres hacer?</span>
+            <p class="home-launcher-sub">Pasa el mouse para ver qué hace cada opción. Selecciona una para ver sus opciones.</p>
+          </div>
+          <div class="home-launcher-scroll" id="sidebar-nav">
+            <div class="home-group">
+              <div class="side-group-label">Inicio</div>
+              <ul class="owner-sidebar-menu">
+                <li class="owner-menu-item is-active"><button type="button" data-tab="resumen" data-legend-title="Resumen" data-legend-desc="Vista rápida del estado del equipo, drivers y respaldos. No cambia nada."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span>Resumen</span></button></li>
+                <li class="owner-menu-item"><button type="button" data-tab="piloto" data-legend-title="Piloto automático" data-legend-desc="Guía paso a paso para dejar listo un PC recién formateado. Revisa cada cambio antes de aplicarlo."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg><span>Piloto automático</span></button></li>
+              </ul>
+            </div>
+            <div class="home-group"><div class="side-group-label">Equipo</div><ul class="owner-sidebar-menu">
+              <li class="owner-menu-item"><button type="button" data-tab="drivers" data-legend-title="Drivers" data-legend-desc="Comprueba los drivers del fabricante. Instala solo con firma válida y respaldo previo."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg><span>Drivers</span><em class="ov2-tab-badge" id="badge-drivers" hidden>0</em></button></li>
+              <li class="owner-menu-item"><button type="button" data-tab="pc-check" data-legend-title="Chequeo de PC" data-legend-desc="Revisa BIOS, XMP/EXPO, Secure Boot y otros ajustes de armado. Solo informa."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Chequeo de PC</span><em class="ov2-tab-badge" id="badge-pccheck" hidden>0</em></button></li>
+              <li class="owner-menu-item"><button type="button" data-tab="rendimiento" data-legend-title="Rendimiento" data-legend-desc="Mide tu PC, prueba la RAM y genera un informe. No modifica el sistema."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Rendimiento</span></button></li>
+            </ul></div>
+            <div class="home-group"><div class="side-group-label">Programas</div><ul class="owner-sidebar-menu">
+              <li class="owner-menu-item"><button type="button" data-tab="herramientas" data-nav-group="catalog" data-legend-title="Catálogo" data-legend-desc="Instala apps verificadas con WinGet o instaladores firmados. Nunca ejecuta binarios sin firma."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg><span>Catálogo</span><em class="ov2-tab-badge is-accent" id="badge-catalog-total" hidden>0</em></button></li>
+              <li class="owner-menu-item"><button type="button" data-tab="upgrades" data-legend-title="Actualizaciones" data-legend-desc="Busca apps desactualizadas con WinGet y aplica las actualizaciones verificadas."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg><span>Actualizaciones</span><em class="ov2-tab-badge is-accent" id="badge-upgrades" hidden>0</em></button></li>
+              <li class="owner-menu-item"><button type="button" data-tab="presets" data-legend-title="Perfiles" data-legend-desc="Guarda o importa tu selección de apps y ajustes como código o archivo local."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Perfiles</span></button></li>
+            </ul></div>
+            <div class="home-group"><div class="side-group-label">Windows</div><ul class="owner-sidebar-menu">
+              <li class="owner-menu-item"><button type="button" data-tab="windows-audit" data-legend-title="Ajustes de Windows" data-legend-desc="Muestra ajustes de privacidad y rendimiento pendientes. Cada cambio se puede deshacer."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>Ajustes de Windows</span><em class="ov2-tab-badge" id="badge-winaudit" hidden>0</em></button></li>
+              <li class="owner-menu-item"><button type="button" data-tab="startup" data-legend-title="Inicio de Windows" data-legend-desc="Elige qué programas arrancan con Windows. Todo se puede deshacer."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg><span data-i18n="nav_startup">Inicio de Windows</span><em class="ov2-tab-badge" id="badge-startup" hidden>0</em></button></li>
+              <li class="owner-menu-item"><button type="button" data-tab="cleaner-net" data-legend-title="Limpieza y red" data-legend-desc="Quita apps preinstaladas y cambia el DNS. Con respaldo y opción de deshacer."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Limpieza y red</span></button></li>
+              <li class="owner-menu-item"><button type="button" data-tab="discos" data-legend-title="Carpetas y discos" data-legend-desc="Ordena carpetas y discos después de formatear. Siempre con respaldo previo."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg><span>Carpetas y discos</span></button></li>
+              <li class="owner-menu-item"><button type="button" data-tab="mantenimiento" data-legend-title="Mantenimiento" data-legend-desc="Repara Windows y limpia archivos temporales. Los cambios son reversibles."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Mantenimiento</span></button></li>
+              <li class="owner-menu-item"><button type="button" data-tab="migracion" data-legend-title="Migrar PC" data-legend-desc="Copia apps, ajustes y carpetas a una USB. Nunca sobrescribe archivos existentes."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="8" height="12" rx="2"/><rect x="14" y="8" width="8" height="12" rx="2"/><path d="M10 10h4M12 8l2 2-2 2"/></svg><span>Migrar PC</span></button></li>
+            </ul></div>
+            <div class="home-group"><div class="side-group-label">Seguridad</div><ul class="owner-sidebar-menu">
+              <li class="owner-menu-item"><button type="button" data-tab="respaldos" data-legend-title="Respaldos" data-legend-desc="Crea copias de seguridad y deshace cambios anteriores. Nada se borra sin respaldo."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span>Respaldos</span></button></li>
+              <li class="owner-menu-item"><button type="button" data-tab="ajustes" data-legend-title="Ajustes" data-legend-desc="Idioma, apariencia, modo técnico y datos de XHANNIZER0."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span>Ajustes</span></button></li>
+              <li class="owner-menu-item"><button type="button" data-tab="acerca" data-legend-title="Acerca de" data-legend-desc="Versión, enlaces oficiales, diagnóstico y acceso al soporte."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>Acerca de</span></button></li>
+            </ul></div>
+          </div>
+        </div>
+
         <header class="section-header">
           <div class="section-header-copy">
             <h1 class="console-title">Resumen</h1>
@@ -256,7 +168,7 @@
           </div>
           <div class="section-actions">
             <button type="button" class="btn-secondary" id="btn-dash-rescan">Reescanear PC</button>
-            <button type="button" class="btn-primary" data-jump-tab="piloto">Piloto automático</button>
+            <button type="button" class="btn-primary" data-jump-tab="piloto">Piloto automÃ¡tico</button>
           </div>
         </header>
 
@@ -267,12 +179,12 @@
             </div>
             <div class="driver-main">
               <div class="driver-title-row">
-                <span class="driver-category" id="dash-form-badge">Detectando PC…</span>
-                <span class="driver-category" id="dash-os-line">Consultando Windows…</span>
+                <span class="driver-category" id="dash-form-badge">Detectando PCâ€¦</span>
+                <span class="driver-category" id="dash-os-line">Consultando Windowsâ€¦</span>
               </div>
-              <div class="driver-name dash-hero-name" id="dash-pc-title">Analizando hardware…</div>
+              <div class="driver-name dash-hero-name" id="dash-pc-title">Analizando hardwareâ€¦</div>
               <div class="driver-meta">
-                <span id="dash-specs-line">CPU, tarjeta gráfica, memoria RAM y placa madre</span>
+                <span id="dash-specs-line">CPU, tarjeta grÃ¡fica, memoria RAM y placa madre</span>
               </div>
             </div>
             <div class="driver-actions">
@@ -281,10 +193,10 @@
           </div>
         </article>
 
-        <!-- Qué falta después de formatear (0% -> 100%) -->
+        <!-- QuÃ© falta despuÃ©s de formatear (0% -> 100%) -->
         <article class="checklist-card" id="postformat-checklist">
           <div class="checklist-head">
-            <strong>Qué falta</strong>
+            <strong>QuÃ© falta</strong>
             <span class="checklist-pct" id="checklist-pct">0% listo</span>
           </div>
           <div class="progress-track">
@@ -293,7 +205,7 @@
           <div class="checklist-steps" id="checklist-steps"></div>
         </article>
 
-        <!-- Monitor en vivo plegable (solo mide mientras está abierto, en Resumen y con la ventana activa) -->
+        <!-- Monitor en vivo plegable (solo mide mientras estÃ¡ abierto, en Resumen y con la ventana activa) -->
         <details class="driver-card live-monitor-card" id="live-monitor-card">
           <summary class="live-monitor-head">
             <div class="live-monitor-title">
@@ -317,7 +229,7 @@
               <div class="progress-track"><div class="progress-bar" id="live-disk-bar" style="width:0%"></div></div>
             </div>
             <div class="live-meter" id="live-gpu-wrap" hidden>
-              <div class="live-meter-head"><span>GPU (NVIDIA)</span><strong id="live-gpu-val">-- °C</strong></div>
+              <div class="live-meter-head"><span>GPU (NVIDIA)</span><strong id="live-gpu-val">-- Â°C</strong></div>
               <div class="progress-track"><div class="progress-bar" id="live-gpu-bar" style="width:0%"></div></div>
             </div>
           </div>
@@ -325,35 +237,35 @@
 
       </section>
 
-      <!-- ==================== PILOTO AUTOMÁTICO ==================== -->
+      <!-- ==================== PILOTO AUTOMÃTICO ==================== -->
       <section class="owner-tab-panel" id="tab-piloto">
         <header class="section-header">
           <div class="section-header-copy">
-            <h1 class="console-title">Piloto automático</h1>
-            <p class="section-subtitle">Deja listo un PC recién formateado con un botón. Si hace falta reiniciar, sigue donde quedó.</p>
+            <h1 class="console-title">Piloto automÃ¡tico</h1>
+            <p class="section-subtitle">Deja listo un PC reciÃ©n formateado con un botÃ³n. Si hace falta reiniciar, sigue donde quedÃ³.</p>
           </div>
           <div class="section-actions">
             <button type="button" class="btn-secondary" id="btn-pilot-stop" hidden>Detener</button>
-            <button type="button" class="btn-primary" id="btn-pilot-start">Iniciar piloto automático</button>
+            <button type="button" class="btn-primary" id="btn-pilot-start">Iniciar piloto automÃ¡tico</button>
           </div>
         </header>
         <div class="safety-banner" id="pilot-banner">
-          <div>Windows te pedirá permiso de administrador (UAC) en algunos pasos: el punto de restauración, los ajustes del sistema y la limpieza. Todo lo que cambie el sistema queda en un respaldo que puedes deshacer.</div>
+          <div>Windows te pedirÃ¡ permiso de administrador (UAC) en algunos pasos: el punto de restauraciÃ³n, los ajustes del sistema y la limpieza. Todo lo que cambie el sistema queda en un respaldo que puedes deshacer.</div>
         </div>
         <div class="driver-list" id="pilot-steps"></div>
         <div class="section-header" style="margin-top:8px;">
           <div class="section-header-copy">
-            <h2 class="xh-h2">Apps que se instalarán</h2>
-            <p class="section-subtitle" id="pilot-apps-info">Usa tu selección actual del catálogo o pega un código de perfil (XHZ1-…).</p>
+            <h2 class="xh-h2">Apps que se instalarÃ¡n</h2>
+            <p class="section-subtitle" id="pilot-apps-info">Usa tu selecciÃ³n actual del catÃ¡logo o pega un cÃ³digo de perfil (XHZ1-â€¦).</p>
           </div>
           <div class="section-actions">
-            <input type="text" class="xh-input" id="pilot-code" placeholder="Código de perfil (opcional)" autocomplete="off" spellcheck="false">
-            <button type="button" class="btn-secondary" id="btn-pilot-code">Cargar código</button>
+            <input type="text" class="xh-input" id="pilot-code" placeholder="CÃ³digo de perfil (opcional)" autocomplete="off" spellcheck="false">
+            <button type="button" class="btn-secondary" id="btn-pilot-code">Cargar cÃ³digo</button>
           </div>
         </div>
         <div class="backup-progress-box" id="pilot-progress-box" hidden>
           <div class="item-progress-head">
-            <span class="item-progress-detail" id="pilot-progress-step">Preparando…</span>
+            <span class="item-progress-detail" id="pilot-progress-step">Preparandoâ€¦</span>
             <span class="item-progress-pct" id="pilot-progress-pct">0%</span>
           </div>
           <div class="progress-track"><div class="progress-bar" id="pilot-progress-bar" style="width:0%"></div></div>
@@ -362,7 +274,7 @@
           <div class="driver-top">
             <div class="driver-main" style="grid-column: span 2;">
               <div class="driver-name">Hace falta reiniciar para terminar de instalar los drivers</div>
-              <div class="driver-meta"><span>Al reiniciar, XHANNIZER0 se abrirá solo y seguirá con el resto de los pasos.</span></div>
+              <div class="driver-meta"><span>Al reiniciar, XHANNIZER0 se abrirÃ¡ solo y seguirÃ¡ con el resto de los pasos.</span></div>
             </div>
             <div class="driver-actions">
               <button type="button" class="btn-action-small is-ghost" id="btn-pilot-continue-now">Seguir sin reiniciar</button>
@@ -372,12 +284,12 @@
         </article>
       </section>
 
-      <!-- ==================== SECCIÓN 1: DRIVERS (PRINCIPAL) ==================== -->
+      <!-- ==================== SECCIÃ“N 1: DRIVERS (PRINCIPAL) ==================== -->
       <section class="owner-tab-panel" id="tab-drivers">
         <header class="section-header">
           <div class="section-header-copy">
             <h1 class="console-title">Drivers</h1>
-            <p class="section-subtitle">Revisa si cada componente tiene el driver más reciente del fabricante.</p>
+            <p class="section-subtitle">Revisa si cada componente tiene el driver mÃ¡s reciente del fabricante.</p>
           </div>
           <div class="section-actions">
             <button type="button" class="btn-secondary" id="btn-rescan-hw">
@@ -393,7 +305,7 @@
         <div class="owner-metrics-grid" id="hw-metrics">
           <article class="owner-metric-card">
             <span>Procesador</span>
-            <strong id="m-cpu">Escaneando…</strong>
+            <strong id="m-cpu">Escaneandoâ€¦</strong>
             <p id="m-cpu-sub">Consultando WMI / CIM</p>
           </article>
           <article class="owner-metric-card">
@@ -417,20 +329,20 @@
           <div class="owner-filter-chips" id="driver-filters">
             <button type="button" class="owner-filter-chip is-active" data-filter="all">Todos</button>
             <button type="button" class="owner-filter-chip" data-filter="advisory">Con aviso</button>
-            <button type="button" class="owner-filter-chip" data-filter="updates">Con actualización</button>
+            <button type="button" class="owner-filter-chip" data-filter="updates">Con actualizaciÃ³n</button>
           </div>
-          <span class="section-subtitle" id="hw-scan-meta">Buscando componentes…</span>
+          <span class="section-subtitle" id="hw-scan-meta">Buscando componentesâ€¦</span>
         </div>
 
         <div class="driver-list" id="driver-list"></div>
       </section>
 
-      <!-- ==================== SECCIÓN 2: HERRAMIENTAS ==================== -->
+      <!-- ==================== SECCIÃ“N 2: HERRAMIENTAS ==================== -->
       <section class="owner-tab-panel" id="tab-herramientas">
         <header class="section-header">
           <div class="section-header-copy">
-            <h1 class="console-title">Catálogo</h1>
-            <p class="section-subtitle">Programas para revisar temperaturas, frecuencias y la tarjeta gráfica.</p>
+            <h1 class="console-title">CatÃ¡logo</h1>
+            <p class="section-subtitle">Programas para revisar temperaturas, frecuencias y la tarjeta grÃ¡fica.</p>
           </div>
           <div class="section-actions">
             <button type="button" class="btn-secondary" data-select-section="herramientas">Seleccionar todas</button>
@@ -443,17 +355,17 @@
             <button type="button" class="owner-filter-chip" data-state-filter="missing">Por instalar</button>
           </div>
           <div class="search-input-wrapper">
-            <input type="search" placeholder="Filtrar herramientas…" data-search-section="herramientas" aria-label="Filtrar herramientas">
+            <input type="search" placeholder="Filtrar herramientasâ€¦" data-search-section="herramientas" aria-label="Filtrar herramientas">
           </div>
         </div>
         <div class="catalog-grid" id="grid-herramientas"></div>
       </section>
 
-      <!-- ==================== SECCIÓN 3: LAUNCHERS / GAMING ==================== -->
+      <!-- ==================== SECCIÃ“N 3: LAUNCHERS / GAMING ==================== -->
       <section class="owner-tab-panel" id="tab-launchers">
         <header class="section-header">
           <div class="section-header-copy">
-            <h1 class="console-title">Catálogo</h1>
+            <h1 class="console-title">CatÃ¡logo</h1>
             <p class="section-subtitle">Tiendas de juegos: instala varias a la vez o abre las que ya tienes.</p>
           </div>
           <div class="section-actions">
@@ -467,17 +379,17 @@
             <button type="button" class="owner-filter-chip" data-state-filter="missing">Por instalar</button>
           </div>
           <div class="search-input-wrapper">
-            <input type="search" placeholder="Filtrar launchers…" data-search-section="launchers" aria-label="Filtrar launchers">
+            <input type="search" placeholder="Filtrar launchersâ€¦" data-search-section="launchers" aria-label="Filtrar launchers">
           </div>
         </div>
         <div class="catalog-grid" id="grid-launchers"></div>
       </section>
 
-      <!-- ==================== SECCIÓN 4: NAVEGADORES ==================== -->
+      <!-- ==================== SECCIÃ“N 4: NAVEGADORES ==================== -->
       <section class="owner-tab-panel" id="tab-navegadores">
         <header class="section-header">
           <div class="section-header-copy">
-            <h1 class="console-title">Catálogo</h1>
+            <h1 class="console-title">CatÃ¡logo</h1>
             <p class="section-subtitle">Navegadores descargados desde su fuente oficial.</p>
           </div>
           <div class="section-actions">
@@ -487,12 +399,12 @@
         <div class="catalog-grid" id="grid-navegadores"></div>
       </section>
 
-      <!-- ==================== SECCIÓN 5: COMPRESORES / UTILIDADES ==================== -->
+      <!-- ==================== SECCIÃ“N 5: COMPRESORES / UTILIDADES ==================== -->
       <section class="owner-tab-panel" id="tab-utilidades">
         <header class="section-header">
           <div class="section-header-copy">
-            <h1 class="console-title">Catálogo</h1>
-            <p class="section-subtitle">Compresores, componentes para juegos (Visual C++, DirectX…) y utilidades livianas.</p>
+            <h1 class="console-title">CatÃ¡logo</h1>
+            <p class="section-subtitle">Compresores, componentes para juegos (Visual C++, DirectXâ€¦) y utilidades livianas.</p>
           </div>
           <div class="section-actions">
             <button type="button" class="btn-secondary" data-select-section="utilidades">Seleccionar faltantes</button>
@@ -511,17 +423,17 @@
             <button type="button" class="owner-filter-chip" data-state-filter="missing">Por instalar</button>
           </div>
           <div class="search-input-wrapper">
-            <input type="search" placeholder="Filtrar utilidades…" data-search-section="utilidades" aria-label="Filtrar utilidades">
+            <input type="search" placeholder="Filtrar utilidadesâ€¦" data-search-section="utilidades" aria-label="Filtrar utilidades">
           </div>
         </div>
         <div class="catalog-grid" id="grid-utilidades"></div>
       </section>
 
-      <!-- ==================== SECCIÓN 6: PROGRAMADORES / DEV ==================== -->
+      <!-- ==================== SECCIÃ“N 6: PROGRAMADORES / DEV ==================== -->
       <section class="owner-tab-panel" id="tab-dev">
         <header class="section-header">
           <div class="section-header-copy">
-            <h1 class="console-title">Catálogo</h1>
+            <h1 class="console-title">CatÃ¡logo</h1>
             <p class="section-subtitle">Editores, herramientas de IA y runtimes para programar.</p>
           </div>
           <div class="section-actions">
@@ -534,32 +446,32 @@
             <button type="button" class="owner-filter-chip" data-dev-filter="ai">IA para programar</button>
             <button type="button" class="owner-filter-chip" data-dev-filter="ide">IDEs y Editores</button>
             <button type="button" class="owner-filter-chip" data-dev-filter="collab">Codeo en vivo / APIs</button>
-            <button type="button" class="owner-filter-chip" data-dev-filter="org">Organización</button>
+            <button type="button" class="owner-filter-chip" data-dev-filter="org">OrganizaciÃ³n</button>
             <button type="button" class="owner-filter-chip" data-dev-filter="runtime">Componentes / Git</button>
           </div>
           <div class="search-input-wrapper">
-            <input type="search" placeholder="Filtrar apps dev…" data-search-section="dev" aria-label="Filtrar apps para programadores">
+            <input type="search" placeholder="Filtrar apps devâ€¦" data-search-section="dev" aria-label="Filtrar apps para programadores">
           </div>
         </div>
         <div class="catalog-grid" id="grid-dev"></div>
       </section>
 
-      <!-- ==================== SECCIÓN 6B: EMULADORES (GITHUB) ==================== -->
+      <!-- ==================== SECCIÃ“N 6B: EMULADORES (GITHUB) ==================== -->
       <section class="owner-tab-panel" id="tab-emuladores">
         <header class="section-header">
           <div class="section-header-copy">
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <h1 class="console-title">Catálogo</h1>
+              <h1 class="console-title">CatÃ¡logo</h1>
               <span class="pill-badge is-recommended">GitHub Releases</span>
             </div>
-            <p class="section-subtitle">Emuladores open-source descargados directamente desde sus repositorios oficiales de GitHub, siempre en su versión más reciente para Windows.</p>
+            <p class="section-subtitle">Emuladores open-source descargados directamente desde sus repositorios oficiales de GitHub, siempre en su versiÃ³n mÃ¡s reciente para Windows.</p>
           </div>
           <div class="section-actions">
             <button type="button" class="btn-secondary" id="btn-emu-check-gh">Verificar versiones en GitHub</button>
           </div>
         </header>
         <div class="safety-banner">
-          <div>XHANNIZER0 no incluye ni descarga BIOS, firmware ni juegos. Algunos emuladores los necesitan: úsalos solo con copias de consolas y juegos que te pertenezcan.</div>
+          <div>XHANNIZER0 no incluye ni descarga BIOS, firmware ni juegos. Algunos emuladores los necesitan: Ãºsalos solo con copias de consolas y juegos que te pertenezcan.</div>
         </div>
         <div class="toolbar-row">
           <div class="owner-filter-chips" id="emu-filters">
@@ -571,17 +483,17 @@
             <button type="button" class="owner-filter-chip" data-emu-filter="retro">Retro / Arcade</button>
           </div>
           <div class="search-input-wrapper">
-            <input type="search" placeholder="Filtrar emuladores…" id="emu-search-input" aria-label="Filtrar emuladores">
+            <input type="search" placeholder="Filtrar emuladoresâ€¦" id="emu-search-input" aria-label="Filtrar emuladores">
           </div>
         </div>
         <div class="catalog-grid" id="grid-emuladores"></div>
       </section>
 
-      <!-- ==================== SECCIÓN 7: MICROSOFT STORE ==================== -->
+      <!-- ==================== SECCIÃ“N 7: MICROSOFT STORE ==================== -->
       <section class="owner-tab-panel" id="tab-store">
         <header class="section-header">
           <div class="section-header-copy">
-            <h1 class="console-title">Catálogo</h1>
+            <h1 class="console-title">CatÃ¡logo</h1>
             <p class="section-subtitle">Busca e instala apps de Microsoft Store.</p>
           </div>
           <div class="section-actions">
@@ -590,7 +502,7 @@
         </header>
         <form class="store-search-bar" id="store-search-form">
           <div class="search-input-wrapper">
-            <input type="search" id="store-search-input" placeholder="Buscar en Microsoft Store (ej. Spotify, WhatsApp, Netflix, Telegram, iCloud…)" aria-label="Buscar en Microsoft Store">
+            <input type="search" id="store-search-input" placeholder="Buscar en Microsoft Store (ej. Spotify, WhatsApp, Netflix, Telegram, iCloudâ€¦)" aria-label="Buscar en Microsoft Store">
           </div>
           <button type="submit" class="btn-primary" id="btn-store-search">Buscar en Store</button>
         </form>
@@ -598,18 +510,18 @@
         <div class="catalog-grid" id="grid-store"></div>
       </section>
 
-      <!-- ==================== SECCIÓN 8: PRESETS Y MIS PERFILES ==================== -->
+      <!-- ==================== SECCIÃ“N 8: PRESETS Y MIS PERFILES ==================== -->
       <section class="owner-tab-panel" id="tab-presets">
         <header class="section-header">
           <div class="section-header-copy">
             <h1 class="console-title">Perfiles</h1>
-            <p class="section-subtitle">Instala un grupo de apps y ajustes según para qué usas el PC.</p>
+            <p class="section-subtitle">Instala un grupo de apps y ajustes segÃºn para quÃ© usas el PC.</p>
           </div>
         </header>
         <div class="safety-banner" id="preset-hw-summary">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
           <div>
-            <strong>Hardware analizado:</strong> <span id="preset-hw-text">Detectando componentes del PC…</span>
+            <strong>Hardware analizado:</strong> <span id="preset-hw-text">Detectando componentes del PCâ€¦</span>
           </div>
         </div>
         <div class="preset-grid" id="preset-grid"></div>
@@ -617,50 +529,50 @@
         <div class="section-header" style="margin-top:12px;">
           <div class="section-header-copy">
             <h2 class="xh-h2">Tu perfil</h2>
-            <p class="section-subtitle">Tus programas elegidos y los ajustes de Windows que ya aplicaste. Guárdalo aquí para usarlo con un clic, o compártelo con otro PC.</p>
+            <p class="section-subtitle">Tus programas elegidos y los ajustes de Windows que ya aplicaste. GuÃ¡rdalo aquÃ­ para usarlo con un clic, o compÃ¡rtelo con otro PC.</p>
           </div>
           <div class="section-actions">
             <input type="text" class="xh-input" id="saved-profile-name" placeholder="Nombre del perfil (ej. PC Gamer)" maxlength="60" autocomplete="off">
-            <button type="button" class="btn-primary" id="btn-save-local-profile">Guardar selección</button>
+            <button type="button" class="btn-primary" id="btn-save-local-profile">Guardar selecciÃ³n</button>
           </div>
         </div>
         <div class="driver-list" id="saved-profiles-list"></div>
         <div class="section-header" style="margin-top:12px;">
           <div class="section-header-copy">
             <h2 class="xh-h2">Compartir o traer un perfil</h2>
-            <p class="section-subtitle">Genera un código (XHZ1-…), un enlace o un QR con tu selección de apps y los ajustes que ya aplicaste. Para traer un perfil, pega su código o enlace, o ábrelo desde un archivo.</p>
+            <p class="section-subtitle">Genera un cÃ³digo (XHZ1-â€¦), un enlace o un QR con tu selecciÃ³n de apps y los ajustes que ya aplicaste. Para traer un perfil, pega su cÃ³digo o enlace, o Ã¡brelo desde un archivo.</p>
           </div>
           <div class="section-actions">
             <button type="button" class="btn-secondary" id="btn-export-profile" title="Guardar perfil en un archivo JSON">Guardar como archivo</button>
-            <button type="button" class="btn-primary" id="btn-code-generate">Generar y copiar código</button>
+            <button type="button" class="btn-primary" id="btn-code-generate">Generar y copiar cÃ³digo</button>
           </div>
         </div>
         <article class="driver-card">
-          <textarea class="xh-input xh-textarea" id="code-output" rows="3" readonly placeholder="Aquí aparece tu código."></textarea>
+          <textarea class="xh-input xh-textarea" id="code-output" rows="3" readonly placeholder="AquÃ­ aparece tu cÃ³digo."></textarea>
           <div class="profile-share" id="profile-share" hidden>
-            <div class="profile-qr" id="profile-qr" aria-label="Código QR del perfil"></div>
+            <div class="profile-qr" id="profile-qr" aria-label="CÃ³digo QR del perfil"></div>
             <div class="profile-share-copy">
-              <strong>Compártelo con un enlace o un QR</strong>
-              <p class="section-subtitle">Quien lo abra con XHANNIZER0 instalado recibe el perfil para revisarlo; nada se aplica sin su confirmación. El código va después del «#», así que la web no lo recibe.</p>
+              <strong>CompÃ¡rtelo con un enlace o un QR</strong>
+              <p class="section-subtitle">Quien lo abra con XHANNIZER0 instalado recibe el perfil para revisarlo; nada se aplica sin su confirmaciÃ³n. El cÃ³digo va despuÃ©s del Â«#Â», asÃ­ que la web no lo recibe.</p>
               <div class="xh-row">
                 <button type="button" class="btn-secondary" id="btn-code-copy-link">Copiar enlace</button>
               </div>
             </div>
           </div>
           <div class="xh-row" style="margin-top:10px;">
-            <input type="text" class="xh-input" id="code-input" placeholder="Pega un código o enlace XHZ1-…" autocomplete="off" spellcheck="false" style="flex:1;">
+            <input type="text" class="xh-input" id="code-input" placeholder="Pega un cÃ³digo o enlace XHZ1-â€¦" autocomplete="off" spellcheck="false" style="flex:1;">
             <button type="button" class="btn-secondary" id="btn-code-import">Importar</button>
             <button type="button" class="btn-secondary" id="btn-import-profile" title="Cargar perfil desde un archivo JSON">Desde archivo</button>
           </div>
         </article>
       </section>
 
-      <!-- ==================== SECCIÓN 8B: AUDITORÍA WINDOWS ==================== -->
+      <!-- ==================== SECCIÃ“N 8B: AUDITORÃA WINDOWS ==================== -->
       <section class="owner-tab-panel" id="tab-windows-audit">
         <header class="section-header">
           <div class="section-header-copy">
             <h1 class="console-title">Ajustes de Windows</h1>
-            <p class="section-subtitle">Ajustes de rendimiento, privacidad y pantalla que aún no tienes activados.</p>
+            <p class="section-subtitle">Ajustes de rendimiento, privacidad y pantalla que aÃºn no tienes activados.</p>
           </div>
           <div class="section-actions">
             <button type="button" class="btn-secondary" id="btn-winaudit-rescan">Reanalizar Windows</button>
@@ -674,7 +586,7 @@
             <p>Ajustes sugeridos sin activar</p>
           </article>
           <article class="owner-metric-card tone-ok">
-            <span>Configuraciones óptimas</span>
+            <span>Configuraciones Ã³ptimas</span>
             <strong id="wa-optimal">0</strong>
             <p>Ya activas en tu Windows</p>
           </article>
@@ -687,12 +599,12 @@
         <div class="driver-list" id="winaudit-list"></div>
       </section>
 
-      <!-- ==================== SECCIÓN 8C: GESTOR DE INICIO WINDOWS ==================== -->
+      <!-- ==================== SECCIÃ“N 8C: GESTOR DE INICIO WINDOWS ==================== -->
       <section class="owner-tab-panel" id="tab-startup">
         <header class="section-header">
           <div class="section-header-copy">
             <h1 class="console-title" data-i18n="startup_title">Inicio de Windows</h1>
-            <p class="section-subtitle" data-i18n="startup_sub">Elige qué programas arrancan con Windows. Todo se puede deshacer.</p>
+            <p class="section-subtitle" data-i18n="startup_sub">Elige quÃ© programas arrancan con Windows. Todo se puede deshacer.</p>
           </div>
           <div class="section-actions">
             <button type="button" class="btn-secondary" id="btn-startup-refresh" data-i18n="refresh">Actualizar lista</button>
@@ -701,7 +613,7 @@
         <div class="driver-list" id="startup-list"></div>
       </section>
 
-      <!-- ==================== SECCIÓN 8D: ACTUALIZADOR GLOBAL ==================== -->
+      <!-- ==================== SECCIÃ“N 8D: ACTUALIZADOR GLOBAL ==================== -->
       <section class="owner-tab-panel" id="tab-upgrades">
         <header class="section-header">
           <div class="section-header-copy">
@@ -713,11 +625,11 @@
             <button type="button" class="btn-primary" id="btn-upgrades-all">Actualizar todo</button>
           </div>
         </header>
-        <div class="section-subtitle" id="upgrades-meta">Presiona «Buscar actualizaciones» para analizar todas las apps de tu PC.</div>
+        <div class="section-subtitle" id="upgrades-meta">Presiona Â«Buscar actualizacionesÂ» para analizar todas las apps de tu PC.</div>
         <div class="driver-list" id="upgrades-list"></div>
       </section>
 
-      <!-- ==================== SECCIÓN 8E: LIMPIEZA DE BLOATWARE Y RED/DNS ==================== -->
+      <!-- ==================== SECCIÃ“N 8E: LIMPIEZA DE BLOATWARE Y RED/DNS ==================== -->
       <section class="owner-tab-panel" id="tab-cleaner-net">
         <header class="section-header">
           <div class="section-header-copy">
@@ -725,14 +637,14 @@
             <p class="section-subtitle">Quita apps preinstaladas de Windows y cambia el DNS. Todo se puede deshacer.</p>
           </div>
           <div class="section-actions">
-            <button type="button" class="btn-secondary" id="btn-cleanernet-refresh">Actualizar diagnóstico</button>
+            <button type="button" class="btn-secondary" id="btn-cleanernet-refresh">Actualizar diagnÃ³stico</button>
           </div>
         </header>
 
         <div class="owner-metrics-grid">
           <article class="owner-metric-card">
             <span>Adaptador activo</span>
-            <strong id="net-adapter">Analizando…</strong>
+            <strong id="net-adapter">Analizandoâ€¦</strong>
             <p id="net-speed">--</p>
           </article>
           <article class="owner-metric-card tone-accent">
@@ -743,7 +655,7 @@
           <article class="owner-metric-card tone-ok">
             <span>Ping Cloudflare (1.1.1.1)</span>
             <strong id="net-ping-cf">--</strong>
-            <p>Latencia DNS rápida</p>
+            <p>Latencia DNS rÃ¡pida</p>
           </article>
           <article class="owner-metric-card">
             <span>Ping Google (8.8.8.8)</span>
@@ -759,15 +671,15 @@
             <button type="button" class="btn-action-small" data-net-action="dns-google">Google (8.8.8.8)</button>
             <button type="button" class="btn-action-small" data-net-action="dns-quad9">Quad9 (9.9.9.9)</button>
             <button type="button" class="btn-action-small" data-net-action="dns-adguard">AdGuard DNS</button>
-            <button type="button" class="btn-action-small" data-net-action="dns-dhcp">Restaurar Automático</button>
-            <button type="button" class="btn-action-small is-safe" data-net-action="flush-dns">Vaciar caché DNS</button>
+            <button type="button" class="btn-action-small" data-net-action="dns-dhcp">Restaurar AutomÃ¡tico</button>
+            <button type="button" class="btn-action-small is-safe" data-net-action="flush-dns">Vaciar cachÃ© DNS</button>
           </div>
         </div>
 
         <article class="driver-card dns-bench-card" id="dns-bench-card" hidden>
           <div class="driver-title-row" style="justify-content:space-between;margin-bottom:8px;">
             <strong>Comparativa de latencia DNS (3 pings paralelos)</strong>
-            <span class="section-subtitle" id="dns-bench-status">Midiendo…</span>
+            <span class="section-subtitle" id="dns-bench-status">Midiendoâ€¦</span>
           </div>
           <div class="dns-bench-list" id="dns-bench-list"></div>
         </article>
@@ -775,7 +687,7 @@
         <div class="section-header" style="margin-top:8px;">
           <div class="section-header-copy">
             <h2 class="xh-h2">Apps preinstaladas</h2>
-            <p class="section-subtitle">Solo apps preinstaladas reversibles desde Microsoft Store. Nunca toca componentes críticos del sistema.</p>
+            <p class="section-subtitle">Solo apps preinstaladas reversibles desde Microsoft Store. Nunca toca componentes crÃ­ticos del sistema.</p>
           </div>
           <div class="section-actions">
             <button type="button" class="btn-secondary is-danger" id="btn-bloat-remove-all">Eliminar bloatware detectado</button>
@@ -784,12 +696,12 @@
         <div class="catalog-grid" id="bloatware-grid"></div>
       </section>
 
-      <!-- ==================== SECCIÓN 9: CARPETAS Y DISCOS ==================== -->
+      <!-- ==================== SECCIÃ“N 9: CARPETAS Y DISCOS ==================== -->
       <section class="owner-tab-panel" id="tab-discos">
         <header class="section-header">
           <div class="section-header-copy">
             <h1 class="console-title">Carpetas y discos</h1>
-            <p class="section-subtitle">Ordena tus discos y carpetas después de formatear.</p>
+            <p class="section-subtitle">Ordena tus discos y carpetas despuÃ©s de formatear.</p>
           </div>
           <div class="section-actions">
             <button type="button" class="btn-secondary" id="btn-refresh-disks">Actualizar discos</button>
@@ -814,7 +726,7 @@
         <header class="section-header">
           <div class="section-header-copy">
             <h1 class="console-title">Chequeo de PC</h1>
-            <p class="section-subtitle">Busca los errores típicos al armar o formatear un PC: XMP/EXPO, monitor en la placa, Resizable BAR, Secure Boot y más.</p>
+            <p class="section-subtitle">Busca los errores tÃ­picos al armar o formatear un PC: XMP/EXPO, monitor en la placa, Resizable BAR, Secure Boot y mÃ¡s.</p>
           </div>
           <div class="section-actions">
             <button type="button" class="btn-primary" id="btn-pccheck-run">Analizar mi PC</button>
@@ -839,7 +751,7 @@
         </div>
         <div class="driver-list" id="pccheck-rebar"></div>
         <div class="driver-list" id="pccheck-list">
-          <article class="driver-card"><p class="section-subtitle">Presiona «Analizar mi PC». Solo lee información, no cambia nada.</p></article>
+          <article class="driver-card"><p class="section-subtitle">Presiona Â«Analizar mi PCÂ». Solo lee informaciÃ³n, no cambia nada.</p></article>
         </div>
         <div class="section-header" style="margin-top:8px;">
           <div class="section-header-copy">
@@ -852,10 +764,10 @@
         <div class="section-header" style="margin-top:8px;">
           <div class="section-header-copy">
             <h2 class="xh-h2">Asistente de BIOS</h2>
-            <p class="section-subtitle" id="bios-sub">La ruta exacta del menú para tu placa madre, solo de lo que el chequeo marcó para revisar.</p>
+            <p class="section-subtitle" id="bios-sub">La ruta exacta del menÃº para tu placa madre, solo de lo que el chequeo marcÃ³ para revisar.</p>
           </div>
           <div class="section-actions">
-            <button type="button" class="btn-secondary" id="btn-bios-all">Ver todas las guías</button>
+            <button type="button" class="btn-secondary" id="btn-bios-all">Ver todas las guÃ­as</button>
             <button type="button" class="btn-secondary is-danger" id="btn-reboot-bios">Reiniciar a la BIOS</button>
           </div>
         </div>
@@ -867,7 +779,7 @@
         <header class="section-header">
           <div class="section-header-copy">
             <h1 class="console-title">Migrar PC</h1>
-            <p class="section-subtitle">Guarda tus programas, ajustes y carpetas en un USB y restáuralos en el PC nuevo. Nunca sobrescribe archivos.</p>
+            <p class="section-subtitle">Guarda tus programas, ajustes y carpetas en un USB y restÃ¡uralos en el PC nuevo. Nunca sobrescribe archivos.</p>
           </div>
         </header>
 
@@ -884,7 +796,7 @@
         <div class="driver-list" id="mig-folders"></div>
         <div class="backup-progress-box" id="mig-progress-box" hidden>
           <div class="item-progress-head">
-            <span class="item-progress-detail" id="mig-progress-step">Preparando…</span>
+            <span class="item-progress-detail" id="mig-progress-step">Preparandoâ€¦</span>
             <span class="item-progress-pct" id="mig-progress-pct">0%</span>
           </div>
           <div class="progress-track"><div class="progress-bar" id="mig-progress-bar" style="width:0%"></div></div>
@@ -893,16 +805,16 @@
         <div class="section-header" style="margin-top:12px;">
           <div class="section-header-copy">
             <h2 class="xh-h2">2. Restaurar (en el PC nuevo)</h2>
-            <p class="section-subtitle">Abre el archivo <code>xhannizer0-migracion.json</code> de tu USB y elige qué restaurar.</p>
+            <p class="section-subtitle">Abre el archivo <code>xhannizer0-migracion.json</code> de tu USB y elige quÃ© restaurar.</p>
           </div>
           <div class="section-actions">
-            <button type="button" class="btn-secondary" id="btn-mig-open">Abrir migración</button>
-            <button type="button" class="btn-primary" id="btn-mig-restore" disabled>Restaurar selección</button>
+            <button type="button" class="btn-secondary" id="btn-mig-open">Abrir migraciÃ³n</button>
+            <button type="button" class="btn-primary" id="btn-mig-restore" disabled>Restaurar selecciÃ³n</button>
           </div>
         </div>
         <div class="driver-list" id="mig-restore-list"></div>
 
-        <p class="section-subtitle" style="margin-top:12px;">¿Solo quieres pasar tus programas y ajustes, sin carpetas? Usa «Tu perfil» en Perfiles: lo compartes con un código, un enlace o un archivo.</p>
+        <p class="section-subtitle" style="margin-top:12px;">Â¿Solo quieres pasar tus programas y ajustes, sin carpetas? Usa Â«Tu perfilÂ» en Perfiles: lo compartes con un cÃ³digo, un enlace o un archivo.</p>
       </section>
 
       <!-- ==================== MANTENIMIENTO ==================== -->
@@ -910,10 +822,10 @@
         <header class="section-header">
           <div class="section-header-copy">
             <h1 class="console-title">Mantenimiento</h1>
-            <p class="section-subtitle">Repara Windows y programa actualizaciones automáticas de tus apps.</p>
+            <p class="section-subtitle">Repara Windows y programa actualizaciones automÃ¡ticas de tus apps.</p>
           </div>
           <div class="section-actions">
-            <button type="button" class="btn-secondary" id="btn-restore-point">Crear punto de restauración</button>
+            <button type="button" class="btn-secondary" id="btn-restore-point">Crear punto de restauraciÃ³n</button>
           </div>
         </header>
 
@@ -922,8 +834,8 @@
         <article class="driver-card" style="margin-top:12px;">
           <div class="driver-top">
             <div class="driver-main">
-              <div class="driver-name">USB de instalación de Windows 11</div>
-              <div class="driver-meta"><span>Descarga la herramienta oficial de Microsoft (Media Creation Tool), verifica su firma y la abre para crear la USB. Necesitas una USB de 8 GB o más: se borrará.</span></div>
+              <div class="driver-name">USB de instalaciÃ³n de Windows 11</div>
+              <div class="driver-meta"><span>Descarga la herramienta oficial de Microsoft (Media Creation Tool), verifica su firma y la abre para crear la USB. Necesitas una USB de 8 GB o mÃ¡s: se borrarÃ¡.</span></div>
             </div>
             <div class="driver-actions">
               <button type="button" class="btn-action-small is-primary" id="btn-windows-usb">Crear USB de Windows</button>
@@ -934,17 +846,17 @@
         <div class="section-header" style="margin-top:8px;">
           <div class="section-header-copy">
             <h2 class="xh-h2">Limpieza post-formateo</h2>
-            <p class="section-subtitle">Windows.old, temporales, caché de Windows Update y de la GPU. Lo que borres aquí no va a la papelera.</p>
+            <p class="section-subtitle">Windows.old, temporales, cachÃ© de Windows Update y de la GPU. Lo que borres aquÃ­ no va a la papelera.</p>
           </div>
           <div class="section-actions">
             <button type="button" class="btn-secondary" id="btn-cleanup-scan">Analizar espacio</button>
-            <button type="button" class="btn-primary" id="btn-cleanup-run" disabled>Limpiar selección</button>
+            <button type="button" class="btn-primary" id="btn-cleanup-run" disabled>Limpiar selecciÃ³n</button>
           </div>
         </div>
         <div class="driver-list" id="cleanup-list"></div>
         <div class="backup-progress-box" id="cleanup-progress-box" hidden>
           <div class="item-progress-head">
-            <span class="item-progress-detail" id="cleanup-progress-step">Preparando…</span>
+            <span class="item-progress-detail" id="cleanup-progress-step">Preparandoâ€¦</span>
             <span class="item-progress-pct" id="cleanup-progress-pct">0%</span>
           </div>
           <div class="progress-track"><div class="progress-bar" id="cleanup-progress-bar" style="width:0%"></div></div>
@@ -952,27 +864,27 @@
 
         <div class="section-header" style="margin-top:8px;">
           <div class="section-header-copy">
-            <h2 class="xh-h2">Actualización automática de apps</h2>
+            <h2 class="xh-h2">ActualizaciÃ³n automÃ¡tica de apps</h2>
             <p class="section-subtitle">Una vez por semana Windows ejecuta <code>winget upgrade --all</code> en segundo plano. No necesita permisos de administrador y puedes desactivarlo cuando quieras.</p>
           </div>
         </div>
         <article class="driver-card">
           <div class="driver-top">
             <div class="driver-main" style="grid-column: span 2;">
-              <div class="driver-name" id="sched-status">Consultando…</div>
+              <div class="driver-name" id="sched-status">Consultandoâ€¦</div>
               <div class="driver-meta" style="gap:10px;flex-wrap:wrap;align-items:center;">
-                <label>Día
+                <label>DÃ­a
                   <select id="sched-day">
                     <option value="Sunday">Domingo</option><option value="Monday">Lunes</option><option value="Tuesday">Martes</option>
-                    <option value="Wednesday">Miércoles</option><option value="Thursday">Jueves</option><option value="Friday">Viernes</option><option value="Saturday">Sábado</option>
+                    <option value="Wednesday">MiÃ©rcoles</option><option value="Thursday">Jueves</option><option value="Friday">Viernes</option><option value="Saturday">SÃ¡bado</option>
                   </select>
                 </label>
                 <label>Hora <input type="time" id="sched-time" value="12:00"></label>
               </div>
             </div>
             <div class="driver-actions">
-              <label class="xh-switch" title="Actualización automática semanal">
-                <input type="checkbox" id="sched-toggle" aria-label="Actualización automática semanal">
+              <label class="xh-switch" title="ActualizaciÃ³n automÃ¡tica semanal">
+                <input type="checkbox" id="sched-toggle" aria-label="ActualizaciÃ³n automÃ¡tica semanal">
                 <span class="xh-switch-track"></span>
               </label>
             </div>
@@ -986,7 +898,7 @@
         <header class="section-header">
           <div class="section-header-copy">
             <h1 class="console-title">Respaldos</h1>
-            <p class="section-subtitle">Cada cambio que hace XHANNIZER0 queda en un respaldo. Desde aquí lo puedes deshacer.</p>
+            <p class="section-subtitle">Cada cambio que hace XHANNIZER0 queda en un respaldo. Desde aquÃ­ lo puedes deshacer.</p>
           </div>
           <div class="section-actions">
             <button type="button" class="btn-secondary" id="btn-open-backups-main">Abrir carpeta de respaldos</button>
@@ -1007,7 +919,7 @@
         <div class="section-header" style="margin-top:8px;">
           <div class="section-header-copy">
             <h2 class="xh-h2">Historial de acciones</h2>
-            <p class="section-subtitle">Todo lo que XHANNIZER0 cambió o instaló en este PC, del más reciente al más antiguo.</p>
+            <p class="section-subtitle">Todo lo que XHANNIZER0 cambiÃ³ o instalÃ³ en este PC, del mÃ¡s reciente al mÃ¡s antiguo.</p>
           </div>
           <div class="section-actions">
             <button type="button" class="btn-secondary" id="btn-actionlog-refresh">Actualizar</button>
@@ -1021,22 +933,22 @@
         <header class="section-header">
           <div class="section-header-copy">
             <h1 class="console-title">Rendimiento</h1>
-            <p class="section-subtitle">Mide tu PC antes y después de optimizarlo, prueba la RAM y genera un informe en PDF.</p>
+            <p class="section-subtitle">Mide tu PC antes y despuÃ©s de optimizarlo, prueba la RAM y genera un informe en PDF.</p>
           </div>
         </header>
 
         <div class="section-header">
           <div class="section-header-copy">
-            <h2 class="xh-h2">Antes y después</h2>
-            <p class="section-subtitle">Mide «Antes» recién formateado o antes de optimizar; después usa XHANNIZER0 y mide «Después». Para comparar bien, mide cada vez unos minutos después de encender el PC.</p>
+            <h2 class="xh-h2">Antes y despuÃ©s</h2>
+            <p class="section-subtitle">Mide Â«AntesÂ» reciÃ©n formateado o antes de optimizar; despuÃ©s usa XHANNIZER0 y mide Â«DespuÃ©sÂ». Para comparar bien, mide cada vez unos minutos despuÃ©s de encender el PC.</p>
           </div>
           <div class="section-actions">
-            <button type="button" class="btn-secondary" id="btn-bench-baseline">Medir «Antes»</button>
-            <button type="button" class="btn-primary" id="btn-bench-after">Medir «Después»</button>
+            <button type="button" class="btn-secondary" id="btn-bench-baseline">Medir Â«AntesÂ»</button>
+            <button type="button" class="btn-primary" id="btn-bench-after">Medir Â«DespuÃ©sÂ»</button>
           </div>
         </div>
         <article class="driver-card bench-card" id="bench-card">
-          <p class="section-subtitle">Todavía no hay mediciones.</p>
+          <p class="section-subtitle">TodavÃ­a no hay mediciones.</p>
         </article>
         <div class="xh-row" style="justify-content:flex-end;">
           <button type="button" class="btn-secondary" id="btn-bench-share" disabled>Guardar como imagen</button>
@@ -1045,10 +957,10 @@
         <div class="section-header" style="margin-top:8px;">
           <div class="section-header-copy">
             <h2 class="xh-h2">Prueba de estabilidad</h2>
-            <p class="section-subtitle">Llena parte de la RAM con patrones y los verifica desde todos los núcleos; al final revisa si Windows registró errores de hardware (WHEA). Úsala después de activar XMP/EXPO. Es una prueba rápida: no reemplaza a MemTest86.</p>
+            <p class="section-subtitle">Llena parte de la RAM con patrones y los verifica desde todos los nÃºcleos; al final revisa si Windows registrÃ³ errores de hardware (WHEA). Ãšsala despuÃ©s de activar XMP/EXPO. Es una prueba rÃ¡pida: no reemplaza a MemTest86.</p>
           </div>
           <div class="section-actions">
-            <label class="section-subtitle">Duración
+            <label class="section-subtitle">DuraciÃ³n
               <select class="xh-field-select" id="stab-min">
                 <option value="2">2 min</option><option value="5">5 min</option><option value="10" selected>10 min</option><option value="20">20 min</option><option value="30">30 min</option>
               </select>
@@ -1059,7 +971,7 @@
         </div>
         <div class="backup-progress-box" id="stab-progress-box" hidden>
           <div class="item-progress-head">
-            <span class="item-progress-detail" id="stab-progress-step">Preparando…</span>
+            <span class="item-progress-detail" id="stab-progress-step">Preparandoâ€¦</span>
             <span class="item-progress-pct" id="stab-progress-pct">0%</span>
           </div>
           <div class="progress-track"><div class="progress-bar" id="stab-progress-bar" style="width:0%"></div></div>
@@ -1069,21 +981,21 @@
         <div id="tech-report-section">
           <div class="section-header" style="margin-top:8px;">
             <div class="section-header-copy">
-              <h2 class="xh-h2">Modo técnico: informe para el cliente</h2>
-              <p class="section-subtitle">Un PDF con el equipo, el chequeo, el antes y después, el trabajo realizado y los programas instalados, listo para firmar.</p>
+              <h2 class="xh-h2">Modo tÃ©cnico: informe para el cliente</h2>
+              <p class="section-subtitle">Un PDF con el equipo, el chequeo, el antes y despuÃ©s, el trabajo realizado y los programas instalados, listo para firmar.</p>
             </div>
           </div>
           <article class="driver-card">
             <div class="report-form">
               <label>Cliente<input type="text" class="xh-input" id="rep-client" maxlength="80"></label>
-              <label>Técnico<input type="text" class="xh-input" id="rep-tech" maxlength="80"></label>
+              <label>TÃ©cnico<input type="text" class="xh-input" id="rep-tech" maxlength="80"></label>
               <label>Negocio<input type="text" class="xh-input" id="rep-business" maxlength="80" placeholder="Opcional"></label>
               <label>Trabajo incluido
                 <select class="xh-field-select" id="rep-since" style="margin-left:0;">
-                  <option value="day">Últimas 24 horas</option><option value="week">Últimos 7 días</option><option value="all">Todo el historial</option>
+                  <option value="day">Ãšltimas 24 horas</option><option value="week">Ãšltimos 7 dÃ­as</option><option value="all">Todo el historial</option>
                 </select>
               </label>
-              <label class="report-notes">Observaciones<textarea class="xh-input xh-textarea" id="rep-notes" rows="3" maxlength="3000" placeholder="Ej.: se cambió la pasta térmica, se recomienda ampliar a 32 GB de RAM…"></textarea></label>
+              <label class="report-notes">Observaciones<textarea class="xh-input xh-textarea" id="rep-notes" rows="3" maxlength="3000" placeholder="Ej.: se cambiÃ³ la pasta tÃ©rmica, se recomienda ampliar a 32 GB de RAMâ€¦"></textarea></label>
             </div>
             <div class="xh-row" style="justify-content:flex-end;margin-top:10px;">
               <button type="button" class="btn-primary" id="btn-report-pdf">Generar informe PDF</button>
@@ -1097,7 +1009,7 @@
         <header class="section-header">
           <div class="section-header-copy">
             <h1 class="console-title">Ajustes</h1>
-            <p class="section-subtitle">Personaliza el aspecto, idioma, modo técnico, perfiles y datos de XHANNIZER0.</p>
+            <p class="section-subtitle">Personaliza el aspecto, idioma, modo tÃ©cnico, perfiles y datos de XHANNIZER0.</p>
           </div>
         </header>
 
@@ -1109,14 +1021,14 @@
                 <p class="section-subtitle">Traduce toda la app, ventanas de Windows, novedades e informe PDF.</p>
               </div>
               <div class="xh-segmented" role="group" aria-label="Idioma">
-                <button type="button" class="xh-seg-btn" data-settings-lang="es">Español</button>
+                <button type="button" class="xh-seg-btn" data-settings-lang="es">EspaÃ±ol</button>
                 <button type="button" class="xh-seg-btn" data-settings-lang="en">English</button>
               </div>
             </div>
             <div class="settings-row">
               <div>
                 <strong>Apariencia</strong>
-                <p class="section-subtitle">Cambia entre modo oscuro y modo claro translúcido.</p>
+                <p class="section-subtitle">Cambia entre modo oscuro y modo claro translÃºcido.</p>
               </div>
               <div class="xh-segmented" role="group" aria-label="Apariencia">
                 <button type="button" class="xh-seg-btn" data-settings-theme="dark">Oscuro</button>
@@ -1126,17 +1038,17 @@
             <div class="settings-row">
               <div>
                 <strong>Modo ligero (bajo consumo)</strong>
-                <p class="section-subtitle" id="settings-lite-hint">Desactiva blur, sombras y animaciones 3D para máxima fluidez en PCs modestas.</p>
+                <p class="section-subtitle" id="settings-lite-hint">Desactiva blur, sombras y animaciones 3D para mÃ¡xima fluidez en PCs modestas.</p>
               </div>
               <div class="xh-segmented" role="group" aria-label="Modo ligero">
-                <button type="button" class="xh-seg-btn" data-settings-lite="auto">Automático</button>
+                <button type="button" class="xh-seg-btn" data-settings-lite="auto">AutomÃ¡tico</button>
                 <button type="button" class="xh-seg-btn" data-settings-lite="on">Activado</button>
                 <button type="button" class="xh-seg-btn" data-settings-lite="off">Desactivado</button>
               </div>
             </div>
             <div class="settings-row">
               <div>
-                <strong>Modo técnico</strong>
+                <strong>Modo tÃ©cnico</strong>
                 <p class="section-subtitle">Muestra el generador de informe PDF para clientes en Rendimiento e informe.</p>
               </div>
               <label class="xh-switch">
@@ -1147,7 +1059,7 @@
             <div class="settings-row">
               <div>
                 <strong>Notificaciones de Windows</strong>
-                <p class="section-subtitle">Avisa con una notificación nativa cuando termina una instalación, reparación o prueba mientras la app está minimizada.</p>
+                <p class="section-subtitle">Avisa con una notificaciÃ³n nativa cuando termina una instalaciÃ³n, reparaciÃ³n o prueba mientras la app estÃ¡ minimizada.</p>
               </div>
               <label class="xh-switch">
                 <input type="checkbox" id="toggle-win-notify" checked>
@@ -1162,12 +1074,12 @@
                 <strong>Asistente de bienvenida</strong>
                 <p class="section-subtitle">Vuelve a elegir idioma, datos del equipo y uso recomendado.</p>
               </div>
-              <button type="button" class="btn-secondary" id="btn-settings-setup">Configuración inicial</button>
+              <button type="button" class="btn-secondary" id="btn-settings-setup">ConfiguraciÃ³n inicial</button>
             </div>
             <div class="settings-row">
               <div>
                 <strong>Datos y respaldos</strong>
-                <p class="section-subtitle">Abre las carpetas locales donde XHANNIZER0 guarda respaldos y configuración.</p>
+                <p class="section-subtitle">Abre las carpetas locales donde XHANNIZER0 guarda respaldos y configuraciÃ³n.</p>
               </div>
               <div class="xh-row">
                 <button type="button" class="btn-secondary" id="btn-settings-backups">Abrir respaldos</button>
@@ -1180,12 +1092,12 @@
             <div class="settings-row">
               <div>
                 <strong>Atajos de teclado</strong>
-                <p class="section-subtitle">Navega más rápido por la aplicación sin soltar el teclado.</p>
+                <p class="section-subtitle">Navega mÃ¡s rÃ¡pido por la aplicaciÃ³n sin soltar el teclado.</p>
               </div>
             </div>
             <div class="shortcuts-list">
               <div class="shortcut-item"><span>Buscar o ejecutar comando (Spotlight)</span><kbd>Ctrl + K</kbd></div>
-              <div class="shortcut-item"><span>Cambiar entre secciones principales</span><kbd>Ctrl + 1…9</kbd></div>
+              <div class="shortcut-item"><span>Cambiar entre secciones principales</span><kbd>Ctrl + 1â€¦9</kbd></div>
               <div class="shortcut-item"><span>Abrir Ajustes</span><kbd>Ctrl + ,</kbd></div>
               <div class="shortcut-item"><span>Cerrar modal o panel activo</span><kbd>Esc</kbd></div>
             </div>
@@ -1200,20 +1112,20 @@
             <img src="../../assets/icon.svg" width="64" height="64" alt="">
             <div>
               <h1 class="console-title">XHANNIZER0</h1>
-              <p class="section-subtitle" id="about-version">Versión —</p>
+              <p class="section-subtitle" id="about-version">VersiÃ³n â€”</p>
             </div>
           </div>
           <div class="section-actions">
-            <button type="button" class="btn-secondary" id="btn-about-update">Buscar actualización</button>
-            <button type="button" class="btn-secondary" id="btn-about-setup">Configuración inicial</button>
+            <button type="button" class="btn-secondary" id="btn-about-update">Buscar actualizaciÃ³n</button>
+            <button type="button" class="btn-secondary" id="btn-about-setup">ConfiguraciÃ³n inicial</button>
           </div>
         </header>
-        <p class="section-subtitle">Una app gratuita de <strong>xhanni (Xhanni Studios)</strong>, un estudio pequeño de software en Chile. Hacemos herramientas simples, rápidas y bonitas, y detrás de cada una hay alguien que responde.</p>
+        <p class="section-subtitle">Una app gratuita de <strong>xhanni (Xhanni Studios)</strong>, un estudio pequeÃ±o de software en Chile. Hacemos herramientas simples, rÃ¡pidas y bonitas, y detrÃ¡s de cada una hay alguien que responde.</p>
 
         <div class="catalog-grid about-grid">
           <article class="app-card">
-            <div class="app-card-head"><strong>¿Algo no funciona?</strong></div>
-            <p class="app-card-desc">Guarda un diagnóstico (.zip) y abre el Discord oficial para crear un ticket. Te responde quien hizo la app. El archivo incluye el nombre del equipo: revísalo antes de compartirlo.</p>
+            <div class="app-card-head"><strong>Â¿Algo no funciona?</strong></div>
+            <p class="app-card-desc">Guarda un diagnÃ³stico (.zip) y abre el Discord oficial para crear un ticket. Te responde quien hizo la app. El archivo incluye el nombre del equipo: revÃ­salo antes de compartirlo.</p>
             <button type="button" class="btn-action-small is-primary" id="btn-about-report">Reportar un problema</button>
           </article>
           <article class="app-card">
@@ -1223,36 +1135,36 @@
           </article>
           <article class="app-card">
             <div class="app-card-head"><strong>Privacidad</strong></div>
-            <p class="app-card-desc">Sin cuentas, sin publicidad y sin telemetría. Todo lo que guarda la app queda en tu PC.</p>
+            <p class="app-card-desc">Sin cuentas, sin publicidad y sin telemetrÃ­a. Todo lo que guarda la app queda en tu PC.</p>
             <div class="xh-row">
-              <button type="button" class="btn-action-small is-ghost" data-about-link="privacy">Leer la política</button>
+              <button type="button" class="btn-action-small is-ghost" data-about-link="privacy">Leer la polÃ­tica</button>
               <button type="button" class="btn-action-small is-ghost" id="btn-about-data">Abrir datos de la app</button>
             </div>
           </article>
           <article class="app-card">
-            <div class="app-card-head"><strong>Código abierto</strong></div>
-            <p class="app-card-desc">Licencia GNU GPLv3. Revisa el código, propone ideas o mira qué cambió en cada versión.</p>
+            <div class="app-card-head"><strong>CÃ³digo abierto</strong></div>
+            <p class="app-card-desc">Licencia GNU GPLv3. Revisa el cÃ³digo, propone ideas o mira quÃ© cambiÃ³ en cada versiÃ³n.</p>
             <div class="xh-row">
               <button type="button" class="btn-action-small is-ghost" data-about-link="github">GitHub</button>
               <button type="button" class="btn-action-small is-ghost" data-about-link="changelog">Novedades</button>
             </div>
           </article>
           <article class="app-card">
-            <div class="app-card-head"><strong>¿Necesitas algo a medida?</strong></div>
-            <p class="app-card-desc">xhanni también hace Allmighty, el bot que administra tu Discord, además de bots, sitios web y proyectos de ciberseguridad a medida.</p>
+            <div class="app-card-head"><strong>Â¿Necesitas algo a medida?</strong></div>
+            <p class="app-card-desc">xhanni tambiÃ©n hace Allmighty, el bot que administra tu Discord, ademÃ¡s de bots, sitios web y proyectos de ciberseguridad a medida.</p>
             <div class="xh-row">
               <button type="button" class="btn-action-small is-ghost" data-about-link="web">xhannistudios.org</button>
               <button type="button" class="btn-action-small is-ghost" data-about-link="team">Conocer al equipo</button>
             </div>
           </article>
         </div>
-        <p class="section-subtitle about-legal">XHANNIZER0 se entrega sin garantías (licencia GNU GPLv3): úsala bajo tu responsabilidad y mantén tus respaldos. Las marcas mencionadas pertenecen a sus dueños.</p>
+        <p class="section-subtitle about-legal">XHANNIZER0 se entrega sin garantÃ­as (licencia GNU GPLv3): Ãºsala bajo tu responsabilidad y mantÃ©n tus respaldos. Las marcas mencionadas pertenecen a sus dueÃ±os.</p>
       </section>
     </main>
   </div>
 
   <!-- Floating Batch Dock (animado con spring physics) -->
-  <div id="xh-batch-dock" role="region" aria-label="Instalación por lote">
+  <div id="xh-batch-dock" role="region" aria-label="InstalaciÃ³n por lote">
     <div class="batch-summary">
       <span class="batch-count-pill" id="batch-count">0</span>
       <div>
@@ -1261,7 +1173,7 @@
       </div>
     </div>
     <button type="button" class="btn-action-small is-ghost" id="btn-batch-clear">Limpiar</button>
-    <button type="button" class="btn-primary" id="btn-batch-install">Instalar selección</button>
+    <button type="button" class="btn-primary" id="btn-batch-install">Instalar selecciÃ³n</button>
   </div>
 
   <!-- Modal Obligatorio de Copia de Seguridad (Apple Sheet) -->
@@ -1278,7 +1190,7 @@
       </div>
 
       <div class="backup-target-box">
-        <span>Acción solicitada</span>
+        <span>AcciÃ³n solicitada</span>
         <strong id="backup-target-label">--</strong>
         <div id="backup-target-detail" style="color: var(--label-2);"></div>
       </div>
@@ -1289,18 +1201,18 @@
         </span>
         <span>
           <strong>Crear un respaldo antes de seguir (obligatorio)</strong>
-          <small>Se guardará un respaldo verificado de drivers / estructura de carpetas en tu carpeta segura <code>XhanniBackups\XHANNIZER0</code> antes de ejecutar el cambio.</small>
+          <small>Se guardarÃ¡ un respaldo verificado de drivers / estructura de carpetas en tu carpeta segura <code>XhanniBackups\XHANNIZER0</code> antes de ejecutar el cambio.</small>
         </span>
       </label>
 
       <label class="mig-check-row backup-rp-row">
         <input type="checkbox" id="backup-rp-checkbox">
-        <span>También crear un punto de restauración de Windows <small>(pide permiso de administrador)</small></span>
+        <span>TambiÃ©n crear un punto de restauraciÃ³n de Windows <small>(pide permiso de administrador)</small></span>
       </label>
 
       <div class="backup-progress-box" id="backup-progress-box" hidden>
         <div class="item-progress-head">
-          <span class="item-progress-detail" id="backup-progress-step">Preparando respaldo…</span>
+          <span class="item-progress-detail" id="backup-progress-step">Preparando respaldoâ€¦</span>
           <span class="item-progress-pct" id="backup-progress-pct">0%</span>
         </div>
         <div class="progress-track">
@@ -1315,11 +1227,11 @@
     </div>
   </div>
 
-  <!-- Panel derecho deslizante: Auditoría de Descargas y Procedencia -->
-  <aside id="xh-audit-drawer" aria-label="Auditoría de descargas y procedencia" aria-hidden="true">
+  <!-- Panel derecho deslizante: AuditorÃ­a de Descargas y Procedencia -->
+  <aside id="xh-audit-drawer" aria-label="AuditorÃ­a de descargas y procedencia" aria-hidden="true">
     <div class="audit-drawer-head">
       <div>
-        <h3>Auditoría de Descargas</h3>
+        <h3>AuditorÃ­a de Descargas</h3>
         <p class="audit-drawer-sub">Procedencia verificada y progreso en vivo</p>
       </div>
       <button type="button" class="btn-action-small is-ghost" id="btn-audit-close">Cerrar</button>
@@ -1327,7 +1239,7 @@
     <div class="audit-drawer-list" id="xh-audit-list">
       <div class="audit-entry">
         <strong>Sin descargas recientes</strong>
-        <span class="section-subtitle">Cuando instales apps, drivers o emuladores verás aquí su canal oficial, URL/ID exacto y progreso en tiempo real.</span>
+        <span class="section-subtitle">Cuando instales apps, drivers o emuladores verÃ¡s aquÃ­ su canal oficial, URL/ID exacto y progreso en tiempo real.</span>
       </div>
     </div>
     <div class="audit-drawer-foot">
@@ -1335,7 +1247,7 @@
     </div>
   </aside>
 
-  <!-- Modal de Confirmación con 2 Opciones para Drivers (XHANNIZER0 vs App Oficial) -->
+  <!-- Modal de ConfirmaciÃ³n con 2 Opciones para Drivers (XHANNIZER0 vs App Oficial) -->
   <div id="xh-driver-confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="drv-confirm-title" aria-hidden="true">
     <div class="backup-sheet" id="xh-driver-confirm-sheet">
       <div class="backup-sheet-head">
@@ -1343,8 +1255,8 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
         </div>
         <div>
-          <h2 id="drv-confirm-title">¿Estás seguro de realizar esta instalación?</h2>
-          <p id="drv-confirm-desc">Elige si deseas instalar el controlador directamente desde XHANNIZER0 o mediante la aplicación oficial del fabricante.</p>
+          <h2 id="drv-confirm-title">Â¿EstÃ¡s seguro de realizar esta instalaciÃ³n?</h2>
+          <p id="drv-confirm-desc">Elige si deseas instalar el controlador directamente desde XHANNIZER0 o mediante la aplicaciÃ³n oficial del fabricante.</p>
         </div>
       </div>
 
@@ -1357,16 +1269,16 @@
       <div class="driver-choice-grid">
         <button type="button" class="driver-choice-card" id="btn-drv-choice-app">
           <div>
-            <strong>1. Instalar a través de XHANNIZER0</strong>
-            <small>Descarga e instalación automática dentro de la app sin abrir el navegador.</small>
+            <strong>1. Instalar a travÃ©s de XHANNIZER0</strong>
+            <small>Descarga e instalaciÃ³n automÃ¡tica dentro de la app sin abrir el navegador.</small>
           </div>
-          <span class="pill-badge is-recommended">Automático</span>
+          <span class="pill-badge is-recommended">AutomÃ¡tico</span>
         </button>
 
         <button type="button" class="driver-choice-card" id="btn-drv-choice-official">
           <div>
             <strong id="drv-choice-official-title">2. Actualizar con la app oficial del fabricante</strong>
-            <small id="drv-choice-official-sub">Abre la aplicación oficial detectada en tu equipo.</small>
+            <small id="drv-choice-official-sub">Abre la aplicaciÃ³n oficial detectada en tu equipo.</small>
           </div>
           <span class="pill-badge is-ok" id="drv-choice-official-badge">Detectada</span>
         </button>
@@ -1389,16 +1301,16 @@
       <section class="setup-step" data-step="1">
         <img class="setup-logo" src="../../assets/icon.svg" width="64" height="64" alt="">
         <h2 id="setup-title">Bienvenido a XHANNIZER0</h2>
-        <p class="setup-lead">Deja Windows listo después de formatear: drivers oficiales, tus programas, ajustes y limpieza en un solo lugar.</p>
+        <p class="setup-lead">Deja Windows listo despuÃ©s de formatear: drivers oficiales, tus programas, ajustes y limpieza en un solo lugar.</p>
         <ul class="setup-points">
           <li>Todo sale de fuentes oficiales y verificadas.</li>
           <li>Antes de cambiar algo se crea un respaldo que puedes deshacer.</li>
-          <li>Sin cuentas, sin publicidad y sin telemetría.</li>
+          <li>Sin cuentas, sin publicidad y sin telemetrÃ­a.</li>
         </ul>
         <div class="setup-lang">
           <span>Idioma</span>
           <div class="owner-filter-chips" role="group" aria-label="Idioma">
-            <button type="button" class="owner-filter-chip" data-setup-lang="es">Español</button>
+            <button type="button" class="owner-filter-chip" data-setup-lang="es">EspaÃ±ol</button>
             <button type="button" class="owner-filter-chip" data-setup-lang="en">English</button>
           </div>
         </div>
@@ -1410,16 +1322,16 @@
       <!-- Paso 2: datos del PC -->
       <section class="setup-step" data-step="2" hidden>
         <h2>Tu PC</h2>
-        <p class="setup-lead">XHANNIZER0 puede detectarlo solo, o puedes escribirlo tú si ya lo sabes.</p>
-        <div class="setup-mode" role="radiogroup" aria-label="Cómo cargar los datos del PC">
+        <p class="setup-lead">XHANNIZER0 puede detectarlo solo, o puedes escribirlo tÃº si ya lo sabes.</p>
+        <div class="setup-mode" role="radiogroup" aria-label="CÃ³mo cargar los datos del PC">
           <button type="button" class="setup-mode-card" data-setup-mode="auto" role="radio">
-            <strong>Detectar automáticamente</strong>
+            <strong>Detectar automÃ¡ticamente</strong>
             <small>Lee el procesador, la tarjeta de video, la RAM y Windows de tu PC.</small>
             <span class="pill-badge is-recommended">Recomendado</span>
           </button>
           <button type="button" class="setup-mode-card" data-setup-mode="manual" role="radio">
             <strong>Escribirlo yo</strong>
-            <small>Para cuando conoces tus piezas o la detección no las reconoce bien.</small>
+            <small>Para cuando conoces tus piezas o la detecciÃ³n no las reconoce bien.</small>
           </button>
         </div>
         <div class="setup-form" id="setup-form">
@@ -1438,7 +1350,7 @@
           </label>
           <label>Memoria RAM
             <select class="xh-input" id="setup-ram">
-              <option value="">No sé</option>
+              <option value="">No sÃ©</option>
               <option value="4">4 GB</option>
               <option value="8">8 GB</option>
               <option value="16">16 GB</option>
@@ -1448,52 +1360,52 @@
             </select>
           </label>
         </div>
-        <p class="setup-note">Los drivers siempre se buscan con la detección real del hardware, para no instalar uno equivocado.</p>
+        <p class="setup-note">Los drivers siempre se buscan con la detecciÃ³n real del hardware, para no instalar uno equivocado.</p>
         <div class="setup-actions">
-          <button type="button" class="btn-secondary" data-setup-next="1">Atrás</button>
+          <button type="button" class="btn-secondary" data-setup-next="1">AtrÃ¡s</button>
           <button type="button" class="btn-primary" data-setup-next="3" id="setup-step2-next">Continuar</button>
         </div>
       </section>
 
       <!-- Paso 3: uso del PC -->
       <section class="setup-step" data-step="3" hidden>
-        <h2>¿Para qué usas el PC?</h2>
-        <p class="setup-lead">Te recomendamos los programas que más se usan para eso. Puedes cambiarlo cuando quieras.</p>
+        <h2>Â¿Para quÃ© usas el PC?</h2>
+        <p class="setup-lead">Te recomendamos los programas que mÃ¡s se usan para eso. Puedes cambiarlo cuando quieras.</p>
         <div class="setup-uses" role="radiogroup" aria-label="Uso del PC">
           <button type="button" class="setup-use" data-setup-use="gaming" role="radio"><strong>Juegos</strong><small>Tiendas de juegos, Discord y lo necesario para jugar.</small></button>
-          <button type="button" class="setup-use" data-setup-use="office" role="radio"><strong>Trabajo u oficina</strong><small>Ofimática, PDF y productividad.</small></button>
+          <button type="button" class="setup-use" data-setup-use="office" role="radio"><strong>Trabajo u oficina</strong><small>OfimÃ¡tica, PDF y productividad.</small></button>
           <button type="button" class="setup-use" data-setup-use="school" role="radio"><strong>Estudios</strong><small>Clases, documentos y videollamadas.</small></button>
-          <button type="button" class="setup-use" data-setup-use="dev" role="radio"><strong>Programación</strong><small>Editores, Git y entornos de desarrollo.</small></button>
-          <button type="button" class="setup-use" data-setup-use="general" role="radio"><strong>Uso general</strong><small>Navegar, música y videos.</small></button>
+          <button type="button" class="setup-use" data-setup-use="dev" role="radio"><strong>ProgramaciÃ³n</strong><small>Editores, Git y entornos de desarrollo.</small></button>
+          <button type="button" class="setup-use" data-setup-use="general" role="radio"><strong>Uso general</strong><small>Navegar, mÃºsica y videos.</small></button>
         </div>
         <div class="setup-actions">
-          <button type="button" class="btn-secondary" data-setup-next="2">Atrás</button>
+          <button type="button" class="btn-secondary" data-setup-next="2">AtrÃ¡s</button>
           <button type="button" class="btn-primary" id="setup-finish">Terminar</button>
         </div>
       </section>
     </div>
   </div>
 
-  <!-- Actualización: ventana superpuesta mientras se instala la versión nueva -->
+  <!-- ActualizaciÃ³n: ventana superpuesta mientras se instala la versiÃ³n nueva -->
   <div class="xh-overlay" id="xh-update-overlay" role="dialog" aria-modal="true" aria-labelledby="update-ov-title" hidden>
     <div class="xh-overlay-sheet update-sheet">
       <div class="update-spinner" id="update-ov-spinner" aria-hidden="true"></div>
-      <h2 id="update-ov-title">Actualización lista</h2>
-      <p class="setup-lead" id="update-ov-desc">La versión nueva ya se descargó.</p>
+      <h2 id="update-ov-title">ActualizaciÃ³n lista</h2>
+      <p class="setup-lead" id="update-ov-desc">La versiÃ³n nueva ya se descargÃ³.</p>
       <div class="progress-track" id="update-ov-track" hidden><div class="progress-bar" id="update-ov-bar" style="width:0%"></div></div>
       <div class="setup-actions" id="update-ov-actions">
-        <button type="button" class="btn-secondary" id="update-ov-later">Más tarde</button>
+        <button type="button" class="btn-secondary" id="update-ov-later">MÃ¡s tarde</button>
         <button type="button" class="btn-primary" id="update-ov-now">Reiniciar y actualizar</button>
       </div>
     </div>
   </div>
 
-  <!-- Perfil recibido (código o enlace): se revisa antes de agregar nada -->
+  <!-- Perfil recibido (cÃ³digo o enlace): se revisa antes de agregar nada -->
   <div class="xh-overlay" id="xh-profile-review" role="dialog" aria-modal="true" aria-labelledby="profile-review-title" hidden>
     <div class="xh-overlay-sheet profile-review-sheet">
       <span class="pill-badge is-recommended">Perfil recibido</span>
       <h2 id="profile-review-title">Perfil compartido</h2>
-      <p class="setup-lead">Revisa lo que trae. Al agregarlo, las apps pasan a tu selección y los ajustes se aplican después de un respaldo verificado.</p>
+      <p class="setup-lead">Revisa lo que trae. Al agregarlo, las apps pasan a tu selecciÃ³n y los ajustes se aplican despuÃ©s de un respaldo verificado.</p>
       <h3 class="profile-review-head" id="profile-review-apps-head">Apps</h3>
       <ul class="profile-review-list" id="profile-review-apps"></ul>
       <h3 class="profile-review-head" id="profile-review-settings-head">Ajustes de Windows</h3>
@@ -1505,7 +1417,7 @@
     </div>
   </div>
 
-  <!-- Novedades después de actualizar -->
+  <!-- Novedades despuÃ©s de actualizar -->
   <div class="xh-overlay" id="xh-whats-new" role="dialog" aria-modal="true" aria-labelledby="whats-new-title" hidden>
     <div class="xh-overlay-sheet whats-new-sheet">
       <span class="pill-badge is-ok" id="whats-new-badge">Actualizado</span>
@@ -1518,18 +1430,18 @@
   </div>
 
   <!-- Buscador Global tipo Spotlight (Ctrl + K) -->
-  <div id="xh-spotlight-backdrop" role="dialog" aria-modal="true" aria-label="Búsqueda global Spotlight" aria-hidden="true">
+  <div id="xh-spotlight-backdrop" role="dialog" aria-modal="true" aria-label="BÃºsqueda global Spotlight" aria-hidden="true">
     <div class="spotlight-box" id="xh-spotlight-box">
       <div class="spotlight-input-row">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" id="spotlight-input" placeholder="Buscar apps, emuladores, drivers o ajustes de Windows…" autocomplete="off">
+        <input type="search" id="spotlight-input" placeholder="Buscar apps, emuladores, drivers o ajustes de Windowsâ€¦" autocomplete="off">
         <span class="spotlight-kbd">ESC</span>
       </div>
       <div class="spotlight-results" id="spotlight-results"></div>
     </div>
   </div>
 
-  <!-- Toast de confirmación sutil -->
+  <!-- Toast de confirmaciÃ³n sutil -->
   <div id="xh-toast" role="status" aria-live="polite"></div>
 
   <script src="js/spring.js"></script>
