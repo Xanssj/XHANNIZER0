@@ -92,6 +92,12 @@
     'Acerca de y soporte': 'About & support',
     // Leyenda flotante de la navegación horizontal
     'Qué hace esta opción': 'What this option does',
+    'Ir al inicio': 'Go to home',
+    'Estado del equipo': 'System status',
+    '¿Qué quieres hacer?': 'What do you want to do?',
+    'Pasa el cursor sobre una opción para ver qué hace antes de ejecutarla.': 'Hover over an option to see what it does before you run it.',
+    'Qué hace': 'What it does',
+    'Todas las opciones están disponibles. Pasa el mouse para ver qué hace cada una.': 'All options are available. Hover to see what each one does.',
     'Resumen': 'Overview',
     'Drivers': 'Drivers',
     'Catálogo': 'Catalog',

@@ -569,15 +569,19 @@ body.has-modal .console {
 #xh-titlebar::after { inset: 0 0 -10px 0; }
 #xh-batch-dock { left: 50%; }
 
-/* ---------- Inicio: mosaicos horizontales, una sola selección ---------- */
-.home-launcher { margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--sep); }
-.home-launcher-head { margin-bottom: 14px; }
+/* ---------- Inicio: todas las opciones visibles, detección abajo ---------- */
+.home-launcher { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--sep); }
+.home-launcher-head { margin-bottom: 12px; }
 .home-launcher-kicker { display: block; font-size: 13px; font-weight: 600; color: var(--label); }
 .home-launcher-sub { margin: 4px 0 0; font-size: 12px; color: var(--label-2); }
 .home-launcher-scroll { display: flex; gap: 16px 20px; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 10px; scroll-snap-type: x proximity; }
-.home-launcher-scroll::-webkit-scrollbar { height: 8px; }
+.home-launcher-scroll::-webkit-scrollbar { height: 0; }
 .home-group { flex: 0 0 auto; scroll-snap-align: start; }
 .home-group .owner-sidebar-menu { flex-wrap: nowrap; }
+.home-legend-strip { display: flex; align-items: baseline; gap: 10px; min-height: 20px; padding: 10px 2px 0; border-top: 1px solid var(--sep); color: var(--label-2); }
+.home-legend-label { flex: 0 0 auto; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--label-3); }
+.home-legend-text { margin: 0; font-size: 12px; line-height: 17px; color: var(--label-2); }
+.home-status-row { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin: 0 0 18px; padding: 10px 12px; border: 0.5px solid var(--sep); border-radius: var(--r-sm); background: var(--card); }
 
 @media (max-width: 900px) {
   .console-side { flex-wrap: wrap; }

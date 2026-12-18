@@ -1039,29 +1039,36 @@
     }
   }
 
-  // Leyenda flotante: solo escucha hover/focus, no interviene en la navegación ni en los eventos existentes.
+  // Leyenda: franja fija en Inicio (hover/focus) + panel flotante como respaldo en otras vistas.
   function initHoverLegend() {
     const panel = $('#xh-hover-legend');
-    if (!panel) return;
     const titleEl = $('#xh-hover-legend-title');
     const descEl = $('#xh-hover-legend-desc');
+    const strip = $('#home-legend-text');
+    const stripDefault = 'Pasa el cursor sobre una opción para ver qué hace antes de ejecutarla.';
 
     const show = (btn) => {
       const title = btn.dataset.legendTitle || '';
       const desc = btn.dataset.legendDesc || '';
       if (!title && !desc) return;
       // Texto en español: XhI18n lo traduce al vuelo y restaura el original al volver a español.
-      if (titleEl) titleEl.textContent = title;
-      if (descEl) descEl.textContent = desc;
-      panel.classList.add('is-visible');
-      panel.setAttribute('aria-hidden', 'false');
+      if (strip) strip.textContent = desc || title;
+      if (panel) {
+        if (titleEl) titleEl.textContent = title;
+        if (descEl) descEl.textContent = desc;
+        panel.classList.add('is-visible');
+        panel.setAttribute('aria-hidden', 'false');
+      }
     };
     const hide = () => {
-      panel.classList.remove('is-visible');
-      panel.setAttribute('aria-hidden', 'true');
+      if (strip) strip.textContent = stripDefault;
+      if (panel) {
+        panel.classList.remove('is-visible');
+        panel.setAttribute('aria-hidden', 'true');
+      }
     };
 
-    $$('#sidebar-nav [data-legend-title], .side-foot-nav [data-legend-title]').forEach((btn) => {
+    $('#sidebar-nav [data-legend-title], .side-foot-nav [data-legend-title], [data-go-home][data-legend-title]').forEach((btn) => {
       btn.addEventListener('mouseenter', () => show(btn));
       btn.addEventListener('mouseleave', hide);
       btn.addEventListener('focus', () => show(btn));

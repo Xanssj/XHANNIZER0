@@ -21,6 +21,12 @@
     // ---------- Barra lateral y generales
     // Leyenda flotante de la navegación horizontal
     'Qué hace esta opción': 'What this option does',
+    'Ir al inicio': 'Go to home',
+    'Estado del equipo': 'System status',
+    '¿Qué quieres hacer?': 'What do you want to do?',
+    'Pasa el cursor sobre una opción para ver qué hace antes de ejecutarla.': 'Hover over an option to see what it does before you run it.',
+    'Qué hace': 'What it does',
+    'Todas las opciones están disponibles. Pasa el mouse para ver qué hace cada una.': 'All options are available. Hover to see what each one does.',
     'Carpetas y discos': 'Folders and disks',
     'Vista rápida del estado del equipo, drivers y respaldos. No cambia nada.': 'Quick view of your PC, drivers and backups. It changes nothing.',
     'Guía paso a paso para dejar listo un PC recién formateado. Revisa cada cambio antes de aplicarlo.': 'Step-by-step guide to set up a freshly formatted PC. Review every change before applying it.',
