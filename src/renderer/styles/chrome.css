@@ -574,7 +574,8 @@ body.has-modal .console {
 .home-launcher-head { margin-bottom: 12px; }
 .home-launcher-kicker { display: block; font-size: 13px; font-weight: 600; color: var(--label); }
 .home-launcher-sub { margin: 4px 0 0; font-size: 12px; color: var(--label-2); }
-.home-launcher-scroll { display: flex; gap: 16px 20px; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 10px; scroll-snap-type: x proximity; }
+.home-launcher-scroll { display: flex; gap: 10px 14px; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 6px; scroll-snap-type: x proximity; scrollbar-width: none; max-width: 100%; }
+.home-launcher-scroll::-webkit-scrollbar { height: 0; display: none; }
 .home-launcher-scroll::-webkit-scrollbar { height: 0; }
 .home-group { flex: 0 0 auto; scroll-snap-align: start; }
 .home-group .owner-sidebar-menu { flex-wrap: nowrap; }
