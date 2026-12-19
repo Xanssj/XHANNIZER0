@@ -13,7 +13,7 @@
   align-content: start;
 }
 
-/* ---------- Cabecera de sección (Apple Design §15: optical sizing & tracking) */
+/* ---------- Cabecera de sección (Apple Design Â§15: optical sizing & tracking) */
 .section-header {
   display: flex;
   align-items: flex-end;
@@ -2401,5 +2401,65 @@ button.app-card.dash-quick-card:hover {
 .xh-admin-banner-close svg {
   width: 14px;
   height: 14px;
+}
+
+/* ==================== Leyenda flotante de la navegación ==================== */
+/* Se muestra solo en hover/focus: no ocupa espacio en el layout ni tapa la barra superior. */
+.xh-hover-legend {
+  position: fixed;
+  top: calc(var(--xh-bar-h) + 14px);
+  right: 16px;
+  z-index: 880;
+  width: 264px;
+  padding: 12px 14px;
+  border: 0.5px solid var(--sep-strong);
+  border-radius: var(--r);
+  background: var(--glass-pop);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: var(--shadow-float);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(10px, 0, 0);
+  transition: opacity 140ms var(--ease-out), transform 180ms var(--ease-out), visibility 140ms var(--ease);
+  pointer-events: none;
+}
+.xh-hover-legend.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+/* Nunca se superpone a una hoja de seguridad ni a un overlay */
+body.has-modal .xh-hover-legend,
+html.xh-overlay-open .xh-hover-legend {
+  opacity: 0;
+  visibility: hidden;
+}
+.xh-hover-legend-kicker {
+  display: block;
+  color: var(--label-3);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.xh-hover-legend-title {
+  display: block;
+  margin-top: 4px;
+  color: var(--label);
+  font-size: 14px;
+  font-weight: 600;
+}
+.xh-hover-legend-desc {
+  margin: 6px 0 0;
+  color: var(--label-2);
+  font-size: 12px;
+  line-height: 17px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .xh-hover-legend {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 

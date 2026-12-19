@@ -109,6 +109,27 @@ function readErrorLog() {
     return recentErrors;
   }
 }
+// Fallos de WinGet durante una instalación: se guardan para diagnóstico sin abrir un
+// aviso aparte (la interfaz ya muestra el resultado en la cola de instalación).
+function recordWingetFailure(entry) {
+  if (!entry || typeof entry !== 'object') return;
+  const payload = {
+    at: entry.at || new Date().toISOString(),
+    source: 'winget',
+    wingetId: entry.wingetId ? String(entry.wingetId).slice(0, 120) : null,
+    code: entry.code != null && Number.isFinite(Number(entry.code)) ? Number(entry.code) : null,
+    cancelled: Boolean(entry.cancelled),
+    message: String(entry.output || 'WinGet no pudo instalar el paquete').slice(0, 500),
+    stack: '',
+  };
+  recentErrors.unshift(payload);
+  recentErrors.length = Math.min(recentErrors.length, 50);
+  try {
+    fs.appendFileSync(path.join(app.getPath('userData'), 'xhannizer0-errores.log'), `${JSON.stringify(payload)}\n`, 'utf8');
+  } catch {
+    // Sin disco disponible: queda solo en memoria
+  }
+}
 process.on('uncaughtException', (err) => recordError('main', err));
 process.on('unhandledRejection', (err) => recordError('main', err));
 
@@ -165,7 +186,6 @@ function createWindow() {
     minWidth: 1020,
     minHeight: 660,
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#00000000', symbolColor: '#f2f2f5', height: 40 },
     thickFrame: true,
     show: false,
     backgroundColor: '#00000000',
@@ -266,9 +286,6 @@ ipcMain.on('xh:window', (event, action) => {
 
 ipcMain.on('xh:set-theme', (_event, theme) => {
   nativeTheme.themeSource = theme === 'light' ? 'light' : 'dark';
-  if (win && !win.isDestroyed()) {
-    win.setTitleBarOverlay({ color: '#00000000', symbolColor: theme === 'light' ? '#1c1c1f' : '#f2f2f5', height: 40 });
-  }
 });
 
 // ---------- Idioma de las ventanas de Windows (diálogos nativos)
@@ -637,7 +654,7 @@ ipcMain.handle('xh:install-batch', async (_event, payload) => {
     if (win && !win.isDestroyed()) win.webContents.send('xh:install-progress', update);
   };
   try {
-    const results = await runBatchInstall(tasks, emit);
+    const results = await runBatchInstall(tasks, emit, { logInstallFailure: recordWingetFailure });
     logAction('install', { items: tasks.map((t, i) => ({ id: t.id, name: t.name, type: t.type, ok: Boolean(results[i]?.ok) })) });
     return { ok: results.every((r) => r?.ok !== false), results };
   } finally {
