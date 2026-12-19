@@ -26,8 +26,8 @@
   // Estado global de la aplicación
   // =========================================================================
   const state = {
-    activeTab: 'resumen',
-    previousTab: 'resumen',
+    activeTab: 'home',
+    previousTab: 'home',
     techMode: localStorage.getItem('xh_tech_mode') !== '0',
     backupCount: 0,
     driverFilter: 'all',
@@ -81,6 +81,7 @@
     liteActive: false,
     isAdmin: null,
     winNotify: localStorage.getItem('xh_win_notify') !== '0',
+    autoAdmin: localStorage.getItem('xh_auto_admin') === '1',
     livePaused: false,
     liveUserToggled: false,
     windowFocused: true,
@@ -657,6 +658,8 @@
     if (techToggle) techToggle.checked = Boolean(state.techMode);
     const notifyToggle = $('#toggle-win-notify');
     if (notifyToggle) notifyToggle.checked = Boolean(state.winNotify);
+    const autoAdminToggle = $('#toggle-auto-admin');
+    if (autoAdminToggle) autoAdminToggle.checked = Boolean(state.autoAdmin);
     const reportSec = $('#tech-report-section');
     if (reportSec) reportSec.hidden = !state.techMode;
   }
@@ -729,13 +732,19 @@
     const sys = state.hardware?.system || null;
     if (sys) {
       const kind = sys.isVirtualMachine ? 'Máquina virtual' : sys.isLaptop ? 'Portátil' : 'PC de escritorio';
-      $('#dash-form-badge').textContent = kind;
-      $('#dash-os-line').textContent = [sys.osName, sys.osBuild ? `Compilación ${String(sys.osBuild).replace(/^build\s*/i, '')}` : ''].filter(Boolean).join(' · ') || 'Windows';
-      $('#dash-pc-title').textContent = sys.isBrandSystem && sys.model ? sys.model : (sys.hostname || 'Tu PC');
+      const osLine = [sys.osName, sys.osBuild ? `Compilación ${String(sys.osBuild).replace(/^build\s*/i, '')}` : ''].filter(Boolean).join(' · ') || 'Windows';
+      const pcTitle = sys.isBrandSystem && sys.model ? sys.model : (sys.hostname || 'Tu PC');
       const gpuText = sys.dedicatedGpuName
         ? `${sys.dedicatedGpuName}${sys.dedicatedGpuVramGb ? ` (${sys.dedicatedGpuVramGb} GB)` : ''}`
         : (sys.integratedGpuName || 'Gráficos integrados');
-      $('#dash-specs-line').textContent = [sys.cpuName, gpuText, sys.ramGb ? `${sys.ramGb} GB RAM` : ''].filter(Boolean).join(' · ');
+      const specsText = [sys.cpuName, gpuText, sys.ramGb ? `${sys.ramGb} GB RAM` : ''].filter(Boolean).join(' · ');
+
+      $('#dash-form-badge').textContent = kind;
+      $('#dash-os-line').textContent = osLine;
+      $('#dash-pc-title').textContent = pcTitle;
+      $('#dash-specs-line').textContent = specsText;
+
+      if ($('#home-specs-line')) $('#home-specs-line').textContent = specsText || 'Hardware detectado';
     }
 
     const totalApps = (state.catalog?.length || 0) + (state.emulators?.length || 0);
@@ -754,13 +763,13 @@
       state.activeTab = target;
     }
     const activeGroup = groupForTab(target);
-    $('#sidebar-nav .owner-menu-item, .side-foot-nav .owner-menu-item').forEach((li) => {
+    $$('#sidebar-nav .owner-menu-item, .side-foot-nav .owner-menu-item').forEach((li) => {
       const btn = li.querySelector('[data-tab]');
       const isMatch = btn && (btn.dataset.tab === target || (activeGroup && btn.dataset.navGroup === activeGroup));
       li.classList.toggle('is-active', Boolean(isMatch));
     });
     const backHome = $('#btn-back-home');
-    if (backHome) backHome.hidden = target === 'resumen';
+    if (backHome) backHome.hidden = target === 'home';
     Object.keys(NAV_GROUPS).forEach((g) => {
       const bar = $(`#subnav-${g}`);
       if (!bar) return;
@@ -782,7 +791,7 @@
       requestAnimationFrame(() => window.XhMotion.syncAllSliders(false));
     }
 
-    if (target === 'resumen') renderDashboard();
+    if (target === 'home' || target === 'resumen') renderDashboard();
     syncLiveMonitorSchedule();
     if (target === 'ajustes') syncSettingsUi();
     if (target === 'emuladores' && !state.emulators.length) loadEmulators();
@@ -901,6 +910,15 @@
       localStorage.setItem('xh_win_notify', state.winNotify ? '1' : '0');
       showToast(state.winNotify ? 'Notificaciones de Windows activadas.' : 'Notificaciones de Windows desactivadas.');
     });
+    $('#toggle-auto-admin')?.addEventListener('change', (e) => {
+      state.autoAdmin = Boolean(e.target.checked);
+      localStorage.setItem('xh_auto_admin', state.autoAdmin ? '1' : '0');
+      showToast(
+        state.autoAdmin
+          ? 'Se abrirá como administrador automáticamente al iniciar.'
+          : 'Inicio automático como administrador desactivado.'
+      );
+    });
     $('#live-monitor-card')?.addEventListener('toggle', () => syncLiveMonitorSchedule());
     $('#btn-live-toggle')?.addEventListener('click', (e) => {
       e.preventDefault(); // el botón vive dentro del <summary>: no debe plegar el monitor
@@ -916,6 +934,16 @@
       if (!res?.ok) showToast(res?.error || 'No se pudo abrir la carpeta de datos.');
     });
     $('#btn-dash-rescan')?.addEventListener('click', () => scanHardware(true));
+    $('#home-rescan-btn')?.addEventListener('click', () => scanHardware(true));
+    $('#btn-tile-live-monitor')?.addEventListener('click', () => {
+      activateTab('resumen');
+      const card = $('#live-monitor-card');
+      if (card) {
+        card.open = true;
+        syncLiveMonitorSchedule();
+        requestAnimationFrame(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      }
+    });
     $('#btn-dash-copy-specs')?.addEventListener('click', () => copyPcSpecs());
     $('#btn-save-local-profile')?.addEventListener('click', () => saveCurrentLocalProfile());
     $('#saved-profiles-list')?.addEventListener('click', async (e) => {
@@ -1044,14 +1072,23 @@
     const panel = $('#xh-hover-legend');
     const titleEl = $('#xh-hover-legend-title');
     const descEl = $('#xh-hover-legend-desc');
+    const stripWrap = $('#home-legend-strip');
+    const stripTitle = $('#home-legend-title');
     const strip = $('#home-legend-text');
-    const stripDefault = 'Pasa el cursor sobre una opción para ver qué hace antes de ejecutarla.';
+    const stripTitleDefault = 'Qué hace cada opción';
+    const stripDefault = 'Pasa el cursor sobre cualquier opción para ver qué hace antes de ejecutarla.';
 
     const show = (btn) => {
       const title = btn.dataset.legendTitle || '';
       const desc = btn.dataset.legendDesc || '';
       if (!title && !desc) return;
-      // Texto en español: XhI18n lo traduce al vuelo y restaura el original al volver a español.
+      // En Inicio usamos la franja fija para no cubrir opciones ni mover el layout.
+      if (strip && state.activeTab === 'home') {
+        if (stripWrap) stripWrap.classList.add('is-active');
+        if (stripTitle) stripTitle.textContent = title || stripTitleDefault;
+        strip.textContent = desc || title;
+        return;
+      }
       if (strip) strip.textContent = desc || title;
       if (panel) {
         if (titleEl) titleEl.textContent = title;
@@ -1061,6 +1098,8 @@
       }
     };
     const hide = () => {
+      if (stripWrap) stripWrap.classList.remove('is-active');
+      if (stripTitle) stripTitle.textContent = stripTitleDefault;
       if (strip) strip.textContent = stripDefault;
       if (panel) {
         panel.classList.remove('is-visible');
@@ -1068,7 +1107,7 @@
       }
     };
 
-    $('#sidebar-nav [data-legend-title], .side-foot-nav [data-legend-title], [data-go-home][data-legend-title]').forEach((btn) => {
+    $$('#sidebar-nav [data-legend-title], .side-foot-nav [data-legend-title], [data-go-home][data-legend-title]').forEach((btn) => {
       btn.addEventListener('mouseenter', () => show(btn));
       btn.addEventListener('mouseleave', hide);
       btn.addEventListener('focus', () => show(btn));
@@ -1100,11 +1139,15 @@
       activateTab(target);
     };
 
-    $('#sidebar-nav [data-tab], .side-foot-nav [data-tab], .xh-subnav [data-tab]').forEach((btn) => {
+    $$('#sidebar-nav [data-tab], .side-foot-nav [data-tab], .xh-subnav [data-tab]').forEach((btn) => {
       btn.addEventListener('click', () => navigateTo(btn.dataset.tab));
     });
-    $('[data-go-home]').forEach((btn) => {
-      btn.addEventListener('click', () => navigateTo(btn.dataset.goHome || 'resumen'));
+    $$('[data-go-home]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        navigateTo(btn.dataset.goHome || 'home');
+      });
     });
 
     // Atajos de teclado rápidos: Ctrl+, (Ajustes) y Ctrl+1..9 (secciones principales)
@@ -1152,11 +1195,18 @@
       $('#pop-hw-state').textContent = `${data.drivers.length} detectados`;
 
       const drvBadge = $('#badge-drivers');
+      const drvSub = $('#tile-drivers-sub');
+      const drvSubText = $('#tile-drivers-text');
       if (data.advisoriesCount > 0) {
         drvBadge.textContent = String(data.advisoriesCount);
         drvBadge.hidden = false;
+        if (drvSub && drvSubText) {
+          drvSubText.textContent = data.advisoriesCount === 1 ? '1 aviso' : `${data.advisoriesCount} avisos`;
+          drvSub.hidden = false;
+        }
       } else {
         drvBadge.hidden = true;
+        if (drvSub) drvSub.hidden = true;
       }
 
       applyLiteMode({ fromHardware: true });
@@ -1410,9 +1460,10 @@
             </div>`
           : '';
 
+        const isWarning = live?.state === 'warning';
         const primaryAction = item.installed && item.installedPath
           ? `<button type="button" class="btn-action-small is-safe" data-open-app="${esc(item.installedPath)}">Abrir</button>`
-          : `<button type="button" class="btn-action-small is-primary" data-install-app="${esc(item.id)}">Instalar</button>`;
+          : `<button type="button" class="btn-action-small ${isWarning ? '' : 'is-primary'}" data-install-app="${esc(item.id)}">${isWarning ? 'Reintentar' : 'Instalar'}</button>`;
 
         return `
           <article class="app-card ${isSelected ? 'is-selected' : ''} ${item.recommended ? 'is-featured' : ''}" data-app-id="${esc(item.id)}">
@@ -1436,7 +1487,7 @@
             </div>
             ${progressHtml}
             <div class="app-card-foot">
-              <button type="button" class="btn-action-small is-ghost" data-open-url="${esc(item.officialUrl)}">Web oficial</button>
+              <button type="button" class="btn-action-small ${isWarning ? 'is-primary' : 'is-ghost'}" data-open-url="${esc(item.officialUrl)}">Web oficial</button>
               <div class="driver-actions">
                 ${item.installed && item.wingetId ? `<button type="button" class="btn-action-small is-ghost" data-uninstall-app="${esc(item.id)}">Desinstalar</button>` : ''}
                 ${item.installed ? `<button type="button" class="btn-action-small" data-install-app="${esc(item.id)}">Actualizar</button>` : ''}
@@ -1894,6 +1945,7 @@
     const doneCount = steps.filter((s) => s.done).length;
     const pct = Math.round((doneCount / steps.length) * 100);
     $('#checklist-pct').textContent = `${pct}% listo`;
+    if ($('#hero-checklist-pct')) $('#hero-checklist-pct').textContent = `${pct}% listo`;
     const bar = $('#checklist-bar');
     bar.style.width = `${pct}%`;
     bar.classList.toggle('is-done', pct === 100);
@@ -3540,7 +3592,7 @@
   }
 
   function initSpotlight() {
-    $('#btn-open-spotlight').addEventListener('click', openSpotlight);
+    $('#btn-open-spotlight')?.addEventListener('click', openSpotlight);
     spotlightBackdrop.addEventListener('click', (e) => {
       if (e.target === spotlightBackdrop) closeSpotlight();
     });
@@ -4800,9 +4852,17 @@
       </article>`;
     }).join('');
     const active = run && ['running', 'awaiting-reboot'].includes(run.status);
-    $('#btn-pilot-start').textContent = !run ? 'Iniciar piloto automático' : active ? 'Continuar' : 'Empezar de nuevo';
+    const pilotLabel = !run ? 'Iniciar piloto automático' : active ? 'Continuar' : 'Empezar de nuevo';
+    $('#btn-pilot-start').textContent = pilotLabel;
     $('#btn-pilot-start').disabled = pilotBusy;
     $('#btn-pilot-stop').hidden = !pilotBusy;
+    if ($('#hero-pilot-start')) {
+      $('#hero-pilot-start').textContent = pilotLabel;
+      $('#hero-pilot-start').disabled = pilotBusy;
+    }
+    if ($('#hero-pilot-stop')) {
+      $('#hero-pilot-stop').disabled = !pilotBusy;
+    }
     $('#pilot-reboot-box').hidden = !(run?.status === 'awaiting-reboot' && !pilotBusy);
     const doneSteps = run ? run.steps.filter((x) => x.enabled && ['done', 'skipped'].includes(x.status)).length : 0;
     const total = run ? run.steps.filter((x) => x.enabled).length : 0;
@@ -5207,6 +5267,21 @@
     }
     if (popAdmin) popAdmin.textContent = state.isAdmin ? 'Administrador' : 'Estándar';
     banner.hidden = state.isAdmin || localStorage.getItem('xh_admin_banner_closed') === '1';
+
+    // Si el usuario activó el inicio automático como administrador en Ajustes,
+    // relanzamos con UAC una sola vez por sesión (evita bucles si cancela).
+    if (state.autoAdmin && !state.isAdmin && api.relaunchAsAdmin && !sessionStorage.getItem('xh_auto_admin_tried')) {
+      sessionStorage.setItem('xh_auto_admin_tried', '1');
+      try {
+        const res = await api.relaunchAsAdmin();
+        if (res?.ok && !res?.alreadyAdmin) {
+          showToast('Reiniciando XHANNIZER0 como administrador…');
+          return;
+        }
+      } catch {
+        // Si cancela UAC, sigue en modo estándar sin bloquear el inicio.
+      }
+    }
 
     $('#xh-admin-banner-close').addEventListener('click', () => {
       localStorage.setItem('xh_admin_banner_closed', '1');

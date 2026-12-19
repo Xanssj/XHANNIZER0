@@ -1,8 +1,8 @@
-﻿/* =========================================================================
-   chrome.css â€” Ventana sin marco estilo macOS (rÃ©plica exacta de Xhanni Consola)
-   Barra lateral pegada al borde y translÃºcida sobre el acrÃ­lico de Windows 11,
-   semÃ¡foro arriba a la izquierda, franja superior con scroll-edge blur y
-   pÃ­ldora flotante arriba a la derecha.
+/* =========================================================================
+   chrome.css — Ventana sin marco estilo macOS (réplica exacta de Xhanni Consola)
+   Barra lateral pegada al borde y translúcida sobre el acrílico de Windows 11,
+   semáforo arriba a la izquierda, franja superior con scroll-edge blur y
+   píldora flotante arriba a la derecha.
    ========================================================================= */
 
 /* ---------- Franja para arrastrar */
@@ -11,41 +11,39 @@
   inset: 0 0 auto 0;
   height: var(--xh-bar-h);
   z-index: 900;
-  -webkit-app-region: drag;
+  -webkit-app-region: no-drag;
   user-select: none;
-  pointer-events: auto;
-}
-
-/* Material solo sobre el contenido y solo cuando hay scroll debajo (Apple Design Â§12: scroll edge effect) */
-#xh-titlebar::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 -10px var(--xh-side-w);
-  background: var(--xh-bar-tint);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
-  mask-image: linear-gradient(to bottom, #000 72%, transparent);
-  opacity: 0;
-  transition: opacity 0.2s var(--ease);
   pointer-events: none;
 }
 
+/* Material solo sobre el contenido y solo cuando hay scroll debajo (Apple Design Â§12: scroll edge effect) */
+#xh-titlebar::after,
 #xh-titlebar.is-scrolled::after {
-  opacity: 1;
+  display: none;
+  content: none;
+  opacity: 0;
 }
 
-/* ---------- SemÃ¡foro macOS arriba a la izquierda */
-/* ---------- PÃ­ldora flotante + BotÃ³n AuditorÃ­a/Descargas arriba a la derecha */
+/* ---------- Semáforo macOS arriba a la izquierda */
+/* ---------- Píldora flotante + Botón Auditoría/Descargas arriba a la derecha */
 #xh-status-wrap {
-  position: fixed;
-  top: 6px;
-  right: 150px; /* deja libres los botones nativos de Windows (3 Ã— 46 px) */
-  z-index: 920;
+  position: relative;
+  top: auto;
+  right: auto;
+  margin-left: auto;
+  z-index: 30;
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
   -webkit-app-region: no-drag;
+  pointer-events: auto;
+}
+#xh-status-wrap button,
+#xh-status-wrap a {
+  -webkit-app-region: no-drag;
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 .xh-update-btn,
@@ -77,7 +75,7 @@
 .xh-update-btn svg,
 .xh-downloads-btn svg { width: 14px; height: 14px; color: var(--link); }
 
-/* ActualizaciÃ³n automÃ¡tica: discreto mientras descarga, destacado cuando estÃ¡ lista */
+/* Actualización automática: discreto mientras descarga, destacado cuando está lista */
 .xh-update-btn[hidden] { display: none; }
 .xh-update-btn { font-variant-numeric: tabular-nums; }
 .xh-update-btn:disabled { opacity: 0.85; }
@@ -99,7 +97,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Panel derecho deslizante: AuditorÃ­a de Descargas y Origen (sin scroll horizontal) */
+/* ---------- Panel derecho deslizante: Auditoría de Descargas y Origen (sin scroll horizontal) */
 #xh-audit-drawer {
   position: fixed;
   top: 52px;
@@ -569,152 +567,434 @@ body.has-modal .console {
 #xh-titlebar::after { inset: 0 0 -10px 0; }
 #xh-batch-dock { left: 50%; }
 
-/* ---------- Inicio: todas las opciones visibles, detección abajo ---------- */
-.home-launcher { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--sep); }
-.home-launcher-head { margin-bottom: 12px; }
-.home-launcher-kicker { display: block; font-size: 13px; font-weight: 600; color: var(--label); }
-.home-launcher-sub { margin: 4px 0 0; font-size: 12px; color: var(--label-2); }
-.home-launcher-scroll { display: flex; gap: 10px 14px; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 6px; scroll-snap-type: x proximity; scrollbar-width: none; max-width: 100%; }
-.home-launcher-scroll::-webkit-scrollbar { height: 0; display: none; }
-.home-launcher-scroll::-webkit-scrollbar { height: 0; }
-.home-group { flex: 0 0 auto; scroll-snap-align: start; }
-.home-group .owner-sidebar-menu { flex-wrap: nowrap; }
-.home-legend-strip { display: flex; align-items: baseline; gap: 10px; min-height: 20px; padding: 10px 2px 0; border-top: 1px solid var(--sep); color: var(--label-2); }
-.home-legend-label { flex: 0 0 auto; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--label-3); }
-.home-legend-text { margin: 0; font-size: 12px; line-height: 17px; color: var(--label-2); }
-.home-status-row { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin: 0 0 18px; padding: 10px 12px; border: 0.5px solid var(--sep); border-radius: var(--r-sm); background: var(--card); }
+/* ---------- Rediseño visual Home: Semáforo macOS arriba + Resumen sin scroll ---------- */
+.console {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  padding-top: 0;
+}
+
+.console-side {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  min-height: 40px;
+  -webkit-app-region: drag;
+}
+.console-side button,
+.console-side a {
+  -webkit-app-region: no-drag;
+}
+
+/* Controles de ventana circulares en orden Windows (minimizar, agrandar, cerrar) */
+.xh-traffic-lights {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-right: 6px;
+  -webkit-app-region: no-drag;
+  position: relative;
+  z-index: 40;
+}
+.xh-tl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  border: 0.5px solid rgba(0, 0, 0, 0.25);
+  border-radius: 50%;
+  outline: none;
+  cursor: pointer;
+  color: rgba(0, 0, 0, 0.78);
+  transition: filter 120ms ease, transform 100ms ease;
+}
+.xh-tl svg {
+  width: 9px;
+  height: 9px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 110ms ease;
+}
+.xh-traffic-lights:hover .xh-tl svg,
+.xh-tl:focus-visible svg {
+  opacity: 1;
+}
+.xh-tl:hover { filter: brightness(1.08); transform: scale(1.06); }
+.xh-tl:active { transform: scale(0.94); }
+.xh-tl:focus-visible { box-shadow: 0 0 0 2px var(--link); }
+.xh-tl-close { background: #ff5f57; }
+.xh-tl-min { background: #febc2e; }
+.xh-tl-zoom { background: #28c840; }
+
+/* Fila única compacta: semáforo + XHANNIZER0 (sin logo) + buscador */
+.console-side-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
+  -webkit-app-region: drag;
+}
+.console-side-row > .wordmark {
+  padding: 2px 6px;
+}
+.console-side-row > .wordmark strong {
+  font-size: 15px;
+  letter-spacing: 0.01em;
+}
+.console-side-row > .wordmark,
+.console-side-row > .side-spotlight-btn {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 30;
+  -webkit-app-region: no-drag;
+}
+.console-side-row > .side-spotlight-btn { width: 200px; height: 28px; min-height: 28px; }
+.home-back-btn { min-height: 28px; height: 28px; cursor: pointer; pointer-events: auto; -webkit-app-region: no-drag; }
+.home-back-btn[hidden] { display: none; }
+
+.owner-content {
+  height: auto;
+  min-height: 0;
+  width: 100%;
+  padding: clamp(10px, 1.5vh, 20px) clamp(16px, 2.4vw, 36px) clamp(16px, 2vh, 28px);
+}
+
+/* Home se adapta al 100% del alto y ancho en pantalla completa sin dejar huecos vacíos */
+#tab-home.is-active {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.5vh, 18px);
+  min-height: calc(100vh - 68px);
+}
+
+#xh-titlebar { height: 14px; }
+#xh-titlebar::after { inset: 0 0 -10px 0; }
+#xh-batch-dock { left: 50%; }
+
+/* Resumen como bloque principal compacto (sin scroll vertical en la vista inicial) */
+.home-summary-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(270px, 0.9fr);
+  gap: 12px;
+  align-items: stretch;
+  margin-bottom: 10px;
+}
+
+.home-summary-left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.home-hw-compact,
+.home-checklist-compact,
+.home-live-compact {
+  margin: 0 0 10px;
+  padding: 11px 14px;
+}
+
+.home-hw-compact .dash-hero-top-row {
+  align-items: center;
+  gap: 10px;
+}
+.home-hw-compact .driver-icon {
+  width: 34px;
+  height: 34px;
+}
+.home-hw-compact .dash-hero-name {
+  font-size: 15px;
+  line-height: 20px;
+}
+.home-hw-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.home-hw-actions .btn-action-small.is-accent {
+  background: var(--accent);
+  border-color: transparent;
+  color: #fff;
+}
+.home-hw-actions .btn-action-small.is-accent:hover {
+  background: var(--accent-hover);
+}
+
+.home-checklist-compact .checklist-head { margin-bottom: 6px; }
+.home-checklist-compact .checklist-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px 8px;
+  margin-top: 8px;
+}
+.home-checklist-compact .checklist-step {
+  padding: 5px 8px;
+  font-size: 11.5px;
+}
+
+.home-live-compact .live-monitor-head {
+  padding: 0;
+  margin-bottom: 8px;
+}
+.home-live-compact .live-meters-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+/* Tarjeta compacta de Home: diseño limpio anterior mostrando solo CPU · GPU · RAM */
+#home-hw-summary .dash-hero-top-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#home-hw-summary .driver-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#home-hw-summary .dash-hero-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Leyenda dinámica fija: barra fina con borde uniforme (sin borde lateral grueso) */
+.home-legend-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  margin-bottom: 10px;
+  padding: 5px 12px;
+  border: 1px solid var(--sep);
+  border-radius: 10px;
+  background: var(--card);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.home-legend-strip.is-active {
+  border-color: rgba(42, 143, 255, 0.45);
+  background: var(--card-selected);
+}
+.home-legend-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--link);
+  flex-shrink: 0;
+}
+.home-legend-icon svg {
+  width: 13px;
+  height: 13px;
+}
+.home-legend-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.home-legend-title {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  color: var(--label);
+}
+.home-legend-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--label-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-legend-strip.is-active .home-legend-text {
+  color: var(--label);
+}
+
+/* Filas horizontales adaptables: llenan el 100% del ancho y alto sin huecos vacíos */
+.home-launcher {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0;
+}
+
+.home-launcher-scroll {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: clamp(10px, 1.6vh, 20px);
+}
+
+.home-group {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 0.9vh, 10px);
+}
+
+.home-group .side-group-label {
+  padding: 0 2px;
+  font-size: clamp(10.5px, 0.72vw, 11.5px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--label-3);
+}
+
+.home-group .owner-sidebar-menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: clamp(8px, 0.9vw, 14px);
+}
+
+.home-group .owner-menu-item button {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: clamp(44px, 6.2vh, 66px);
+  padding: clamp(8px, 1vh, 12px) clamp(12px, 1.1vw, 18px);
+  border: 1px solid var(--sep);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--label);
+  font-size: clamp(12.5px, 0.85vw, 14px);
+  font-weight: 600;
+  text-align: left;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 100ms ease;
+}
+
+.home-group .owner-menu-item button:hover {
+  background: var(--card-hover);
+  border-color: var(--sep-strong);
+}
+
+.home-group .owner-menu-item button svg {
+  width: 16px;
+  height: 16px;
+  color: var(--label-2);
+  flex-shrink: 0;
+}
+
+.home-group .owner-menu-item button .tile-label {
+  display: block;
+  font-size: 12px;
+  line-height: 14px;
+  color: inherit;
+}
+
+.home-group .owner-menu-item button .tile-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.tile-sub-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--label-2);
+}
+.tile-sub-status[hidden] { display: none; }
+.tile-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  flex-shrink: 0;
+}
+
+.home-group .owner-menu-item.is-active button {
+  background: #0a78f0;
+  border-color: #2a8fff;
+  color: #ffffff;
+  box-shadow: 0 3px 12px rgba(10, 120, 240, 0.28);
+}
+.home-group .owner-menu-item.is-active button svg {
+  color: #ffffff;
+}
+
+.home-group .owner-menu-item.is-pilot-tile:not(.is-active) button {
+  background: rgba(10, 120, 240, 0.08);
+  border-color: rgba(42, 143, 255, 0.48);
+}
+.home-group .owner-menu-item.is-pilot-tile:not(.is-active) button svg {
+  color: var(--link);
+}
+
+.home-group .owner-menu-item .ov2-tab-badge {
+  position: static;
+  margin-left: auto;
+  flex-shrink: 0;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 7px;
+  font-size: 10.5px;
+  line-height: 18px;
+}
+.home-group .owner-menu-item .tile-inline-badge[hidden] { display: none; }
+
+/* Barra inferior compacta de estado del equipo y respaldo */
+.home-status-row[hidden] { display: none; }
+.home-status-row {
+  display: flex;
+  align-items: center;
+  gap: 14px 22px;
+  flex-wrap: wrap;
+  margin: 4px 0 0;
+  padding: 8px 4px 0;
+  border-top: 1px solid var(--sep);
+}
+
+@media (max-width: 1180px) {
+  .home-group .owner-sidebar-menu {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .home-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 
 @media (max-width: 900px) {
-  .console-side { flex-wrap: wrap; }
-  .console-side-foot { margin-left: 0; width: 100%; justify-content: space-between; flex-wrap: wrap; }
+  .console-side-row {
+    flex-wrap: wrap;
+    padding-right: 0;
+  }
+  .console-side-row > .side-spotlight-btn { width: 160px; }
 }
+
+@media (max-width: 680px) {
+  .home-group .owner-sidebar-menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .console-side { background: #141416; }
   #xh-titlebar::after, .xh-svc-pill, .xh-svc-pop {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-}
-
-/* ---------- NavegaciÃ³n horizontal: todos los mosaicos visibles desde el inicio ----------
-   Mismos tokens, mismos colores y mismos ids/clases. Solo cambia el acomodo: la barra
-   lateral pasa a ser una franja arriba y los Ã­tems se muestran como mosaicos en filas. */
-.console {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
-  padding-top: var(--xh-bar-h);
-}
-
-#xh-titlebar::after { inset: 0 0 -10px 0; }
-
-.console-side {
-  height: auto;
-  overflow: visible;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  padding: 6px clamp(12px, 2vw, 24px) 10px;
-  box-shadow: inset 0 -1px 0 var(--sep);
-}
-
-.console-side > .wordmark,
-.console-side > .side-spotlight-btn { flex: 0 0 auto; }
-.console-side > .side-spotlight-btn { width: 168px; }
-
-.side-nav-scroll {
-  order: 2;
-  flex: 1 1 100%;
-  min-height: 0;
-  margin: 0;
-  padding: 2px 0 0;
-  overflow: visible;
-  display: flex;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 4px 6px;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-
-.side-nav-scroll::-webkit-scrollbar { width: 0; height: 0; }
-.side-nav-scroll .side-group-label { display: none; }
-
-.owner-sidebar-menu,
-.side-foot-nav {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 0;
-  border-top: 0;
-}
-
-.owner-menu-item { position: relative; }
-
-.owner-menu-item button {
-  flex-direction: column;
-  justify-content: center;
-  gap: 3px;
-  width: 88px;
-  min-height: 56px;
-  padding: 5px 4px;
-  border-radius: var(--r-sm);
-  text-align: center;
-}
-
-.owner-menu-item button > span {
-  flex: 0 1 auto;
-  width: 100%;
-  font-size: 11px;
-  line-height: 13px;
-  white-space: normal;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
-
-.owner-menu-item button svg { width: 18px; height: 18px; }
-
-.owner-menu-item .ov2-tab-badge {
-  position: absolute;
-  top: 1px;
-  right: 1px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: 5px;
-  font-size: 10px;
-  line-height: 16px;
-}
-
-.console-side-foot {
-  order: 3;
-  flex: 0 0 auto;
-  margin: 0 0 0 auto;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-}
-
-.owner-status-pill,
-.owner-profile { padding: 2px 6px; }
-.owner-avatar { width: 26px; height: 26px; border-radius: 8px; }
-.owner-profile-details strong { font-size: 12px; }
-.owner-profile-details span { font-size: 11px; }
-
-.owner-content {
-  height: auto;
-  min-height: 0;
-  padding-top: 18px;
-}
-
-/* La dock de lote ya no se desplaza con una barra lateral: va centrada */
-#xh-batch-dock { left: 50%; }
-
-@media (max-width: 900px) {
-  .console-side > .side-spotlight-btn { width: 132px; }
-  .owner-menu-item button { width: 76px; min-height: 52px; }
 }

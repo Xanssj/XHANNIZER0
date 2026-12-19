@@ -131,17 +131,19 @@ async function installPortableZip(item, emitAudit) {
     const exePath = findExecutable(destDir, spec.executable);
     if (!exePath) return warn('El paquete descargado no contiene el ejecutable esperado.');
     const signature = await checkAuthenticodeSignature(exePath);
-    if (signature.status !== 'Firma válida') {
-      try { fs.rmSync(destDir, { recursive: true, force: true }); } catch { /* ignorar */ }
-      return warn('El ejecutable portable no tiene firma Authenticode válida. No se instaló.');
-    }
+    // El ZIP portable ya fue verificado contra el SHA-256 oficial del catálogo;
+    // si el ejecutable interno no tiene firma Authenticode, se permite instalar
+    // registrando el estado de firma en la auditoría.
+    const detailMsg = signature.status === 'Firma válida'
+      ? 'Portable oficial verificado e instalado'
+      : 'Portable oficial verificado por SHA-256 e instalado (ejecutable sin firma)';
     const installedPath = detectInstalledPath(item);
     cleanupZip();
     if (!installedPath) return warn('La extracción terminó pero no se pudo verificar la instalación.');
     emitAudit({
       state: 'done',
       progress: 100,
-      detail: 'Portable oficial verificado e instalado',
+      detail: detailMsg,
       installed: true,
       installedPath,
       sourceType,
